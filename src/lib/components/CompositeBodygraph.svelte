@@ -57,6 +57,8 @@
   // share pattern/filter ids.
   const uid = 'cb' + Math.random().toString(36).slice(2, 8);
   const STRIPES = `url(#${uid}-st)`;
+  // The halos breathe (3.6 s), unless the device asks for less motion.
+  const pulse = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function dimColor(hex, t = 0.72) {
     if (hex.startsWith('url')) return '#2a3330';
@@ -202,11 +204,15 @@
       </filter>
       <filter id={`${uid}-gold`} x="-60%" y="-60%" width="220%" height="220%">
         <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1" />
-        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7" />
+        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
+          {#if pulse}<animate attributeName="flood-opacity" values="0.7;0.2;0.7" dur="3.6s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
       </filter>
       <filter id={`${uid}-white`} x="-80%" y="-80%" width="260%" height="260%">
         <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#ffffff" flood-opacity="1" />
-        <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffffff" flood-opacity="0.6" />
+        <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffffff" flood-opacity="0.6">
+          {#if pulse}<animate attributeName="flood-opacity" values="0.6;0.15;0.6" dur="3.6s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
       </filter>
       <linearGradient id={`${uid}-fade`} x1="0" y1="100" x2="0" y2="945" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="#fff" /><stop offset="0.6" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
