@@ -20,7 +20,7 @@ describe('composite drawers', () => {
 
   it('names who brings each gate of a channel, by connection kind', () => {
     expect(getCompositeInfo('channel', '6-59', ctx, 'es').after[1]).toMatch(/José pone la \[puerta 6\]\(gate:6\) y María la \[puerta 59\]/);
-    expect(getCompositeInfo('channel', '35-36', ctx, 'es').after[1]).toMatch(/dominancia.*lo tiene completo José y María no tiene/);
+    expect(getCompositeInfo('channel', '35-36', ctx, 'es').after[1]).toMatch(/dominio.*lo tiene completo José y María no tiene/);
     expect(getCompositeInfo('channel', '5-15', ctx, 'es').after[1]).toMatch(/lo tiene completo María y José solo tiene la \[puerta 5\]/);
     expect(getCompositeInfo('channel', '1-8', ctx, 'en').after[1]).toBe('In this composite channel 1-8 does not complete: between them there is only [gate 1](gate:1).');
   });

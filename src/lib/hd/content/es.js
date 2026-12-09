@@ -2944,7 +2944,7 @@ export default {
     channelCompanionship:
       'En esta compuesta es un canal de **[compañía](compConn:companionship)**: {a} y {b} lo tienen completo cada una por su cuenta.',
     channelDominance:
-      'En esta compuesta es un canal de **[dominancia](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
+      'En esta compuesta es un canal de **[dominio](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
     channelCompromise:
       'En esta compuesta es un canal de **[compromiso](compConn:compromise)**: lo tiene completo {x} y {y} solo tiene la [puerta {g}](gate:{g}).',
     channelHalf:
@@ -3009,7 +3009,7 @@ export default {
     connTitle: {
       electromagnetic: 'Canales electromagnéticos',
       companionship: 'Canales de compañía',
-      dominance: 'Canales de dominancia',
+      dominance: 'Canales de dominio',
       compromise: 'Canales de compromiso'
     },
     connIndexHeading: 'Los cuatro tipos de conexión',
@@ -3029,7 +3029,7 @@ export default {
         'Ahí se reconocen y se sienten cómodas: comparten una misma forma de funcionar, que no depende de la otra. Es la base de la **amistad** y de la confianza.'
       ],
       dominance: [
-        'Un canal de dominancia es un canal completo que tiene una persona y del que la otra no tiene ninguna puerta.',
+        'Un canal de dominio es un canal completo que tiene una persona y del que la otra no tiene ninguna puerta.',
         'En ese terreno, quien lo tiene marca la pauta y la otra persona se acomoda a su energía. No es algo negativo: conviene reconocerlo para que quien recibe no se sienta arrastrada.'
       ],
       compromise: [
@@ -3050,7 +3050,7 @@ export default {
       channel: {
         electromagnetic: ', que en esta compuesta es electromagnético ({x} tiene la {gx} y {y} la {gy})',
         companionship: ', que en esta compuesta es de compañía (las dos lo tienen completo)',
-        dominance: ', que en esta compuesta es de dominancia (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
+        dominance: ', que en esta compuesta es de dominio (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
         compromise: ', que en esta compuesta es de compromiso (lo tiene completo {x} y {y} solo la puerta {g})',
         half: ', que en esta compuesta no se completa',
         none: ', que en esta compuesta no está activo'
@@ -3075,7 +3075,7 @@ export default {
         compTheme: 'qué es el tema de conexión de una carta compuesta (centros definidos juntos frente a abiertos)',
         compConn: 'qué son los {name} en una carta compuesta'
       },
-      list: { electromagnetic: 'canales electromagnéticos', companionship: 'canales de compañía', dominance: 'canales de dominancia', compromise: 'canales de compromiso' }
+      list: { electromagnetic: 'canales electromagnéticos', companionship: 'canales de compañía', dominance: 'canales de dominio', compromise: 'canales de compromiso' }
     }
   },
 

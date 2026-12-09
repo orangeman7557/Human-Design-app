@@ -12,7 +12,7 @@ const KIND_LABEL = {
   es: {
     electromagnetic: 'electromagnético (cada persona aporta una puerta)',
     companionship: 'compañía (las dos tienen el canal completo)',
-    dominance: 'dominancia (una lo tiene completo, la otra ninguna de sus puertas)',
+    dominance: 'dominio (una lo tiene completo, la otra ninguna de sus puertas)',
     compromise: 'compromiso (una lo tiene completo, la otra solo una puerta)'
   },
   en: {

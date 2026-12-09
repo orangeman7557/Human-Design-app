@@ -55,7 +55,7 @@ function gateLine(g, ctx, C, lang) {
 
 /** Adjective for a connection kind, as used inside a sentence. */
 function connAdj(kind, lang) {
-  const es = { electromagnetic: 'electromagnético', companionship: 'compañía', dominance: 'dominancia', compromise: 'compromiso' };
+  const es = { electromagnetic: 'electromagnético', companionship: 'compañía', dominance: 'dominio', compromise: 'compromiso' };
   const en = { electromagnetic: 'electromagnetic', companionship: 'companionship', dominance: 'dominance', compromise: 'compromise' };
   return (lang === 'en' ? en : es)[kind];
 }

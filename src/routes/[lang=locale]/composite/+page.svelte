@@ -1,4 +1,5 @@
 <script>
+  import PencilIcon from '$lib/components/PencilIcon.svelte';
   // Composite chart page (Fase 8, 2026-12-09). Two people's charts overlaid:
   // each side keeps its individual type, authority, profile and centres; the
   // "Together" strip, the bodygraph, the channels and the hanging gates are the
@@ -307,19 +308,20 @@
   // ── Header: names editor ────────────────────────────────────────────────
   let namesOpen = $state(false);
   let fName = $state('');
-  let fA = $state({ first: '', last: '' });
-  let fB = $state({ first: '', last: '' });
+  // First names only (2026-12-10): saving clears any old surname.
+  let fA = $state('');
+  let fB = $state('');
   function openNames() {
     if (!record) return;
     fName = record.name;
-    fA = { first: record.a.first, last: record.a.last ?? '' };
-    fB = { first: record.b.first, last: record.b.last ?? '' };
+    fA = record.a.first;
+    fB = record.b.first;
     namesOpen = true;
   }
   async function saveNames() {
     if (!record) return;
-    const a = { ...record.a, first: fA.first.trim() || record.a.first, last: fA.last.trim() };
-    const b = { ...record.b, first: fB.first.trim() || record.b.first, last: fB.last.trim() };
+    const a = { ...record.a, first: fA.trim() || record.a.first, last: '' };
+    const b = { ...record.b, first: fB.trim() || record.b.first, last: '' };
     record = { ...record, name: fName.trim() || record.name, a, b };
     namesOpen = false;
     persistSession();
@@ -511,7 +513,7 @@
   {@const ch = s === 'a' ? chartA : chartB}
   {@const p = s === 'a' ? record.a : record.b}
   <section class="card side-card {s}">
-    <div class="who"><span class="pdot"></span>{[p.first, p.last].filter(Boolean).join(' ')}</div>
+    <div class="who"><span class="pdot"></span>{p.first}<button type="button" class="pencil sm" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button></div>
     {#if p.birth?.timeUnknown}
       <div class="tu" data-tip={tr('chart.timeUnknownNote')}>{@render warnIcon()}{formatBirth(p.birth)}</div>
     {/if}
@@ -582,7 +584,7 @@
     </button>
     <h1>{record?.name || tr('composite.untitled')}</h1>
     {#if record}
-      <button type="button" class="pencil" onclick={openNames} aria-label={tr('composite.editNames')}>✎</button>
+      <button type="button" class="pencil" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button>
     {/if}
     {#if comp}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -764,26 +766,14 @@
     <h2 class="mh">{tr('composite.editNames')}</h2>
     <label class="fl" for="cn-name">{tr('composite.chartName')}</label>
     <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} />
-    <div class="person-h a"><span class="pdot a"></span>A</div>
-    <div class="two">
-      <div>
-        <label class="fl" for="cn-a-f">{tr('composite.firstName')}</label>
-        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA.first} />
+    <div class="pair">
+      <div class="pf a">
+        <label class="fl" for="cn-a-f"><b>A</b> · {tr('composite.firstName')}</label>
+        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA} />
       </div>
-      <div>
-        <label class="fl" for="cn-a-l">{tr('composite.lastName')}</label>
-        <input id="cn-a-l" class="fi" type="text" maxlength="60" bind:value={fA.last} />
-      </div>
-    </div>
-    <div class="person-h b"><span class="pdot b"></span>B</div>
-    <div class="two">
-      <div>
-        <label class="fl" for="cn-b-f">{tr('composite.firstName')}</label>
-        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB.first} />
-      </div>
-      <div>
-        <label class="fl" for="cn-b-l">{tr('composite.lastName')}</label>
-        <input id="cn-b-l" class="fi" type="text" maxlength="60" bind:value={fB.last} />
+      <div class="pf b">
+        <label class="fl" for="cn-b-f"><b>B</b> · {tr('composite.firstName')}</label>
+        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB} />
       </div>
     </div>
     <div class="mfoot">
@@ -844,6 +834,7 @@
   }
   .pencil {
     flex: none;
+    padding: 0;
     width: 1.9rem;
     height: 1.9rem;
     background: var(--surface);
@@ -855,6 +846,18 @@
   .pencil:hover {
     color: var(--accent);
     border-color: var(--accent);
+  }
+  /* The small pencil after each person's name on the side cards. */
+  .pencil.sm {
+    width: 1.4rem;
+    height: 1.4rem;
+    border: none;
+    background: none;
+    margin-left: -0.1rem;
+  }
+  .pencil.sm :global(svg) {
+    width: 12px;
+    height: 12px;
   }
   .menu-wrap {
     position: relative;
@@ -1543,21 +1546,16 @@
   .fi:focus {
     border-color: var(--accent);
   }
-  .person-h {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.9rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-  .person-h.a { color: var(--comp-a); }
-  .person-h.b { color: var(--comp-b); }
-  .two {
+  .pair {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    gap: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.6rem;
+    margin-top: 0.3rem;
   }
+  .pf.a .fl b { color: var(--comp-a); }
+  .pf.b .fl b { color: var(--comp-b); }
+  .pf.a .fi:focus { border-color: var(--comp-a); }
+  .pf.b .fi:focus { border-color: var(--comp-b); }
   .mfoot {
     display: flex;
     justify-content: flex-end;

@@ -123,7 +123,7 @@ export default {
     conn: {
       electromagnetic: 'Electromagnéticos',
       companionship: 'Compañía',
-      dominance: 'Dominancia',
+      dominance: 'Dominio',
       compromise: 'Compromiso'
     },
     editNames: 'Editar nombres',
@@ -478,7 +478,7 @@ export default {
     l1: '**Buscador de ciudad.** Cuando escribes el lugar de nacimiento, el texto que tecleas se envía a [Photon](https://photon.komoot.io/) (un servicio de komoot sobre OpenStreetMap) para ofrecerte sugerencias. Solo viaja ese texto; no se acompaña de tu fecha ni tu hora.',
     l2: '**Formulario para reportar fallos.** Si decides usarlo, se envía lo que escribas (y, opcionalmente, tu nombre y email) junto con datos técnicos de tu navegador, a través del servicio [Web3Forms](https://web3forms.com/), para que podamos leer tu mensaje. Esto solo ocurre si tú lo envías.',
     l3: '**Llevar tu carta a una IA.** Si usas la opción de consultar tu carta con una IA, la app abre el servicio de IA que elijas con un texto de tu carta ya preparado. A partir de ahí tus datos se rigen por la política de privacidad de ese servicio, no por esta.',
-    lShare: '**Compartir tu carta.** El enlace para compartir lleva dentro tus datos de nacimiento (fecha, hora y lugar) y el nombre de la carta, si lo tiene: así la otra persona puede ver la carta sin que nada se guarde en un servidor. Quien reciba el enlace puede ver esos datos, y también los servicios por los que pase (por ejemplo, la app de mensajería con la que lo envíes). Compártelo solo con quien quieras. El enlace de una **carta compuesta** lleva los datos de nacimiento y el nombre completo de **las dos personas**: compártelo solo si a las dos les parece bien.',
+    lShare: '**Compartir tu carta.** El enlace para compartir lleva dentro tus datos de nacimiento (fecha, hora y lugar) y el nombre de la carta, si lo tiene: así la otra persona puede ver la carta sin que nada se guarde en un servidor. Quien reciba el enlace puede ver esos datos, y también los servicios por los que pase (por ejemplo, la app de mensajería con la que lo envíes). Compártelo solo con quien quieras. El enlace de una **carta compuesta** lleva los datos de nacimiento y el nombre de **las dos personas**: compártelo solo si a las dos les parece bien.',
     l4: '**Copia de seguridad de tus cartas.** Al crearse o restaurarse la copia descrita arriba, tus cartas guardadas viajan cifradas hasta nuestro servidor, que las devuelve convertidas en la cookie y **no las almacena**: no hay ninguna base de datos ni registro de tus cartas en el servidor. Fuera de esos dos momentos, la cookie con tus cartas no se envía al navegar por la app.',
     l5: '**Medición de uso anónima.** Para saber cuánta gente usa la app y hacernos una idea general de su uso (visitas, cartas calculadas, idioma), la app envía unos **contadores agregados y anónimos**. No llevan cookies, ni identificadores, ni ningún dato de tu carta o de tu nacimiento: solo suman «esto ha ocurrido una vez». No se puede reconstruir con ellos quién eres ni qué carta miraste, y no intervienen terceros.',
     h3: 'Alojamiento',

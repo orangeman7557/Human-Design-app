@@ -1,4 +1,5 @@
 <script>
+  import PencilIcon from '$lib/components/PencilIcon.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
 
@@ -1105,7 +1106,7 @@
     </button>
     <h1>{birthData?.name?.trim() || tr('chart.untitled')}</h1>
     {#if chart}
-      <button type="button" class="pencil" onclick={renameOrSave} aria-label={saved ? tr('chart.renameChart') : tr('chart.save')}>✎</button>
+      <button type="button" class="pencil" onclick={renameOrSave} aria-label={saved ? tr('chart.renameChart') : tr('chart.save')}><PencilIcon /></button>
     {/if}
     {#if chart}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
