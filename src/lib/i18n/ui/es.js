@@ -205,7 +205,7 @@ export default {
   dialog: {
     ok: 'Aceptar',
     cancel: 'Cancelar',
-    rename: { title: 'Renombrar carta', placeholder: 'Nombre de la carta', confirm: 'Guardar' },
+    rename: { title: 'Renombrar carta', placeholder: 'Nombre de la carta', confirm: 'Renombrar' },
     delete: {
       title: 'Borrar carta',
       message: '¿Borrar la carta "{name}"? Esta acción no se puede deshacer.',

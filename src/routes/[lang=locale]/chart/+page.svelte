@@ -2334,7 +2334,8 @@
   .def-row {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
+    /* Right-aligned, so it reads as a note on the list, not one more centre. */
+    align-self: flex-end;
     margin-top: 0.5rem;
   }
   /* Fixed slot, so revealing the "i" never shifts the note sideways. */
@@ -2354,9 +2355,10 @@
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid #8a8a94;
-    background: #ffffff10;
-    color: var(--text);
+    border: 1px solid #7a7a84;
+    background: #ffffff0c;
+    /* Greyish, not white: it sat brighter than the centre chips (2026-12-10). */
+    color: #b4b4bc;
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 120ms, color 120ms, border-color 120ms;
@@ -2664,6 +2666,12 @@
       right: 0.5rem;
       margin-top: 0;
     }
+    /* A notch smaller here, so the gap down to the first row of centres
+       matches the gap between the rows. */
+    .def-note {
+      font-size: 0.7rem;
+      padding: 0.08rem 0.5rem;
+    }
     .center-list {
       flex-direction: row;
       flex-wrap: wrap;
@@ -2834,6 +2842,23 @@
   .act-sep {
     pointer-events: none;
   }
+  /* Gate and line light up separately: each opens its own drawer. */
+  @media not (pointer: coarse) {
+    .act-btn:hover {
+      color: var(--accent);
+    }
+    .tchip {
+      cursor: pointer;
+      transition: color 120ms, border-color 120ms;
+    }
+    .tchip:not(.on):hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .tchip.on:hover {
+      filter: brightness(1.12);
+    }
+  }
   /* Pin the Peso column wide enough for its longest label ("medio") so that
      expanding "Mostrar más" — which first introduces "medio" rows — can't
      widen it and jitter the whole table. */
@@ -2995,6 +3020,14 @@
   .planet {
     color: var(--text-muted);
   }
+  /* Personality and Design centred under their heads (2026-12-10); the planet
+     names and the wordier Weight column stay left-aligned. */
+  thead th:nth-child(2),
+  thead th:nth-child(3),
+  tbody td:nth-child(2),
+  tbody td:nth-child(3) {
+    text-align: center;
+  }
   /* Desktop: the Weight column soaks up the spare width, so Personality and
      Design sit close to the planet names instead of spreading across. */
   @media (min-width: 680px) {
@@ -3003,8 +3036,11 @@
       width: 100%;
     }
     thead th:nth-child(2),
-    thead th:nth-child(3) {
-      padding-right: 2.2rem;
+    thead th:nth-child(3),
+    tbody td:nth-child(2),
+    tbody td:nth-child(3) {
+      padding-left: 1.1rem;
+      padding-right: 1.1rem;
     }
   }
   /* Phone: the table fits 375px without its own scroll. The Personality
@@ -3014,15 +3050,18 @@
   @media (max-width: 679px) {
     thead th:first-child,
     tbody td:first-child {
-      min-width: 7.4rem;
+      min-width: 6.9rem;
     }
     thead th,
     tbody td {
       padding-left: 0.42rem;
       padding-right: 0.42rem;
     }
+    /* Personality's head is wider than its values: let it hang over the
+       planet column's empty head cell on both sides equally, so the values
+       stay centred under it without widening the column. */
     thead th:nth-child(2) .side-head {
-      margin-left: -2.9rem;
+      margin: 0 -1.2rem;
     }
   }
   .show-more {

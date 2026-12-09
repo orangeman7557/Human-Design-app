@@ -194,7 +194,7 @@ export default {
   dialog: {
     ok: 'OK',
     cancel: 'Cancel',
-    rename: { title: 'Rename Chart', placeholder: 'Chart name', confirm: 'Save' },
+    rename: { title: 'Rename Chart', placeholder: 'Chart name', confirm: 'Rename' },
     delete: {
       title: 'Delete Chart',
       message: 'Delete the chart "{name}"? This cannot be undone.',
