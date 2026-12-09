@@ -2928,6 +2928,137 @@ export default {
     }
   },
 
+  // Composite chart (Fase 8, 2026-12-09). The gate/channel/centre essences are
+  // reused untouched; only these state lines and the pair's own drawers are
+  // new. Impersonal, with the two people's first names as {a} and {b}.
+  composite: {
+    gateA: 'En esta compuesta, la puerta {g} la aporta {a}.',
+    gateB: 'En esta compuesta, la puerta {g} la aporta {b}.',
+    gateBoth: 'En esta compuesta, la puerta {g} la tienen las dos: {a} y {b}.',
+    gateNone: 'En esta compuesta, ninguna de las dos tiene la puerta {g}.',
+    gateIn: ' Forma parte del canal {ch}, un canal de [{kind}](compConn:{kindKey}).',
+    gateInMany: ' Forma parte de los canales {list}.',
+    gateHanging: ' No completa ningún canal entre las dos: queda colgante en la relación.',
+    channelElectromagnetic:
+      'En esta compuesta es un canal **[electromagnético](compConn:electromagnetic)**: {x} pone la [puerta {gx}](gate:{gx}) y {y} la [puerta {gy}](gate:{gy}). Ninguna lo tiene por separado; existe solo cuando están juntas.',
+    channelCompanionship:
+      'En esta compuesta es un canal de **[compañía](compConn:companionship)**: {a} y {b} lo tienen completo cada una por su cuenta.',
+    channelDominance:
+      'En esta compuesta es un canal de **[dominancia](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
+    channelCompromise:
+      'En esta compuesta es un canal de **[compromiso](compConn:compromise)**: lo tiene completo {x} y {y} solo tiene la [puerta {g}](gate:{g}).',
+    channelHalf:
+      'En esta compuesta el canal {a1}-{b1} no se completa: entre las dos solo está la [puerta {on}](gate:{on}).',
+    channelNone: 'En esta compuesta, ninguna de las dos tiene puertas de este canal.',
+    centerBoth:
+      'En esta compuesta, {a} y {b} tienen el centro definido cada una por su cuenta: aquí las dos tienen una forma propia y constante de funcionar.',
+    centerOne:
+      'En esta compuesta, el centro lo define {x} y {y} lo tiene abierto: en la relación, {y} lo vive a través de {x}, que le da una forma estable mientras están juntas.',
+    centerTogether:
+      'En esta compuesta, el centro no lo define ninguna de las dos por separado: se define **solo juntas**, gracias a un canal que completan entre las dos. Es algo nuevo que nace de la relación.',
+    centerNone:
+      'En esta compuesta, el centro queda abierto para las dos: es un espacio en el que la relación se abre a los demás y al entorno.',
+    centerDefinedNote: 'Lo que dice el centro definido, en la relación:',
+    centerOpenNote: 'Lo que dice el centro abierto, en la relación:',
+    typeTitle: 'Tipo de la pareja: {name}',
+    type: [
+      'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, un tipo: en Diseño Humano se dice que dos personas juntas forman *otro ser*. Esta compuesta funciona como un [{name}](type:{key}).',
+      'Ese tipo describe el aura y la dinámica de la relación, pero **no tiene estrategia ni autoridad propias**: cada persona sigue tomando sus decisiones con su propia estrategia y su propia autoridad.'
+    ],
+    definitionTitle: 'Definición de la pareja: {name}',
+    definitionIntro:
+      'La definición de la compuesta dice cómo quedan conectados entre sí los centros definidos cuando las dos personas están juntas.',
+    definition: {
+      'no-definition': 'Sin ningún centro definido entre las dos, la relación es muy abierta y se tiñe de quien esté alrededor.',
+      single: 'Todos los centros definidos quedan conectados en un solo bloque: juntas, la energía circula sin huecos y la relación se siente autosuficiente.',
+      split: 'Los centros definidos forman dos grupos sin conexión entre ellos: incluso juntas queda un hueco, y una tercera persona o un tránsito puede ser lo que lo una.',
+      'triple-split': 'Los centros definidos forman tres grupos separados: la relación tiene varios mundos propios y se nutre de mucho movimiento y de otras personas.',
+      'quad-split': 'Los centros definidos forman cuatro grupos separados: una combinación poco frecuente, muy abierta a lo que llega de fuera.'
+    },
+    themeTitle: 'Tema de conexión: {theme}',
+    theme: [
+      'El tema de conexión cuenta cuántos de los nueve centros quedan definidos cuando las dos personas están juntas, frente a cuántos siguen abiertos. Se lee como un par: definidos y abiertos.',
+      'Cuantos más centros definidos, más se cierra la relación sobre sí misma y más fácil es que se baste sola; cuantos más abiertos, más se abre a los demás y más le influye el entorno.'
+    ],
+    themeLines: {
+      '9-0': '**9-0**: todos los centros definidos. La relación es muy intensa y autosuficiente, y puede costarle dejar espacio a otras personas.',
+      '8-1': '**8-1**: un solo centro abierto. Mucha fuerza compartida, con una única ventana hacia fuera.',
+      '7-2': '**7-2**: dos centros abiertos. Una conexión estable que todavía deja entrar a los demás.',
+      '6-3': '**6-3**: tres centros abiertos. Equilibrio entre lo que la relación sostiene sola y lo que toma del entorno.',
+      '5-4': '**5-4**: cuatro centros abiertos. Una relación abierta y social, que se apoya bastante en lo que la rodea.',
+      other: '**{theme}**: muchos centros abiertos. La relación se nutre sobre todo de lo que llega de fuera.'
+    },
+    themeCurrent: 'En esta compuesta: {defined} centros definidos juntas y {open} abiertos.',
+    overviewTitle: 'Esta carta compuesta',
+    overview: [
+      'Una carta compuesta superpone las cartas de dos personas para ver qué forman juntas: qué canales se completan entre las dos, qué centros quedan definidos y qué tipo de dinámica nace de la relación.',
+      'Cada persona sigue siendo quien es: decide con su propia estrategia y su propia autoridad. La compuesta no dice si una relación es buena o mala; muestra dónde está la chispa, dónde hay afinidad y dónde puede haber roce.'
+    ],
+    connTitle: {
+      electromagnetic: 'Canales electromagnéticos',
+      companionship: 'Canales de compañía',
+      dominance: 'Canales de dominancia',
+      compromise: 'Canales de compromiso'
+    },
+    conn: {
+      electromagnetic: [
+        'Un canal electromagnético se forma cuando cada persona tiene una de las dos puertas: ninguna lo tiene por separado, y al juntarse se completa.',
+        'Es la **chispa** de la relación: la atracción, la sensación de que juntas pasa algo que solas no pasa. También puede ser fuente de roce, porque las dos polaridades tiran cada una hacia su lado.'
+      ],
+      companionship: [
+        'Un canal de compañía es un canal que las dos personas tienen completo por su cuenta.',
+        'Ahí se reconocen y se sienten cómodas: comparten una misma forma de funcionar, que no depende de la otra. Es la base de la **amistad** y de la confianza.'
+      ],
+      dominance: [
+        'Un canal de dominancia es un canal completo que tiene una persona y del que la otra no tiene ninguna puerta.',
+        'En ese terreno, quien lo tiene marca la pauta y la otra persona se acomoda a su energía. No es algo negativo: conviene reconocerlo para que quien recibe no se sienta arrastrada.'
+      ],
+      compromise: [
+        'Un canal de compromiso es un canal completo que tiene una persona mientras la otra solo tiene una de sus puertas.',
+        'Quien tiene el canal entero acaba marcando cómo se vive ese tema, y la otra persona tiende a ceder o adaptarse. Es el tipo de conexión que más **fricción** puede generar si no se ve con claridad.'
+      ]
+    },
+    // Prompts (chart angle) — spelled out in full: the composite's link has no
+    // AI-readable JSON yet, so pointing at it would show the AI an empty page.
+    prompt: {
+      askChart:
+        '{frame}, en una carta compuesta entre dos personas ({a}; y {b}), que juntas forman {pair}, ¿me explicas en detalle {subject}{state}?',
+      person: '{name}: {who}',
+      pair: 'un {type} con {definition} y tema de conexión {theme}',
+      gate: { a: ', que aporta {a}', b: ', que aporta {b}', both: ', que tienen las dos', none: ', que no tiene ninguna' },
+      gateIn: ' y forma parte del canal {ch} ({kind})',
+      channel: {
+        electromagnetic: ', que en esta compuesta es electromagnético ({x} tiene la {gx} y {y} la {gy})',
+        companionship: ', que en esta compuesta es de compañía (las dos lo tienen completo)',
+        dominance: ', que en esta compuesta es de dominancia (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
+        compromise: ', que en esta compuesta es de compromiso (lo tiene completo {x} y {y} solo la puerta {g})',
+        half: ', que en esta compuesta no se completa',
+        none: ', que en esta compuesta no está activo'
+      },
+      center: {
+        both: ', que definen las dos por separado',
+        one: ', que define {x} y {y} tiene abierto',
+        together: ', que solo se define cuando están juntas',
+        none: ', que queda abierto para las dos'
+      },
+      subject: {
+        compOverview: 'esta relación: qué la caracteriza, dónde está la chispa, dónde hay afinidad y dónde puede haber fricción',
+        compType: 'qué significa que la compuesta sea de tipo {name}',
+        compDefinition: 'qué significa que la compuesta tenga {name}',
+        compTheme: 'el tema de conexión {theme} ({defined} centros definidos juntas y {open} abiertos)',
+        compConn: 'los {name} de la relación'
+      },
+      general: {
+        compOverview: 'qué es una carta compuesta y cómo se lee',
+        compType: 'qué es el tipo de una carta compuesta',
+        compDefinition: 'qué es la definición de una carta compuesta',
+        compTheme: 'qué es el tema de conexión de una carta compuesta (centros definidos juntos frente a abiertos)',
+        compConn: 'qué son los {name} en una carta compuesta'
+      },
+      list: { electromagnetic: 'canales electromagnéticos', companionship: 'canales de compañía', dominance: 'canales de dominancia', compromise: 'canales de compromiso' }
+    }
+  },
+
   // Element drawers: composed titles, schematic-fact labels and chart-state
   // codas. Impersonal by rule ("esta carta", never "tu carta").
   drawer: {

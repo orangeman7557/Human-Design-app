@@ -1,0 +1,1361 @@
+<script>
+  // Composite chart page (Fase 8, 2026-12-09). Two people's charts overlaid:
+  // each side keeps its individual type, authority, profile and centres; the
+  // "Together" strip, the bodygraph, the channels and the hanging gates are the
+  // pair's. Spec and mockups: docs/fase-8-carta-compuesta.md.
+  //
+  // Interaction is deliberately simpler than the individual chart's two-step
+  // "i" reveal: a tap or click on any element opens its drawer, and on desktop
+  // hovering a chip lights it up on the bodygraph.
+  import { onMount, tick } from 'svelte';
+  import { fade } from 'svelte/transition';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
+  import { toBlob } from 'html-to-image';
+  import { t } from '$lib/i18n/index.svelte.js';
+  import { computeChart } from '$lib/hd/chart.js';
+  import { computeComposite, suggestCompositeName } from '$lib/hd/composite.js';
+  import { buildCompositeUrl, decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
+  import { CENTERS, PLANETS, CENTER_BY_GATE, CHANNELS } from '$lib/hd/constants.js';
+  import {
+    getElementInfo,
+    getProfileInfo,
+    getConceptInfo,
+    getGateInfo,
+    getChannelInfo,
+    getPlanetInfo,
+    getCrossInfoByKey,
+    getDisplayLabels
+  } from '$lib/hd/content/index.js';
+  import { getCompositeInfo, buildCompositePrompts, COMPOSITE_KINDS } from '$lib/hd/content/composite-info.js';
+  import { buildPrompts } from '$lib/hd/prompts.js';
+  import { getComposite, updateCompositeNames, saveComposite, findComposite } from '$lib/db/charts.js';
+  import CompositeBodygraph from '$lib/components/CompositeBodygraph.svelte';
+  import ElementInfo from '$lib/components/ElementInfo.svelte';
+  import About from '$lib/components/About.svelte';
+  import ReportBug from '$lib/components/ReportBug.svelte';
+  import { focusTrap } from '$lib/components/focus-trap.js';
+  import { scrollLock } from '$lib/components/scroll-lock.js';
+  import { install, promptInstall } from '$lib/pwa/install.svelte.js';
+  import { dialog } from '$lib/components/dialog.svelte.js';
+  import { track } from '$lib/analytics.js';
+
+  const version = __APP_VERSION__;
+  const lang = $derived($page.params.lang);
+  const tr = (key, params) => t(key, params, lang);
+  const LBL = $derived(getDisplayLabels(lang));
+
+  const PLANET_SYMBOLS = {
+    sun: '☉', earth: '⊕', moon: '☽', northNode: '☊', southNode: '☋', mercury: '☿', venus: '♀',
+    mars: '♂', jupiter: '♃', saturn: '♄', uranus: '♅', neptune: '♆', pluto: '♇'
+  };
+  const CONN_ORDER = /** @type {const} */ (['electromagnetic', 'companionship', 'dominance', 'compromise']);
+  const BLUE = 'var(--comp-a)';
+  const GREEN = 'var(--comp-b)';
+  const STRIPES = 'repeating-linear-gradient(45deg, var(--comp-a) 0 5px, var(--comp-b) 5px 10px)';
+
+  /** @type {{ id?: number, name: string, a: any, b: any } | null} */
+  let record = $state(null);
+  /** @type {any} */
+  let chartA = $state(null);
+  /** @type {any} */
+  let chartB = $state(null);
+  /** @type {import('$lib/hd/composite.js').Composite | null} */
+  let comp = $state(null);
+  let loading = $state(true);
+  /** @type {string | null} */
+  let error = $state(null);
+  /** @type {'together' | 'a' | 'b'} */
+  let view = $state('together');
+  let fromLink = $state(false);
+  let savedId = $state(/** @type {number | null} */ (null));
+  /** @type {string | null} */
+  let actionError = $state(null);
+
+  const na = $derived(record?.a.first ?? 'A');
+  const nb = $derived(record?.b.first ?? 'B');
+  const ctx = $derived(comp ? { k: comp, A: chartA, B: chartB, na, nb } : null);
+
+  onMount(async () => {
+    try {
+      const params = new URLSearchParams(location.search);
+      let rec = null;
+      if (hasCompositeParams(params)) {
+        rec = decodeComposite(params);
+        if (rec) {
+          fromLink = true;
+          const existing = await findComposite(rec.a.birth, rec.b.birth).catch(() => null);
+          if (existing) savedId = existing.id ?? null;
+        }
+      }
+      if (!rec) {
+        const raw = sessionStorage.getItem('hd:composite');
+        if (raw) rec = JSON.parse(raw);
+        // The stored copy may be stale (names edited on another visit): the DB wins.
+        if (rec?.id) {
+          const fresh = await getComposite(rec.id).catch(() => null);
+          if (fresh) rec = { id: fresh.id, name: fresh.name, a: fresh.a, b: fresh.b };
+          savedId = rec.id ?? null;
+        }
+      }
+      if (!rec) {
+        error = tr('composite.noData');
+        return;
+      }
+      record = rec;
+      const [ca, cb] = await Promise.all([computeChart(rec.a.birth), computeChart(rec.b.birth)]);
+      chartA = ca;
+      chartB = cb;
+      comp = computeComposite(ca, cb);
+    } catch (e) {
+      console.error(e);
+      error = e instanceof Error ? e.message : String(e);
+    } finally {
+      loading = false;
+    }
+  });
+
+  // ── Drawers ──────────────────────────────────────────────────────────────
+  /** @type {{ catKey: string, kind: string, key: string, side: 'a' | 'b' | null, info: any, prompts: any }[]} */
+  let infoStack = $state([]);
+  const infoTop = $derived(infoStack[infoStack.length - 1] ?? null);
+  const SIDE_KINDS = new Set(['type', 'authority', 'profile', 'definition', 'strategy']);
+  const EMPTY = { definedCenters: [], activeGates: [], activeChannels: [] };
+
+  function resolve(kind, key, side) {
+    const chart = side === 'a' ? chartA : side === 'b' ? chartB : null;
+    if (chart && SIDE_KINDS.has(kind)) {
+      const info =
+        kind === 'profile' ? (String(key).includes('/') ? getProfileInfo(key, lang) : getElementInfo('profile', key, lang))
+        : kind === 'definition' ? getElementInfo('definition', key, lang, chart)
+        : getElementInfo(kind, key, lang);
+      return info ? { info, prompts: buildPrompts(kind, key, chart, lang, null) } : null;
+    }
+    if (ctx && COMPOSITE_KINDS.has(kind)) {
+      const info = getCompositeInfo(kind, key, ctx, lang);
+      return info ? { info, prompts: buildCompositePrompts(kind, key, ctx, lang) } : null;
+    }
+    // In-text links to reference material (a type, a concept, the I Ching…).
+    const info =
+      kind === 'concept' ? getConceptInfo(key, null, lang)
+      : kind === 'profile' ? (String(key).includes('/') ? getProfileInfo(key, lang) : getElementInfo('profile', key, lang))
+      : kind === 'planet' ? getPlanetInfo(key, null, lang)
+      : kind === 'cross' ? getCrossInfoByKey(key, lang)
+      : kind === 'gate' ? getGateInfo(key, null, lang)
+      : kind === 'channel' ? getChannelInfo(key, null, lang)
+      : getElementInfo(kind, key, lang);
+    if (!info) return null;
+    let prompts = null;
+    try {
+      prompts = { ...buildPrompts(kind, key, EMPTY, lang, null), chart: null };
+    } catch {
+      prompts = null;
+    }
+    return { info, prompts };
+  }
+
+  function catKeyFor(kind) {
+    return kind;
+  }
+  function categoryLabel(kind) {
+    if (kind.startsWith('comp')) return tr('composite.category.' + kind);
+    const c = tr('category.' + kind);
+    return c === 'category.' + kind ? '' : c;
+  }
+
+  function openInfo(kind, key, side = null) {
+    const r = resolve(kind, String(key), side);
+    if (r) infoStack = [{ catKey: catKeyFor(kind), kind, key: String(key), side, ...r }];
+  }
+  function navigateInfo(kind, key) {
+    const r = resolve(kind, String(key), null);
+    if (r) infoStack = [...infoStack, { catKey: catKeyFor(kind), kind, key: String(key), side: null, ...r }];
+  }
+  // Language switch with a drawer open: re-resolve the stack in the new language.
+  $effect(() => {
+    lang;
+    if (infoStack.length) {
+      infoStack = infoStack.map((e) => {
+        const r = resolve(e.kind, e.key, e.side);
+        return r ? { ...e, ...r } : e;
+      });
+    }
+  });
+
+  // ── Hover highlight (desktop) ───────────────────────────────────────────
+  /** @type {{ centers: string[], gates: number[], channels: string[] } | null} */
+  let hover = $state(null);
+  const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
+  const NO_HL = { centers: [], gates: [], channels: [] };
+  function hoverChannel(g1, g2) {
+    if (isTouch()) return;
+    hover = { centers: [CENTER_BY_GATE[g1], CENTER_BY_GATE[g2]], gates: [g1, g2], channels: [`${g1}-${g2}`] };
+  }
+  function hoverGate(g) {
+    if (isTouch()) return;
+    hover = { centers: [], gates: [g], channels: CHANNELS.filter((p) => p.includes(g)).map((p) => p.join('-')) };
+  }
+  function hoverCenter(c) {
+    if (isTouch()) return;
+    hover = c ? { centers: [c], gates: [], channels: [] } : null;
+  }
+  const unhover = () => (hover = null);
+
+  // ── Derived display data ────────────────────────────────────────────────
+  const colorOf = (owner) => (owner === 'a' ? BLUE : owner === 'b' ? GREEN : owner === 'both' ? STRIPES : 'var(--surface-2)');
+
+  function channelBg(c) {
+    if (c.kind === 'companionship') return STRIPES;
+    if (c.kind === 'electromagnetic') {
+      return `linear-gradient(90deg, ${colorOf(c.owners[0])} 50%, ${colorOf(c.owners[1])} 50%)`;
+    }
+    const hold = colorOf(c.holder);
+    if (c.kind === 'dominance') return hold;
+    // Compromise: 75 % the holder's colour, 25 % the other person's, on the
+    // side of the gate they share (decision 10).
+    const other = colorOf(c.holder === 'a' ? 'b' : 'a');
+    return c.owners[0] === 'both'
+      ? `linear-gradient(90deg, ${other} 25%, ${hold} 25%)`
+      : `linear-gradient(90deg, ${hold} 75%, ${other} 75%)`;
+  }
+
+  const byKind = $derived(
+    Object.fromEntries(CONN_ORDER.map((k) => [k, comp ? comp.channels.filter((c) => c.kind === k) : []]))
+  );
+
+  /** Centre chip colour on one person's side (decision 10). */
+  function centerChip(side, c) {
+    const own = side === 'a' ? chartA : chartB;
+    const other = side === 'a' ? chartB : chartA;
+    if (own.definedCenters.includes(c)) return side;
+    if (other.definedCenters.includes(c)) return side === 'a' ? 'b' : 'a';
+    if (comp?.centerState[c] === 'together') return 'gold';
+    return 'open';
+  }
+
+  // In the strip the row label already says "Definition": "Single", not "Single Definition".
+  function shortDef(key) {
+    const full = LBL.definition[key] ?? key;
+    const word = tr('composite.definition');
+    const re = new RegExp(`^${word}\\s+|\\s+${word}$`, 'i');
+    const short = full.replace(re, '');
+    return short === full ? full : short.charAt(0).toUpperCase() + short.slice(1);
+  }
+
+  function formatBirth(b) {
+    const [y, m, d] = (b.date ?? '').split('-');
+    return `${d}/${m}/${y}, ${b.timeUnknown ? tr('chart.timeApprox', { time: b.time }) : b.time}`;
+  }
+
+  let showAllPlanets = $state(false);
+  const planetsShown = $derived(showAllPlanets ? PLANETS : PLANETS.slice(0, 5));
+
+  // ── Header: names editor ────────────────────────────────────────────────
+  let namesOpen = $state(false);
+  let fName = $state('');
+  let fA = $state({ first: '', last: '' });
+  let fB = $state({ first: '', last: '' });
+  function openNames() {
+    if (!record) return;
+    fName = record.name;
+    fA = { first: record.a.first, last: record.a.last ?? '' };
+    fB = { first: record.b.first, last: record.b.last ?? '' };
+    namesOpen = true;
+  }
+  async function saveNames() {
+    if (!record) return;
+    const a = { ...record.a, first: fA.first.trim() || record.a.first, last: fA.last.trim() };
+    const b = { ...record.b, first: fB.first.trim() || record.b.first, last: fB.last.trim() };
+    record = { ...record, name: fName.trim() || record.name, a, b };
+    namesOpen = false;
+    persistSession();
+    if (savedId) await updateCompositeNames(savedId, { name: record.name, a, b });
+  }
+  function persistSession() {
+    try {
+      sessionStorage.setItem('hd:composite', JSON.stringify({ ...$state.snapshot(record), id: savedId ?? undefined }));
+    } catch {
+      // storage unavailable: the edit still applies on screen
+    }
+  }
+  async function renameTitle() {
+    if (!record) return;
+    const name = await dialog.prompt({
+      title: tr('dialog.rename.title'),
+      defaultValue: record.name,
+      placeholder: tr('composite.chartName'),
+      confirmLabel: tr('dialog.rename.confirm')
+    });
+    if (name === null || !name.trim()) return;
+    record = { ...record, name: name.trim() };
+    persistSession();
+    if (savedId) await updateCompositeNames(savedId, { name: record.name });
+  }
+
+  // ── Menu ────────────────────────────────────────────────────────────────
+  let menuOpen = $state(false);
+  /** @type {HTMLElement | undefined} */
+  let menuWrap = $state();
+  /** @type {HTMLButtonElement | undefined} */
+  let menuBtn = $state();
+  let reportBug = $state();
+  let about = $state();
+  /** @type {'copied' | 'saved' | null} */
+  let flash = $state(null);
+  let flashTimer;
+  function showFlash(kind) {
+    flash = kind;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => (flash = null), 2400);
+  }
+  async function toggleMenu() {
+    menuOpen = !menuOpen;
+    if (menuOpen) {
+      await tick();
+      menuWrap?.querySelector('[role="menuitem"]')?.focus();
+    }
+  }
+  function closeMenu(refocus = false) {
+    if (!menuOpen) return;
+    menuOpen = false;
+    if (refocus) menuBtn?.focus();
+  }
+  function menuAction(fn) {
+    closeMenu(true);
+    fn();
+  }
+  function menuKeydown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeMenu(true);
+    }
+  }
+  $effect(() => {
+    if (!menuOpen) return;
+    const onDown = (e) => {
+      if (menuWrap && !menuWrap.contains(e.target)) closeMenu();
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  });
+
+  async function onInstallClick() {
+    if (install.mode === 'prompt') await promptInstall();
+    else if (install.mode === 'ios') await dialog.alert({ title: tr('install.iosTitle'), message: tr('install.iosMessage') });
+  }
+
+  // Share link: both births travel in it, so the first copy on a device warns.
+  const SHARE_WARN_KEY = 'hd:comp-share-warned';
+  async function shareLink() {
+    if (!record) return;
+    actionError = null;
+    let warned = false;
+    try {
+      warned = localStorage.getItem(SHARE_WARN_KEY) === '1';
+    } catch {
+      warned = false;
+    }
+    if (!warned) {
+      const ok = await dialog.confirm({
+        title: tr('composite.shareWarnTitle'),
+        message: tr('composite.shareWarn'),
+        confirmLabel: tr('composite.shareWarnConfirm')
+      });
+      if (!ok) return;
+      try {
+        localStorage.setItem(SHARE_WARN_KEY, '1');
+      } catch {
+        // the warning simply shows again next time
+      }
+    }
+    track('sharelink');
+    const url = buildCompositeUrl($state.snapshot(record), location.origin, lang);
+    try {
+      if (navigator.share) await navigator.share({ title: tr('composite.shareSheetTitle'), url });
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        showFlash('copied');
+      } else await dialog.alert({ title: tr('chart.shareFallbackTitle'), message: url });
+    } catch (e) {
+      if (e?.name !== 'AbortError') actionError = tr('chart.errShare', { msg: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  async function saveFromLink() {
+    if (!record || savedId || !comp) return;
+    try {
+      const snap = $state.snapshot(record);
+      savedId = await saveComposite({
+        name: snap.name || suggestCompositeName(snap.a.first, snap.b.first),
+        a: { ...snap.a, type: chartA.type },
+        b: { ...snap.b, type: chartB.type },
+        type: comp.type,
+        theme: comp.theme,
+        labels: []
+      });
+      persistSession();
+      showFlash('saved');
+    } catch (e) {
+      actionError = tr('chart.errSave', { msg: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  // PNG of the whole page, like the individual chart's "download image".
+  /** @type {HTMLElement | undefined} */
+  let captureEl = $state();
+  let sharing = $state(false);
+  async function downloadImage() {
+    if (!captureEl || sharing) return;
+    sharing = true;
+    actionError = null;
+    track('share');
+    try {
+      await tick();
+      const blob = await Promise.race([
+        toBlob(captureEl, {
+          backgroundColor: '#0b0b0d',
+          pixelRatio: 2,
+          style: { margin: '0' },
+          filter: (n) => !(n.classList?.contains('back') || n.classList?.contains('menu-wrap') || n.classList?.contains('pencil') || n.tagName === 'FOOTER')
+        }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error(tr('chart.errImageTimeout'))), 30000))
+      ]);
+      if (!blob) throw new Error(tr('chart.errImageGen'));
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(record?.name ?? 'composite').replace(/[/\\:*?"<>|]/g, '-')}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      actionError = tr('chart.errDownload', { msg: e instanceof Error ? e.message : String(e) });
+    } finally {
+      sharing = false;
+    }
+  }
+
+  function back() {
+    goto(`/${lang}`);
+  }
+</script>
+
+<svelte:head>
+  <title>{record?.name ? `${record.name} · ` : ''}{tr('composite.seoTitle')}</title>
+</svelte:head>
+
+{#snippet warnIcon()}
+  <svg class="warn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.6 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M8 6v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><circle cx="8" cy="11.6" r="0.9" fill="currentColor" /></svg>
+{/snippet}
+
+{#snippet hex2(size)}
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="9.5,5 15.6,8.5 15.6,15.5 9.5,19 3.4,15.5 3.4,8.5" /><polygon points="14.5,5 20.6,8.5 20.6,15.5 14.5,19 8.4,15.5 8.4,8.5" />
+  </svg>
+{/snippet}
+
+{#snippet side(s)}
+  {@const ch = s === 'a' ? chartA : chartB}
+  {@const p = s === 'a' ? record.a : record.b}
+  <section class="card side-card {s}">
+    <div class="who"><span class="pdot"></span>{[p.first, p.last].filter(Boolean).join(' ')}</div>
+    {#if p.birth?.timeUnknown}
+      <div class="tu" data-tip={tr('chart.timeUnknownNote')}>{@render warnIcon()}{formatBirth(p.birth)}</div>
+    {/if}
+    <button type="button" class="kv" onclick={() => openInfo('type', ch.type, s)}><span class="k">{tr('composite.type')}</span><span class="v">{LBL.type[ch.type] ?? ch.type}</span></button>
+    <button type="button" class="kv" onclick={() => openInfo('authority', ch.authority, s)}><span class="k">{tr('composite.authority')}</span><span class="v">{LBL.authority[ch.authority] ?? ch.authority}</span></button>
+    <button type="button" class="kv" onclick={() => openInfo('profile', ch.profile, s)}><span class="k">{tr('composite.profile')}</span><span class="v">{ch.profile}</span></button>
+  </section>
+{/snippet}
+
+{#snippet centersCard(s)}
+  {@const ch = s === 'a' ? chartA : chartB}
+  <section class="card centers-card {s}">
+    <h2 class="ch2">
+      <button type="button" class="hlink" onclick={() => openInfo('concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length} → {comp.definedCenters.length})</button>
+    </h2>
+    <div class="chips">
+      {#each CENTERS as c}
+        {@const st = centerChip(s, c)}
+        <button
+          type="button"
+          class="cchip {st}"
+          class:hl={hover?.centers.includes(c)}
+          onmouseenter={() => hoverCenter(c)}
+          onmouseleave={unhover}
+          onclick={() => openInfo('center', c)}
+        >{LBL.center[c] ?? c}</button>
+      {/each}
+    </div>
+    <button type="button" class="def-link {s}" onclick={() => openInfo('definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
+  </section>
+{/snippet}
+
+{#snippet actTable(s)}
+  {@const ch = s === 'a' ? chartA : chartB}
+  <div class="acts {s}">
+    <div class="acts-head"><span class="pdot"></span>{s === 'a' ? na : nb}</div>
+    <table>
+      <thead><tr><th></th><th><span class="side-dot personality" aria-label={tr('chart.colPersonality')}></span></th><th><span class="side-dot design" aria-label={tr('chart.colDesign')}></span></th></tr></thead>
+      <tbody>
+        {#each planetsShown as pl}
+          <tr>
+            <td class="psym" title={LBL.planet?.[pl] ?? pl}>{PLANET_SYMBOLS[pl]}</td>
+            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.personality[pl].gate)} onclick={() => openInfo('gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}.{ch.personality[pl].line}</button></td>
+            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.design[pl].gate)} onclick={() => openInfo('gate', ch.design[pl].gate)}>{ch.design[pl].gate}.{ch.design[pl].line}</button></td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+{/snippet}
+
+<main bind:this={captureEl}>
+  <header>
+    <button class="back" onclick={back} aria-label={tr('chart.back')}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+    </button>
+    <h1>{record?.name || tr('composite.untitled')}</h1>
+    {#if record}
+      <button type="button" class="pencil" onclick={openNames} aria-label={tr('composite.editNames')}>✎</button>
+    {/if}
+    {#if comp}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="menu-wrap" bind:this={menuWrap} onkeydown={menuKeydown}>
+        <button bind:this={menuBtn} class="menu-btn" class:open={menuOpen} type="button" onclick={toggleMenu} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={tr('chart.menu')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></svg>
+        </button>
+        <span class="menu-flash" role="status">
+          {#if flash && !menuOpen}
+            {#key flash}
+              <span class="flash-msg" in:fade={{ duration: 200 }} out:fade={{ duration: 900 }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                {flash === 'saved' ? tr('composite.saved') : tr('chart.linkCopied')}
+              </span>
+            {/key}
+          {/if}
+        </span>
+        {#if menuOpen}
+          <div class="menu" role="menu" aria-label={tr('chart.menu')}>
+            <button class="mi" role="menuitem" type="button" onclick={() => menuAction(() => openInfo('compOverview', 'all'))}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+              <span class="mi-lbl">{tr('composite.askAi')}</span>
+            </button>
+            <button class="mi" role="menuitem" type="button" onclick={() => menuAction(shareLink)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
+              <span class="mi-lbl">{tr('chart.shareLink')}</span>
+            </button>
+              <button class="mi" role="menuitem" type="button" onclick={() => menuAction(renameTitle)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+                <span class="mi-lbl">{tr('composite.rename')}</span>
+              </button>
+            {#if !savedId}
+              <button class="mi" role="menuitem" type="button" onclick={() => menuAction(saveFromLink)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
+                <span class="mi-lbl">{tr('composite.save')}</span>
+              </button>
+            {/if}
+            <button class="mi" role="menuitem" type="button" onclick={() => menuAction(downloadImage)} disabled={sharing}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m8 11 4 4 4-4" /><path d="M4 21h16" /></svg>
+              <span class="mi-lbl">{sharing ? tr('chart.generatingImage') : tr('chart.downloadImage')}</span>
+            </button>
+            <div class="mi-sep" role="separator"></div>
+            {#if install.mode}
+              <button class="mi mi-sm" role="menuitem" type="button" onclick={() => menuAction(onInstallClick)}>{tr('install.link')}</button>
+            {/if}
+            <button class="mi mi-sm" role="menuitem" type="button" onclick={() => menuAction(() => reportBug?.openWith('fallo'))}>{tr('bug.link')}</button>
+            <a class="mi mi-sm" role="menuitem" href={`/${lang}/privacy`} onclick={() => closeMenu()}>{tr('footer.privacy')}</a>
+            <button class="mi mi-sm" role="menuitem" type="button" onclick={() => menuAction(() => about?.openDonate())}>{tr('about.donateLink')}</button>
+            <button class="mi mi-sm" role="menuitem" type="button" onclick={() => menuAction(() => about?.openAbout())}>{tr('about.link')}</button>
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </header>
+
+  {#if actionError}<p class="status error">{actionError}</p>{/if}
+
+  {#if loading}
+    <p class="status">{tr('chart.calculating')}</p>
+  {:else if error}
+    <p class="status error">{error}</p>
+    <p class="status"><a href={`/${lang}`}>{tr('chart.backToForm')}</a></p>
+  {:else if comp && record}
+    <div class="layout">
+      <div class="area sa">{@render side('a')}</div>
+      <div class="area sb">{@render side('b')}</div>
+
+      <div class="area mid">
+        <section class="card strip">
+          <button type="button" class="strip-title" onclick={() => openInfo('compOverview', 'all')}>{tr('composite.together')}</button>
+          <button type="button" class="row" onclick={() => openInfo('compType', comp.type)}>
+            <span class="k">{tr('composite.type')}</span><span class="v">{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</span>
+          </button>
+          <button type="button" class="row" onclick={() => openInfo('compDefinition', comp.definition)}>
+            <span class="k">{tr('composite.definition')}</span><span class="v">{shortDef(comp.definition)}</span>
+          </button>
+          <button type="button" class="row" onclick={() => openInfo('compTheme', comp.theme)}>
+            <span class="k">{tr('composite.theme')}</span><span class="v">◐ {comp.theme}</span>
+          </button>
+        </section>
+
+        <div class="toggle" role="tablist" aria-label={tr('composite.viewAria')}>
+          <button type="button" role="tab" aria-selected={view === 'a'} class:on={view === 'a'} onclick={() => (view = 'a')}><span class="pdot a"></span>{na}</button>
+          <button type="button" role="tab" aria-selected={view === 'together'} class:on={view === 'together'} class="tog" onclick={() => (view = 'together')}>{tr('composite.together')}</button>
+          <button type="button" role="tab" aria-selected={view === 'b'} class:on={view === 'b'} onclick={() => (view = 'b')}>{nb}<span class="pdot b"></span></button>
+        </div>
+
+        <div class="graph">
+          <CompositeBodygraph
+            composite={comp}
+            {chartA}
+            {chartB}
+            {view}
+            highlight={hover ?? NO_HL}
+            legend={{
+              together: tr('composite.legendTogether'),
+              brings: tr('composite.legendBrings', { name: view === 'a' ? nb : na }),
+              split: tr('composite.legendSplit')
+            }}
+            onCenterHover={hoverCenter}
+            onCenterClick={(e, c) => openInfo('center', c)}
+            onGateClick={(e, g) => openInfo('gate', g)}
+          />
+        </div>
+      </div>
+
+      <div class="area ca">{@render centersCard('a')}</div>
+      <div class="area cb">{@render centersCard('b')}</div>
+    </div>
+
+    <section class="card wide">
+      <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'channel')}>{tr('chart.completeChannels')} ({comp.channels.length})</button></h2>
+      {#each CONN_ORDER as k}
+        <div class="conn-row">
+          <button type="button" class="conn-name" onclick={() => openInfo('compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
+          <div class="chips">
+            {#if byKind[k].length === 0}
+              <span class="none">{tr('chart.noneM')}</span>
+            {/if}
+            {#each byKind[k] as c}
+              <button
+                type="button"
+                class="chchip"
+                class:em={c.kind === 'electromagnetic'}
+                class:hl={hover?.channels.includes(c.gates.join('-'))}
+                style:background={channelBg(c)}
+                onmouseenter={() => hoverChannel(c.gates[0], c.gates[1])}
+                onmouseleave={unhover}
+                onclick={() => openInfo('channel', c.gates.join('-'))}
+              >{c.gates.join('-')}</button>
+            {/each}
+          </div>
+        </div>
+      {/each}
+    </section>
+
+    <section class="card wide">
+      <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'gate')}>{tr('chart.hHangingGates')} ({comp.hangingGates.length})</button></h2>
+      <div class="chips">
+        {#if comp.hangingGates.length === 0}<span class="none">{tr('chart.noneF')}</span>{/if}
+        {#each comp.hangingGates as g}
+          <button
+            type="button"
+            class="gchip"
+            class:hl={hover?.gates.includes(g)}
+            style:background={colorOf(comp.owner(g))}
+            onmouseenter={() => hoverGate(g)}
+            onmouseleave={unhover}
+            onclick={() => openInfo('gate', g)}
+          >{g}</button>
+        {/each}
+      </div>
+    </section>
+
+    <section class="card wide">
+      <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
+      <div class="acts-wrap">
+        {@render actTable('a')}
+        {@render actTable('b')}
+      </div>
+      <button class="show-more" onclick={() => (showAllPlanets = !showAllPlanets)}>
+        {showAllPlanets ? tr('chart.showLess') + ' ▴' : tr('chart.showMore') + ' ▾'}
+      </button>
+    </section>
+  {/if}
+
+  <footer>
+    <div class="foot-line">
+      <ReportBug bind:this={reportBug} {version} />
+      <span aria-hidden="true">·</span>
+      <a class="foot-link" href={`/${lang}/privacy`}>{tr('footer.privacy')}</a>
+      <span aria-hidden="true">·</span>
+      <About bind:this={about} {version} onElement={(kind, key) => openInfo(kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
+    </div>
+  </footer>
+</main>
+
+{#if namesOpen}
+  <div class="scrim" onclick={() => (namesOpen = false)} role="presentation" transition:fade={{ duration: 120 }}></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-label={tr('composite.editNames')} use:focusTrap use:scrollLock>
+    <h2 class="mh">{tr('composite.editNames')}</h2>
+    <label class="fl" for="cn-name">{tr('composite.chartName')}</label>
+    <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} />
+    <div class="person-h a"><span class="pdot a"></span>A</div>
+    <div class="two">
+      <div>
+        <label class="fl" for="cn-a-f">{tr('composite.firstName')}</label>
+        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA.first} />
+      </div>
+      <div>
+        <label class="fl" for="cn-a-l">{tr('composite.lastName')}</label>
+        <input id="cn-a-l" class="fi" type="text" maxlength="60" bind:value={fA.last} />
+      </div>
+    </div>
+    <div class="person-h b"><span class="pdot b"></span>B</div>
+    <div class="two">
+      <div>
+        <label class="fl" for="cn-b-f">{tr('composite.firstName')}</label>
+        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB.first} />
+      </div>
+      <div>
+        <label class="fl" for="cn-b-l">{tr('composite.lastName')}</label>
+        <input id="cn-b-l" class="fi" type="text" maxlength="60" bind:value={fB.last} />
+      </div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn" onclick={() => (namesOpen = false)}>{tr('composite.cancel')}</button>
+      <button type="button" class="btn primary" onclick={saveNames}>{tr('composite.saveNames')}</button>
+    </div>
+  </div>
+{/if}
+
+<ElementInfo
+  open={infoStack.length > 0}
+  category={infoTop ? categoryLabel(infoTop.kind) : ''}
+  info={infoTop?.info ?? null}
+  prompts={infoTop?.prompts ?? null}
+  elementKey={infoTop ? `${infoTop.kind}:${infoTop.key}` : ''}
+  canBack={infoStack.length > 1}
+  onback={() => infoStack.length > 1 && (infoStack = infoStack.slice(0, -1))}
+  onnavigate={navigateInfo}
+  onclose={() => (infoStack = [])}
+/>
+
+<style>
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 4rem;
+  }
+  @media (min-width: 960px) {
+    main {
+      max-width: 1080px;
+    }
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pencil {
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .pencil:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .menu-wrap {
+    position: relative;
+    margin-left: auto;
+    flex: none;
+  }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .menu-btn:hover,
+  .menu-btn.open {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 50;
+    min-width: 13rem;
+    padding: 0.35rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px #00000080;
+    display: flex;
+    flex-direction: column;
+  }
+  .mi {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.6rem 0.65rem;
+    background: none;
+    border: none;
+    border-radius: 7px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .mi svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: var(--text-muted);
+  }
+  .mi:hover:not(:disabled),
+  .mi:focus-visible {
+    background: var(--accent-soft);
+    outline: none;
+  }
+  .mi:disabled {
+    color: var(--text-muted);
+    cursor: default;
+  }
+  .mi-lbl {
+    flex: 1;
+  }
+  .mi-sm {
+    font-size: 0.78rem;
+    color: #82828a;
+    padding: 0.32rem 0.65rem 0.32rem calc(0.65rem + 17px + 0.65rem);
+    text-decoration: none;
+  }
+  .mi-sep {
+    height: 1px;
+    margin: 0.3rem 0.35rem;
+    background: var(--border);
+  }
+  .menu-flash {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.5rem);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .flash-msg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.1rem 0.3rem 1.4rem;
+    background: linear-gradient(to right, transparent, var(--bg) 1.2rem);
+    color: var(--text-muted);
+  }
+  .flash-msg svg {
+    width: 15px;
+    height: 15px;
+    color: var(--success);
+  }
+  .status {
+    color: var(--text-muted);
+    padding: 1rem;
+    text-align: center;
+  }
+  .error {
+    color: var(--danger);
+  }
+
+  /* Mobile: the two sides next to each other, the pair's block across, then
+     the two centre cards. Desktop: A column · pair · B column (decision 10). */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'sa sb' 'mid mid' 'ca cb';
+    gap: 0.6rem;
+  }
+  @media (min-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas: 'sa mid sb' 'ca mid cb' '. mid .';
+      gap: 0.8rem 1.2rem;
+    }
+  }
+  .sa { grid-area: sa; }
+  .sb { grid-area: sb; }
+  .ca { grid-area: ca; }
+  .cb { grid-area: cb; }
+  .mid { grid-area: mid; min-width: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.8rem 0.9rem;
+  }
+  .side-card,
+  .centers-card {
+    height: 100%;
+    border-top-width: 2px;
+  }
+  .side-card.a,
+  .centers-card.a { border-top-color: var(--comp-a); }
+  .side-card.b,
+  .centers-card.b { border-top-color: var(--comp-b); }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+  .pdot {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--comp-a);
+  }
+  .b .pdot,
+  .pdot.b { background: var(--comp-b); }
+  .pdot.a { background: var(--comp-a); }
+  .tu {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+  }
+  .warn-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.3em;
+    vertical-align: -0.12em;
+    color: var(--accent);
+  }
+  .kv {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.3rem 0;
+    background: none;
+    border: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .k {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .v {
+    font-size: 0.95rem;
+  }
+  .kv:hover .v {
+    color: var(--accent);
+  }
+
+  .strip {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0.6rem 0.9rem;
+  }
+  .strip-title {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0.1rem 0 0.4rem;
+    cursor: pointer;
+  }
+  .strip-title:hover {
+    color: var(--accent);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.38rem 0;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .row .k {
+    font-size: 0.85rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .row .v {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    text-align: right;
+  }
+  .row:hover .v {
+    color: var(--accent);
+  }
+
+  .toggle {
+    display: flex;
+    justify-content: center;
+    width: fit-content;
+    margin: 0.7rem auto 0.4rem;
+    padding: 0.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .toggle button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .toggle button.on {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  /* Selected "Together" gets a gold edge: the gold of the graph is its key. */
+  .toggle button.tog.on {
+    border-color: var(--comp-gold);
+  }
+  .graph {
+    margin-top: 0.3rem;
+  }
+
+  .ch2 {
+    margin: 0 0 0.55rem;
+    line-height: 1.35;
+  }
+  .hlink {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .hlink:hover {
+    color: var(--accent);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .cchip {
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .cchip.a { border-color: var(--comp-a); color: var(--comp-a); background: var(--comp-a-soft); }
+  .cchip.b { border-color: var(--comp-b); color: var(--comp-b); background: var(--comp-b-soft); }
+  .cchip.gold { border-color: var(--comp-gold); color: var(--comp-gold); background: var(--accent-soft); }
+  .cchip.hl { box-shadow: 0 0 0 2px var(--text); }
+  .def-link {
+    display: block;
+    margin: 0.7rem 0 0 auto;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .def-link.a { color: var(--comp-a); }
+  .def-link.b { color: var(--comp-b); }
+
+  .wide {
+    margin-top: 0.8rem;
+  }
+  .conn-row {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 11rem) 1fr;
+    gap: 0.6rem;
+    align-items: start;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 599px) {
+    .conn-row {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+  .conn-row:first-of-type {
+    border-top: none;
+  }
+  .conn-name {
+    background: none;
+    border: none;
+    padding: 0.2rem 0 0;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.86rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .conn-name:hover {
+    color: var(--accent);
+  }
+  .none {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .chchip,
+  .gchip {
+    min-width: 2rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    color: #0b0b0d;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chchip.em {
+    border-color: var(--comp-gold);
+  }
+  .chchip.hl,
+  .gchip.hl {
+    box-shadow: 0 0 0 2px var(--text);
+  }
+
+  .acts-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .acts-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th {
+    padding: 0.2rem 0;
+    text-align: left;
+  }
+  td {
+    padding: 0.18rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .psym {
+    width: 1.6rem;
+    color: var(--text-muted);
+  }
+  .side-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+  }
+  .side-dot.personality { background: #ffffff; }
+  .side-dot.design { background: #e84672; }
+  .act-btn {
+    background: none;
+    border: none;
+    padding: 0.1rem 0.2rem;
+    border-radius: 5px;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .act-btn:hover,
+  .act-btn.hl {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .show-more {
+    display: block;
+    margin: 0.5rem auto 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  footer {
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #6f6f76;
+  }
+  .foot-line {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .foot-link {
+    color: inherit;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 70;
+  }
+  .modal {
+    position: fixed;
+    z-index: 71;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(440px, calc(100vw - 2rem));
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem 1.2rem;
+  }
+  .mh {
+    margin: 0 0 0.6rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .fl {
+    display: block;
+    margin: 0.6rem 0 0.3rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .fi {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: inherit;
+    padding: 0.55rem 0.65rem;
+    outline: none;
+  }
+  .fi:focus {
+    border-color: var(--accent);
+  }
+  .person-h {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .person-h.a { color: var(--comp-a); }
+  .person-h.b { color: var(--comp-b); }
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 0.5rem;
+  }
+  .mfoot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 0.55rem 1.1rem;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0b0d;
+    font-weight: 500;
+  }
+</style>

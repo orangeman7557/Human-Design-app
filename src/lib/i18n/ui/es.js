@@ -103,6 +103,73 @@ export default {
     errSend: 'No se pudieron enviar las cartas: {msg}'
   },
 
+
+  // Composite chart (Fase 8). Chrome only; the HD texts of the composite live
+  // in the content packs.
+  composite: {
+    seoTitle: 'Carta compuesta · Human Design Chart',
+    untitled: 'Carta compuesta',
+    noData: 'No hay ninguna carta compuesta abierta. Vuelve a la página inicial y elige una.',
+    together: 'Juntas',
+    type: 'Tipo',
+    authority: 'Autoridad',
+    profile: 'Perfil',
+    definition: 'Definición',
+    theme: 'Tema (centros)',
+    centers: 'Centros',
+    viewAria: 'Punto de vista del bodygraph',
+    legendTogether: 'Solo juntas',
+    legendBrings: 'Aporta {name}',
+    legendSplit: 'Une split',
+    conn: {
+      electromagnetic: 'Electromagnéticos',
+      companionship: 'Compañía',
+      dominance: 'Dominancia',
+      compromise: 'Compromiso'
+    },
+    editNames: 'Editar nombres',
+    chartName: 'Nombre de la carta',
+    firstName: 'Nombre',
+    lastName: 'Apellidos',
+    saveNames: 'Guardar',
+    rename: 'Renombrar',
+    askAi: 'Preguntar a tu IA sobre esta compuesta',
+    save: 'Guardar compuesta',
+    saved: 'Compuesta guardada',
+    shareSheetTitle: 'Carta compuesta de Diseño Humano',
+    shareWarnTitle: 'Antes de compartir',
+    shareWarn:
+      'El enlace lleva los datos de nacimiento de las dos personas (fecha, hora y lugar). Compártelo solo si las dos están de acuerdo.',
+    shareWarnConfirm: 'Compartir',
+    category: {
+      compType: 'Tipo de la pareja',
+      compDefinition: 'Definición de la pareja',
+      compTheme: 'Tema de conexión',
+      compConn: 'Tipo de conexión',
+      compOverview: 'Carta compuesta'
+    },
+    tabInd: 'Cartas individuales',
+    tabComp: 'Cartas compuestas',
+    create: 'Crear carta compuesta',
+    needTwo: 'Para crear una compuesta necesitas al menos dos cartas guardadas.',
+    empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',
+    noMatches: 'Ninguna compuesta coincide con la búsqueda.',
+    themeTip: 'Tema de conexión: {defined} centros definidos juntas, {open} abiertos',
+    newTitle: 'Nueva carta compuesta',
+    newSubA: 'Elige dos cartas. La primera será ',
+    newSubMid: ' y la segunda ',
+    newSubEnd: '.',
+    search: 'Buscar',
+    swap: 'Intercambiar A y B',
+    nameLabel: 'Nombre de la carta',
+    cancel: 'Cancelar',
+    confirm: 'Crear',
+    duplicate: 'Ya tienes una compuesta de {a} y {b} en este orden. ¿Crear otra?',
+    duplicateConfirm: 'Crear otra',
+    deleteMessage: '¿Borrar la compuesta «{name}»? Las cartas individuales no se tocan.',
+    backupFull:
+      'La copia de seguridad automática está llena y ya no guarda los cambios. Descarga tus cartas con el botón de abajo para no perderlas.'
+  },
   labels: {
     // Keyed, not a plain list: the key is what ties "Familia" to "Family", so a
     // seeded default follows the app's language (see syncDefaultLabels). Rename

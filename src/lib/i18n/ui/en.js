@@ -95,6 +95,72 @@ export default {
     errSend: 'Could not send the charts: {msg}'
   },
 
+
+  // Composite chart (Fase 8). Written from the meaning, not mirrored.
+  composite: {
+    seoTitle: 'Composite Chart · Human Design Chart',
+    untitled: 'Composite Chart',
+    noData: 'There is no composite chart open. Go back to the home page and pick one.',
+    together: 'Together',
+    type: 'Type',
+    authority: 'Authority',
+    profile: 'Profile',
+    definition: 'Definition',
+    theme: 'Theme (centers)',
+    centers: 'Centers',
+    viewAria: 'Bodygraph point of view',
+    legendTogether: 'Only Together',
+    legendBrings: 'From {name}',
+    legendSplit: 'Bridges a Split',
+    conn: {
+      electromagnetic: 'Electromagnetic',
+      companionship: 'Companionship',
+      dominance: 'Dominance',
+      compromise: 'Compromise'
+    },
+    editNames: 'Edit Names',
+    chartName: 'Chart Name',
+    firstName: 'First Name',
+    lastName: 'Last Name',
+    saveNames: 'Save',
+    rename: 'Rename',
+    askAi: 'Ask Your AI About This Composite',
+    save: 'Save Composite',
+    saved: 'Composite Saved',
+    shareSheetTitle: 'Human Design Composite Chart',
+    shareWarnTitle: 'Before You Share',
+    shareWarn:
+      'The link carries both people’s birth data (date, time and place). Share it only if both of them are fine with that.',
+    shareWarnConfirm: 'Share',
+    category: {
+      compType: 'Type of the Pair',
+      compDefinition: 'Definition of the Pair',
+      compTheme: 'Connection Theme',
+      compConn: 'Connection Type',
+      compOverview: 'Composite Chart'
+    },
+    tabInd: 'Individual Charts',
+    tabComp: 'Composite Charts',
+    create: 'Create Composite Chart',
+    needTwo: 'You need at least two saved charts to create a composite.',
+    empty: 'No composite charts yet. Create one from two of your saved charts.',
+    noMatches: 'No composites match your search.',
+    themeTip: 'Connection theme: {defined} centers defined together, {open} open',
+    newTitle: 'New Composite Chart',
+    newSubA: 'Pick two charts. The first one is ',
+    newSubMid: ' and the second ',
+    newSubEnd: '.',
+    search: 'Search',
+    swap: 'Swap A and B',
+    nameLabel: 'Chart Name',
+    cancel: 'Cancel',
+    confirm: 'Create',
+    duplicate: 'You already have a composite of {a} and {b} in this order. Create another one?',
+    duplicateConfirm: 'Create Another',
+    deleteMessage: 'Delete the composite “{name}”? The individual charts stay as they are.',
+    backupFull:
+      'The automatic backup is full and no longer saves changes. Download your charts with the button below so you don’t lose them.'
+  },
   labels: {
     // Keyed, not a plain list — see the note in es.js.
     defaults: {

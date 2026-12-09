@@ -22,6 +22,8 @@ const ALLOW = new Set([
   'ai',
   'install',
   'notime',
+  'comp',
+  'compsave',
   'device',
   'm2',
   'm3',

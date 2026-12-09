@@ -52,8 +52,26 @@ describe('cookie-vault encoding', () => {
     expect(charts[1].birth).not.toHaveProperty('timeUnknown');
   });
 
+  it('roundtrips composites with their own copy of both births (Fase 8)', async () => {
+    const other = { ...birth, date: '1987-08-22', time: '18:15' };
+    const k = {
+      id: 4, name: 'José + María', createdAt: '2026-12-09T10:00:00.000Z', sortOrder: 5,
+      type: 'manifesting-generator', theme: '7-2', labels: ['Familia'],
+      a: { first: 'José', last: 'Miguel Peres', type: 'manifestor', birth },
+      b: { first: 'María', last: '', birth: other }
+    };
+    const payload = await encodeCharts([], [], [k, { name: 'Rota', a: { first: 'X', birth: {} }, b: k.b }]);
+    const { charts, composites } = await decodeCharts(payload);
+    expect(charts).toEqual([]);
+    expect(composites).toHaveLength(1);
+    expect(composites[0]).toMatchObject({ name: 'José + María', sortOrder: 0, theme: '7-2', labels: ['Familia'] });
+    expect(composites[0].a).toEqual({ first: 'José', last: 'Miguel Peres', type: 'manifestor', birth });
+    expect(composites[0].b).toEqual({ first: 'María', last: '', type: undefined, birth: other });
+    expect(composites[0].id).toBeUndefined();
+  });
+
   it('roundtrips an empty list', async () => {
-    expect(await decodeCharts(await encodeCharts([]))).toEqual({ charts: [], labels: [] });
+    expect(await decodeCharts(await encodeCharts([]))).toEqual({ charts: [], labels: [], composites: [] });
   });
 
   it('still decodes the legacy bare-array payload (charts only)', async () => {

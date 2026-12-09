@@ -1,0 +1,226 @@
+// Drawer contents and AI prompts for the composite chart (Fase 8, 2026-12-09).
+//
+// Gate, channel and centre drawers are the individual ones, untouched, with
+// the composite as "the chart" (so the chips are gold for what is active
+// between the two) and the chart-state line swapped for a composite one. The
+// pair's own elements (type, definition, connection theme, the four connection
+// kinds) have drawers of their own. Spec: docs/fase-8-carta-compuesta.md §5, §9.
+
+import {
+  getGateInfo,
+  getChannelInfo,
+  getElementInfo,
+  getCompositeText,
+  getPromptTemplates,
+  getPromptLabels,
+  getDisplayLabels,
+  fillTpl,
+  getLocale
+} from './index.js';
+
+/**
+ * @typedef {Object} CompositeCtx
+ * @property {import('../composite.js').Composite} k
+ * @property {any} A  chart of person A
+ * @property {any} B  chart of person B
+ * @property {string} na  A's first name
+ * @property {string} nb  B's first name
+ */
+
+/** What the individual drawers read as "the chart". */
+const asChart = (k) => ({ activeGates: k.activeGates, activeChannels: k.activeChannels, definedCenters: k.definedCenters });
+
+const nameOf = (ctx, side) => (side === 'a' ? ctx.na : ctx.nb);
+const otherSide = (side) => (side === 'a' ? 'b' : 'a');
+
+/** Replace the chart-state line (the one between the I Ching / channel line and "deeper"). */
+function swapCoda(info, line) {
+  if (!info) return info;
+  const after = [...(info.after ?? [])];
+  if (after.length >= 3) after[1] = line;
+  else after.splice(1, 0, line);
+  return { ...info, after };
+}
+
+function gateLine(g, ctx, C, lang) {
+  const o = ctx.k.owner(g);
+  const base = fillTpl({ a: C.gateA, b: C.gateB, both: C.gateBoth, none: C.gateNone }[o], { g, a: ctx.na, b: ctx.nb });
+  if (o === 'none') return base;
+  const chans = ctx.k.channels.filter((c) => c.gates.includes(g));
+  if (!chans.length) return base + C.gateHanging;
+  if (chans.length > 1) return base + fillTpl(C.gateInMany, { list: chans.map((c) => c.gates.join('-')).join(', ') });
+  const c = chans[0];
+  return base + fillTpl(C.gateIn, { ch: c.gates.join('-'), kind: connAdj(c.kind, lang), kindKey: c.kind });
+}
+
+/** Adjective for a connection kind, as used inside a sentence. */
+function connAdj(kind, lang) {
+  const es = { electromagnetic: 'electromagnético', companionship: 'compañía', dominance: 'dominancia', compromise: 'compromiso' };
+  const en = { electromagnetic: 'electromagnetic', companionship: 'companionship', dominance: 'dominance', compromise: 'compromise' };
+  return (lang === 'en' ? en : es)[kind];
+}
+
+function channelLine(a, b, ctx, C) {
+  const c = ctx.k.channels.find((x) => x.gates[0] === a && x.gates[1] === b);
+  if (!c) {
+    const on = [a, b].find((g) => ctx.k.owner(g) !== 'none');
+    return on ? fillTpl(C.channelHalf, { a1: a, b1: b, on }) : C.channelNone;
+  }
+  if (c.kind === 'companionship') return fillTpl(C.channelCompanionship, { a: ctx.na, b: ctx.nb });
+  if (c.kind === 'electromagnetic') {
+    const [ga, gb] = c.owners[0] === 'a' ? [a, b] : [b, a];
+    return fillTpl(C.channelElectromagnetic, { x: ctx.na, y: ctx.nb, gx: ga, gy: gb });
+  }
+  const x = nameOf(ctx, c.holder);
+  const y = nameOf(ctx, otherSide(c.holder));
+  if (c.kind === 'dominance') return fillTpl(C.channelDominance, { x, y });
+  const yGate = [a, b].find((g) => c.owners[c.gates.indexOf(g)] === 'both');
+  return fillTpl(C.channelCompromise, { x, y, g: yGate });
+}
+
+function centerInfo(key, ctx, C, lang) {
+  const base = getElementInfo('center', key, lang, asChart(ctx.k));
+  if (!base) return null;
+  const [fn, defined, open] = base.paragraphs;
+  const st = ctx.k.centerState[key];
+  const line =
+    st === 'both' ? fillTpl(C.centerBoth, { a: ctx.na, b: ctx.nb })
+    : st === 'a' || st === 'b' ? fillTpl(C.centerOne, { x: nameOf(ctx, st), y: nameOf(ctx, otherSide(st)) })
+    : st === 'together' ? C.centerTogether
+    : C.centerNone;
+  return { ...base, paragraphs: [fn, line, st === 'none' ? open : defined] };
+}
+
+/**
+ * Drawer content for an element seen in a composite.
+ * Kinds: gate, channel, center, compType, compDefinition, compTheme, compConn.
+ * @param {string} kind @param {string} key @param {CompositeCtx} ctx @param {string} [lang]
+ */
+export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
+  const C = getCompositeText(lang);
+  const L = getDisplayLabels(lang);
+  if (kind === 'gate') {
+    const g = Number(key);
+    return swapCoda(getGateInfo(g, asChart(ctx.k), lang), gateLine(g, ctx, C, lang));
+  }
+  if (kind === 'channel') {
+    const [a, b] = String(key).split('-').map(Number);
+    return swapCoda(getChannelInfo([a, b], asChart(ctx.k), lang), channelLine(a, b, ctx, C));
+  }
+  if (kind === 'center') return centerInfo(key, ctx, C, lang);
+  if (kind === 'compType') {
+    const name = L.type[key] ?? key;
+    return { title: fillTpl(C.typeTitle, { name }), paragraphs: C.type.map((p) => fillTpl(p, { name, key })) };
+  }
+  if (kind === 'compDefinition') {
+    const name = L.definition[key] ?? key;
+    return { title: fillTpl(C.definitionTitle, { name }), paragraphs: [C.definitionIntro, C.definition[key] ?? ''].filter(Boolean) };
+  }
+  if (kind === 'compTheme') {
+    const [defined, open] = String(key).split('-');
+    const line = C.themeLines[key] ?? fillTpl(C.themeLines.other, { theme: key });
+    return {
+      title: fillTpl(C.themeTitle, { theme: key }),
+      paragraphs: [...C.theme, line],
+      after: [fillTpl(C.themeCurrent, { defined, open })]
+    };
+  }
+  if (kind === 'compOverview') return { title: C.overviewTitle, paragraphs: C.overview };
+  if (kind === 'compConn') {
+    if (!C.conn[key]) return null;
+    return { title: C.connTitle[key], paragraphs: C.conn[key] };
+  }
+  return null;
+}
+
+/** Kinds this module answers for (the rest go to the individual drawers). */
+export const COMPOSITE_KINDS = new Set(['gate', 'channel', 'center', 'compType', 'compDefinition', 'compTheme', 'compConn', 'compOverview']);
+
+// ── Prompts ────────────────────────────────────────────────────────────────
+
+function whoOf(T, L, chart) {
+  return fillTpl(T.who, {
+    type: L.type[chart.type] ?? chart.type,
+    profile: chart.profile,
+    authority: L.authority[chart.authority] ?? chart.authority,
+    definition: L.definition[chart.definition] ?? chart.definition,
+    centers: chart.definedCenters.map((x) => L.center[x] ?? x).join(', ') || T.none
+  });
+}
+
+/**
+ * Prompts for a composite element: the general angle is the ordinary one; the
+ * chart angle describes both people and what they form together, in full.
+ * @param {string} kind @param {string} key @param {CompositeCtx} ctx @param {string} [lang]
+ * @returns {{ general: string, chart: string | null }}
+ */
+export function buildCompositePrompts(kind, key, ctx, lang = getLocale()) {
+  const T = getPromptTemplates(lang);
+  const L = getPromptLabels(lang);
+  const P = getCompositeText(lang).prompt;
+  const ask = (subject) => fillTpl(T.ask, { frame: T.frame, subject });
+  const pair = fillTpl(P.pair, {
+    type: L.type[ctx.k.type] ?? ctx.k.type,
+    definition: (L.definition[ctx.k.definition] ?? ctx.k.definition),
+    theme: ctx.k.theme
+  });
+  const askC = (subject, state = '') =>
+    fillTpl(P.askChart, {
+      frame: T.frame,
+      a: fillTpl(P.person, { name: ctx.na, who: whoOf(T, L, ctx.A) }),
+      b: fillTpl(P.person, { name: ctx.nb, who: whoOf(T, L, ctx.B) }),
+      pair,
+      subject,
+      state
+    });
+
+  if (kind === 'gate') {
+    const g = Number(key);
+    const subject = fillTpl(T.gate.subject, { g });
+    const o = ctx.k.owner(g);
+    let state = fillTpl(P.gate[o], { a: ctx.na, b: ctx.nb });
+    const c = ctx.k.channels.find((x) => x.gates.includes(g));
+    if (c && o !== 'none') state += fillTpl(P.gateIn, { ch: c.gates.join('-'), kind: connAdj(c.kind, lang) });
+    return { general: ask(subject), chart: askC(subject, state) };
+  }
+  if (kind === 'channel') {
+    const [a, b] = String(key).split('-').map(Number);
+    const subject = fillTpl(T.channel.subject, { a, b });
+    const c = ctx.k.channels.find((x) => x.gates[0] === a && x.gates[1] === b);
+    let state;
+    if (!c) state = [a, b].some((g) => ctx.k.owner(g) !== 'none') ? P.channel.half : P.channel.none;
+    else if (c.kind === 'electromagnetic') {
+      const [gx, gy] = c.owners[0] === 'a' ? [a, b] : [b, a];
+      state = fillTpl(P.channel.electromagnetic, { x: ctx.na, y: ctx.nb, gx, gy });
+    } else if (c.kind === 'companionship') state = P.channel.companionship;
+    else {
+      const x = nameOf(ctx, c.holder);
+      const y = nameOf(ctx, otherSide(c.holder));
+      const g = [a, b].find((n) => c.owners[c.gates.indexOf(n)] === 'both');
+      state = fillTpl(P.channel[c.kind], { x, y, g });
+    }
+    return { general: ask(subject), chart: askC(subject, state) };
+  }
+  if (kind === 'center') {
+    const subject = fillTpl(T.subject.center, { name: L.center[key] ?? key });
+    const st = ctx.k.centerState[key];
+    const state =
+      st === 'a' || st === 'b'
+        ? fillTpl(P.center.one, { x: nameOf(ctx, st), y: nameOf(ctx, otherSide(st)) })
+        : P.center[st];
+    return { general: ask(subject), chart: askC(subject, state) };
+  }
+  if (kind === 'compType' || kind === 'compDefinition' || kind === 'compConn') {
+    const name =
+      kind === 'compType' ? L.type[key] ?? key
+      : kind === 'compDefinition' ? L.definition[key] ?? key
+      : P.list[key];
+    return { general: ask(fillTpl(P.general[kind], { name })), chart: askC(fillTpl(P.subject[kind], { name })) };
+  }
+  if (kind === 'compOverview') return { general: ask(P.general.compOverview), chart: askC(P.subject.compOverview) };
+  if (kind === 'compTheme') {
+    const [defined, open] = String(key).split('-');
+    return { general: ask(P.general.compTheme), chart: askC(fillTpl(P.subject.compTheme, { theme: key, defined, open })) };
+  }
+  return { general: '', chart: null };
+}
