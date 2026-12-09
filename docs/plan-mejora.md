@@ -38,7 +38,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [x] **HD-2a** ✔ · S · Se resolvió corrigiendo los desfases anteriores a 1970 de forma invisible (`localToUtc` en `timezone.js`) en vez de mostrar la zona y el desfase y dejar corregirlos. Quedan sin corregir Luxemburgo, Mónaco y zonas de África/Caribe. Las reglas de las cinco zonas se cotejaron una a una con el fichero `backzone` oficial de la base tz (2026-11-13): coinciden todas. — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **UX-3** · S · **Objetivos táctiles** a 44 px sin cambiar el dibujo, empezando por la «i» (17×17), «¿Qué es el Diseño Humano?», «Hora desconocida» y el pie. (nota: no todos llegan a 44 px; las «i» quedan en 30–44) — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **UX-1** · M · **Números de puerta** legibles en móvil (~6 px; contraste 2,5:1 sobre rojo, 1,3:1 sobre la Raíz): número claro con halo en centros oscuros o fuente de 8–9 px. (nota: contraste corregido en ámbar y rojo, tamaño de 17 a 19; siguen siendo pequeños) — hecho 2026-11-13, validado por el autor 2026-12-09
-- [ ] **MKT-1** · S · *(lo hace el autor)* Alta en **Search Console y Bing Webmaster**, enviar sitemap, pedir indexación de `/en` y `/es`.
+- [x] **MKT-1** · S · *(lo hace el autor)* Alta en **Search Console y Bing Webmaster**, enviar sitemap, pedir indexación de `/en` y `/es`. — hecho por el autor 2026-12-09 (Search Console aún decía «No se ha podido obtener» el sitemap el mismo día: normal en una propiedad nueva; revisar en unos días)
 - [x] **MKT-3** ✔ · S · En español, **título/H1/descripción con «Diseño Humano»** (hoy dicen «Human Design»). (el H1 se queda en «Human Design Chart», nombre de la app: decisión del autor 2026-12-09) — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **COD-9** ✔ · S–M · **Adelgazar la documentación de trabajo** (TASKS 1.206 líneas, BACKLOG 1.979): versión vigente corta + archivo; CLAUDE.md al día (no menciona `/api/stat`, `/stats`, `lib/analytics.js`) y sin mandar leerlo todo cada sesión. — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **PRO-1** · S · Cerrar la decisión de Play Store (ver arriba). (Play Store aparcada) — hecho 2026-11-13, validado por el autor 2026-12-09
@@ -46,7 +46,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 ## 2. Siguiente
 
 **Rigor HD**
-- [x] **HD-D** · S · Detalle de la definición: qué centros forman cada grupo y qué puertas cerrarían la partición. (los grupos ya salían desde ago 2026; se añaden las «Puertas puente» al panel, y en escritorio el texto «Definición split» abre el panel) — hecho 2026-12-09, pendiente de validación del autor
+- [x] **HD-D** · S · Detalle de la definición: qué centros forman cada grupo y qué puertas cerrarían la partición. (panel reordenado: grupos como «Grupo 1:» + chips, explicación del puente, «Puertas puente» en gris, frase de cierre «no es una carencia» —nueva también en triple y cuádruple— y las cinco definiciones; en escritorio el texto «Definición split» abre el panel) — hecho 2026-12-09, pendiente de validación del autor
 - [ ] **HD-3** · S–M · Aviso de «sensible a la hora»: recalcular a ±5 min y marcar lo que cambia (22,6 % de las cartas cambia alguna puerta o línea).
 - [ ] **HD-4** ✔ · S · Horas ambiguas o inexistentes por cambio de hora: preguntar en vez de elegir en silencio.
 - [ ] **HD-6** · S · Sustituir `tz-lookup` (2020) por una versión mantenida + test de ciudades fronterizas.

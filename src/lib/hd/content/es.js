@@ -1283,14 +1283,16 @@ export default {
       title: 'Definición triple split',
       paragraphs: [
         'Los centros definidos se reparten en **tres grupos** separados.',
-        'El cableado interno es más complejo y, con frecuencia, una persona con esta definición necesita **más variedad de estímulos y de gente** para sentir que sus partes internas se conectan. Suele funcionar bien en entornos diversos y con cierto movimiento; la quietud excesiva puede dejarle la sensación de que algo no termina de juntarse. Conocer esta estructura ayuda a no interpretar esa necesidad de variedad como dispersión.'
+        'El cableado interno es más complejo y, con frecuencia, una persona con esta definición necesita **más variedad de estímulos y de gente** para sentir que sus partes internas se conectan. Suele funcionar bien en entornos diversos y con cierto movimiento; la quietud excesiva puede dejarle la sensación de que algo no termina de juntarse. Conocer esta estructura ayuda a no interpretar esa necesidad de variedad como dispersión.',
+        'Repartirse en tres grupos no es una carencia: se trata de reconocer qué variedad de compañías y de entornos la hace sentir integrada, y esto sucede de manera natural.'
       ]
     },
     'quad-split': {
       title: 'Definición cuádruple split',
       paragraphs: [
         'La más infrecuente: los centros definidos forman **cuatro grupos** separados.',
-        'Es un cableado muy fragmentado que, paradójicamente, suele pedir **más estructura, espacio y calma** para integrarse. Lejos de ser un problema, describe una manera muy particular de procesar la vida. Una persona con esta definición se beneficia de **darse tiempo** y de no presionarse para resolverlo todo de golpe: sus muchas partes se ordenan a su propio ritmo.'
+        'Es un cableado muy fragmentado que, paradójicamente, suele pedir **más estructura, espacio y calma** para integrarse. Lejos de ser un problema, describe una manera muy particular de procesar la vida. Una persona con esta definición se beneficia de **darse tiempo** y de no presionarse para resolverlo todo de golpe: sus muchas partes se ordenan a su propio ritmo.',
+        'Repartirse en cuatro grupos no es una carencia: se trata de dar con el tiempo y la calma que la hacen sentir integrada, y esto sucede de manera natural.'
       ]
     }
   },
@@ -3014,7 +3016,8 @@ export default {
     factBridges: 'Puertas puente',
     tipBridges:
       'Cada una completaría un canal entre dos de tus grupos. Es lo que puede aportar otra persona o un tránsito que la active.',
-    bridgeVia: 'canal {channel}: {from} con {to}'
+    bridgeVia: 'canal {channel}: {from} con {to}',
+    groupLabel: 'Grupo {n}'
   },
 
   // Initial-report assembly: section titles and the closing hand-off prompt.

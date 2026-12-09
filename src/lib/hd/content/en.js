@@ -250,7 +250,8 @@ const overrides = {
     factBridges: 'Bridging Gates',
     tipBridges:
       'Each one would complete a channel between two of your groups. It is what another person, or a transit that activates it, can bring.',
-    bridgeVia: 'channel {channel}: {from} to {to}'
+    bridgeVia: 'channel {channel}: {from} to {to}',
+    groupLabel: 'Group {n}'
   },
 
   reportShell: {
@@ -625,14 +626,16 @@ const overrides = {
       title: 'Triple Split Definition',
       paragraphs: [
         'The defined centers fall into **three separate groups**.',
-        'The wiring is more intricate, and it usually takes **more variety — of people, of input** — for someone with this definition to feel joined up. Diverse surroundings and a certain amount of movement suit it well; too much stillness can leave the sense that something has not quite come together. Knowing the structure helps: that need for variety is not scatteredness.'
+        'The wiring is more intricate, and it usually takes **more variety — of people, of input** — for someone with this definition to feel joined up. Diverse surroundings and a certain amount of movement suit it well; too much stillness can leave the sense that something has not quite come together. Knowing the structure helps: that need for variety is not scatteredness.',
+        'Three groups are not a shortfall. It simply means a certain variety of company and places makes a person feel whole, and that happens naturally.'
       ]
     },
     'quad-split': {
       title: 'Quadruple Split Definition',
       paragraphs: [
         'The rarest of them: the defined centers fall into **four separate groups**.',
-        'It is a highly fragmented wiring which, oddly enough, tends to ask for **more structure, space and calm** in order to come together. Far from a problem, it describes a very particular way of processing life. What helps is **taking time** and not forcing everything into place at once: the many parts settle at their own pace.'
+        'It is a highly fragmented wiring which, oddly enough, tends to ask for **more structure, space and calm** in order to come together. Far from a problem, it describes a very particular way of processing life. What helps is **taking time** and not forcing everything into place at once: the many parts settle at their own pace.',
+        'Four groups are not a shortfall. It simply means time and calm make a person feel whole, and that happens naturally.'
       ]
     }
   },

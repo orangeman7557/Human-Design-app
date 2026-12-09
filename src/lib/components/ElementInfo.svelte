@@ -320,6 +320,29 @@
   // $lib/markup.js, shared with the report so both render identically.
 </script>
 
+<!-- Schematic identity block (gates/channels/centres): one row per element,
+     gold chips aligned left under a shared label. Rows with a note stack one
+     per line; note-less rows (centres) go inline. Also used inside the body
+     (a split definition's groups, HD-D); idp keeps tap ids unique per block. -->
+{#snippet factsBlock(facts, align, stacked, idp)}
+  <div class="facts" class:aligned={align} class:stacked={stacked}>
+    {#each facts as f, fi}
+      <div class="fact">
+        <span class="fact-label" class:fact-shown={shownFact === `${idp}l${fi}`} onclick={() => tapFact(`${idp}l${fi}`)} role="presentation">{#if f.tip}<span class="tipword" data-tip={f.tip}>{f.label}</span>{:else}{f.label}{/if}:{#if f.info}<button class="fact-dot" type="button" aria-label={f.label} onclick={() => onnavigate?.(f.info.kind, f.info.key)}>i</button>{/if}</span>
+        <span class="fact-rows" class:inline={f.inline}>
+          {#each f.rows as r, ri}
+            <span class="fact-row">
+              {#if r.pre}<span class="fact-pre" class:fact-shown={shownFact === `${idp}r${fi}-${ri}`} onclick={() => tapFact(`${idp}r${fi}-${ri}`)} role="presentation">{r.pre}{#if r.info}<button class="fact-dot" type="button" aria-label={r.pre} onclick={() => onnavigate?.(r.info.kind, r.info.key)}>i</button>{/if}</span>{/if}
+              <button class="index-chip" class:gold={r.chip.active !== false} type="button" onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
+              {#if r.note}<span class="fact-note">{r.note}</span>{/if}
+            </span>
+          {/each}
+        </span>
+      </div>
+    {/each}
+  </div>
+{/snippet}
+
 <svelte:window {onkeydown} />
 
 {#if open && info}
@@ -368,13 +391,9 @@
       onclick={onContentClick}
       onkeydown={onContentKeydown}
     >
-      {#each info.paragraphs as p}
-        {#if p?.chips}
-          <!-- A row of clickable chips inside the body (a split definition's
-               groups of centres, HD-D). -->
-          <p class="para chip-row">
-            {#each p.chips as c}<button class="index-chip gold" type="button" onclick={() => onnavigate?.(c.kind, c.key)}>{c.label}</button>{/each}
-          </p>
+      {#each info.paragraphs as p, pi}
+        {#if p?.facts}
+          {@render factsBlock(p.facts, false, false, `p${pi}-`)}
         {:else if p?.bullets}
           <ul class="para blist">
             {#each p.bullets as b}<li>{@html renderInline(b)}</li>{/each}
@@ -389,25 +408,7 @@
         {/if}
       {/each}
       {#if info.facts}
-        <!-- Schematic identity block (gates/channels/centres): one row per
-             element, gold chips aligned left under a shared label. Rows with a
-             note stack one per line; note-less rows (centres) go inline. -->
-        <div class="facts" class:aligned={info.factsAlign} class:stacked={info.factsStacked}>
-          {#each info.facts as f, fi}
-            <div class="fact">
-              <span class="fact-label" class:fact-shown={shownFact === `l${fi}`} onclick={() => tapFact(`l${fi}`)} role="presentation">{#if f.tip}<span class="tipword" data-tip={f.tip}>{f.label}</span>{:else}{f.label}{/if}:{#if f.info}<button class="fact-dot" type="button" aria-label={f.label} onclick={() => onnavigate?.(f.info.kind, f.info.key)}>i</button>{/if}</span>
-              <span class="fact-rows" class:inline={f.inline}>
-                {#each f.rows as r, ri}
-                  <span class="fact-row">
-                    {#if r.pre}<span class="fact-pre" class:fact-shown={shownFact === `r${fi}-${ri}`} onclick={() => tapFact(`r${fi}-${ri}`)} role="presentation">{r.pre}{#if r.info}<button class="fact-dot" type="button" aria-label={r.pre} onclick={() => onnavigate?.(r.info.kind, r.info.key)}>i</button>{/if}</span>{/if}
-                    <button class="index-chip" class:gold={r.chip.active !== false} type="button" onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
-                    {#if r.note}<span class="fact-note">{r.note}</span>{/if}
-                  </span>
-                {/each}
-              </span>
-            </div>
-          {/each}
-        </div>
+        {@render factsBlock(info.facts, info.factsAlign, info.factsStacked, '')}
       {/if}
       {#if info.centerStates}
         <!-- The nine centres, each a gold chip + its brief function. -->
@@ -808,12 +809,6 @@
     line-height: 1.6;
     color: #c4c4ca;
     margin: 0.7rem 0 0;
-  }
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-top: 0.5rem;
   }
   .qnote {
     margin-top: 0.25rem;

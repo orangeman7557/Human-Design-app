@@ -33,8 +33,9 @@ describe('definitionBridges (HD-D)', () => {
     expect(own.facts[0].rows.map((r) => r.chip.key)).toEqual(['20', '20', '8', '48']);
     expect(own.facts[0].rows[0].note).toBe('canal 10-20: G con Garganta');
     expect(own.facts[0].rows[1].note).toBe('canal 20-57: Garganta con Bazo');
-    const chipRows = own.paragraphs.filter((x) => x?.chips).map((x) => x.chips.map((c) => c.key));
-    expect(chipRows).toEqual([['throat', 'solarPlexus'], ['g', 'spleen']]);
+    const groups = own.paragraphs.find((x) => x?.facts).facts;
+    expect(groups.map((f) => f.label)).toEqual(['Grupo 1', 'Grupo 2']);
+    expect(groups.map((f) => f.rows.map((r) => r.chip.key))).toEqual([['throat', 'solarPlexus'], ['g', 'spleen']]);
     expect(own.after[0]).toMatch(/^Esta separación \(split\) no es una carencia/);
     expect(getElementInfo('definition', 'triple-split', 'es', AUTHOR).facts).toBeUndefined();
     expect(getElementInfo('definition', 'split', 'en', AUTHOR).facts[0].label).toBe('Bridging Gates');

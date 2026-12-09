@@ -186,15 +186,19 @@ export function getElementInfo(kind, key, lang = getLocale(), chart = null) {
     let after;
     if (groups.length >= 2) {
       // Own split drawer (HD-D, dec 2026): first paragraph, the groups as rows
-      // of centre chips, the bridge explanation, the bridge gates (facts), and
-      // a closing paragraph (the third one, where there is one) after them.
+      // of centre chips ("Grupo 1:" like the bridges block), the bridge explanation, the bridge gates (facts), and
+      // the closing paragraph (the third one) after them.
       const centerLbl = pack(lang).labels?.center ?? {};
-      const chipRows = groups.map((g) => ({
-        chips: g.map((c) => ({ label: centerLbl[c] ?? c, kind: 'center', key: c }))
-      }));
+      const groupFacts = {
+        facts: groups.map((g, i) => ({
+          label: fillTpl(D.groupLabel, { n: i + 1 }),
+          inline: true,
+          rows: g.map((c) => ({ chip: { label: centerLbl[c] ?? c, kind: 'center', key: c } }))
+        }))
+      };
       const [first, ...rest] = entry.paragraphs;
-      if (rest.length >= 2) after = [rest.pop()];
-      body = [first, D.definitionGroupsLead, ...chipRows, ...rest];
+      if (rest.length >= 2) after = [/** @type {string} */ (rest.pop())];
+      body = [first, D.definitionGroupsLead, groupFacts, ...rest];
     }
     const withIntro = {
       ...entry,
