@@ -3018,9 +3018,10 @@ export default {
         'Quien tiene el canal entero acaba marcando cómo se vive ese tema, y la otra persona tiende a ceder o adaptarse. Es el tipo de conexión que más **fricción** puede generar si no se ve con claridad.'
       ]
     },
-    // Prompts (chart angle) — spelled out in full: the composite's link has no
-    // AI-readable JSON yet, so pointing at it would show the AI an empty page.
+    // Prompts (chart angle): spelled out in full, plus the composite's link,
+    // where the Worker embeds the computed data as JSON (piece 8).
     prompt: {
+      link: '\n\nConsulta el siguiente enlace para ver los datos completos de las dos cartas y de la compuesta: {url}',
       askChart:
         '{frame}, en una carta compuesta entre dos personas ({a}; y {b}), que juntas forman {pair}, ¿me explicas en detalle {subject}{state}?',
       person: '{name}: {who}',

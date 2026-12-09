@@ -115,3 +115,25 @@ describe('composite link', async () => {
     expect(decodeComposite(new URLSearchParams('n=x'))).toBeNull();
   });
 });
+
+import { buildCompositeJson } from './composite-json.js';
+
+describe('composite JSON for AI (piece 8)', () => {
+  it('carries both people, the pair and every channel with its connection', () => {
+    const birth = (d, t, la, lo) => ({ date: d, time: t, timezone: 'Europe/Madrid', latitude: la, longitude: lo });
+    const rec = {
+      name: 'José + María',
+      a: { first: 'José', last: 'Peres', birth: birth('1984-03-13', '09:30', 40.4168, -3.7038) },
+      b: { first: 'María', last: '', birth: birth('1987-08-22', '18:15', 41.3874, 2.1686) }
+    };
+    const j = buildCompositeJson(rec, A, B, C, 'es');
+    expect(j.kind).toBe('composite');
+    expect(j.people.a.birth.name).toBe('José Peres');
+    expect(j.people.b.birth.name).toBe('María');
+    expect(j.together.theme).toBe('7-2');
+    expect(j.together.channels).toHaveLength(16);
+    expect(j.together.channels.find((c) => c.gates.join('-') === '5-15')).toMatchObject({ connection: 'compromise', holder: 'b' });
+    expect(j.together.centers).toHaveLength(9);
+    expect(JSON.parse(JSON.stringify(j))).toEqual(j);
+  });
+});
