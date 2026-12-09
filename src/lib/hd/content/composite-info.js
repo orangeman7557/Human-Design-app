@@ -125,6 +125,7 @@ export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
       after: [fillTpl(C.themeCurrent, { defined, open })]
     };
   }
+  if (kind === 'compOverview') return { title: C.overviewTitle, paragraphs: C.overview };
   if (kind === 'compConn') {
     if (!C.conn[key]) return null;
     return { title: C.connTitle[key], paragraphs: C.conn[key] };
@@ -133,7 +134,7 @@ export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
 }
 
 /** Kinds this module answers for (the rest go to the individual drawers). */
-export const COMPOSITE_KINDS = new Set(['gate', 'channel', 'center', 'compType', 'compDefinition', 'compTheme', 'compConn']);
+export const COMPOSITE_KINDS = new Set(['gate', 'channel', 'center', 'compType', 'compDefinition', 'compTheme', 'compConn', 'compOverview']);
 
 // ── Prompts ────────────────────────────────────────────────────────────────
 
@@ -216,6 +217,7 @@ export function buildCompositePrompts(kind, key, ctx, lang = getLocale()) {
       : P.list[key];
     return { general: ask(fillTpl(P.general[kind], { name })), chart: askC(fillTpl(P.subject[kind], { name })) };
   }
+  if (kind === 'compOverview') return { general: ask(P.general.compOverview), chart: askC(P.subject.compOverview) };
   if (kind === 'compTheme') {
     const [defined, open] = String(key).split('-');
     return { general: ask(P.general.compTheme), chart: askC(fillTpl(P.subject.compTheme, { theme: key, defined, open })) };

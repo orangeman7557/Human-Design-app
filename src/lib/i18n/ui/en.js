@@ -98,6 +98,47 @@ export default {
 
   // Composite chart (Fase 8). Written from the meaning, not mirrored.
   composite: {
+    seoTitle: 'Composite Chart · Human Design Chart',
+    untitled: 'Composite Chart',
+    noData: 'There is no composite chart open. Go back to the home page and pick one.',
+    together: 'Together',
+    type: 'Type',
+    authority: 'Authority',
+    profile: 'Profile',
+    definition: 'Definition',
+    theme: 'Theme (centers)',
+    centers: 'Centers',
+    viewAria: 'Bodygraph point of view',
+    legendTogether: 'Only Together',
+    legendBrings: 'From {name}',
+    legendSplit: 'Bridges a Split',
+    conn: {
+      electromagnetic: 'Electromagnetic',
+      companionship: 'Companionship',
+      dominance: 'Dominance',
+      compromise: 'Compromise'
+    },
+    editNames: 'Edit Names',
+    chartName: 'Chart Name',
+    firstName: 'First Name',
+    lastName: 'Last Name',
+    saveNames: 'Save',
+    rename: 'Rename',
+    askAi: 'Ask Your AI About This Composite',
+    save: 'Save Composite',
+    saved: 'Composite Saved',
+    shareSheetTitle: 'Human Design Composite Chart',
+    shareWarnTitle: 'Before You Share',
+    shareWarn:
+      'The link carries both people’s birth data (date, time and place). Share it only if both of them are fine with that.',
+    shareWarnConfirm: 'Share',
+    category: {
+      compType: 'Type of the Pair',
+      compDefinition: 'Definition of the Pair',
+      compTheme: 'Connection Theme',
+      compConn: 'Connection Type',
+      compOverview: 'Composite Chart'
+    },
     tabInd: 'Individual Charts',
     tabComp: 'Composite Charts',
     create: 'Create Composite Chart',

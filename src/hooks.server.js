@@ -55,8 +55,23 @@ const OG = {
 
 const OG_LOCALE = { en: 'en_US', es: 'es_ES' };
 
-function chartMeta(url, lang) {
-  const s = OG[lang] ?? OG[DEFAULT_LOCALE];
+// Composite share preview (Fase 8): a fixed title, never the two names — the
+// link carries both births, and the preview shouldn't spell out who they are.
+const OG_COMPOSITE = {
+  en: {
+    site: 'Human Design Chart',
+    title: () => 'Composite Chart · HDchart.app',
+    desc: 'Two Human Design charts overlaid: the type, definition and channels the pair makes together.'
+  },
+  es: {
+    site: 'Human Design Chart',
+    title: () => 'Carta compuesta · HDchart.app',
+    desc: 'Dos cartas de Diseño Humano superpuestas: el tipo, la definición y los canales que forma la pareja.'
+  }
+};
+
+function chartMeta(url, lang, copy = OG) {
+  const s = copy[lang] ?? copy[DEFAULT_LOCALE];
   const name = (url.searchParams.get('n') || '').trim();
   const T = esc(s.title(name));
   const D = esc(s.desc);
@@ -273,6 +288,17 @@ async function handleRequest({ event, resolve }) {
     const page = await resolve(event, {
       transformPageChunk: ({ html }) =>
         setHtmlLang(html.replace('<!--%og%-->', meta).replace('<!--%fallback%-->', fallback), lang)
+    });
+    page.headers.set('x-robots-tag', NOINDEX);
+    return page;
+  }
+
+  // 3c. Composite share link: client-rendered too, fixed OG copy, never indexed.
+  if (lang && path === `/${lang}/composite`) {
+    const meta = chartMeta(url, lang, OG_COMPOSITE);
+    const page = await resolve(event, {
+      transformPageChunk: ({ html }) =>
+        setHtmlLang(html.replace('<!--%og%-->', meta).replace('<!--%fallback%-->', ''), lang)
     });
     page.headers.set('x-robots-tag', NOINDEX);
     return page;

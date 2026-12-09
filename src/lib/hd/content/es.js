@@ -2989,6 +2989,11 @@ export default {
       other: '**{theme}**: muchos centros abiertos. La relación se nutre sobre todo de lo que llega de fuera.'
     },
     themeCurrent: 'En esta compuesta: {defined} centros definidos juntas y {open} abiertos.',
+    overviewTitle: 'Esta carta compuesta',
+    overview: [
+      'Una carta compuesta superpone las cartas de dos personas para ver qué forman juntas: qué canales se completan entre las dos, qué centros quedan definidos y qué tipo de dinámica nace de la relación.',
+      'Cada persona sigue siendo quien es: decide con su propia estrategia y su propia autoridad. La compuesta no dice si una relación es buena o mala; muestra dónde está la chispa, dónde hay afinidad y dónde puede haber roce.'
+    ],
     connTitle: {
       electromagnetic: 'Canales electromagnéticos',
       companionship: 'Canales de compañía',
@@ -3037,12 +3042,14 @@ export default {
         none: ', que queda abierto para las dos'
       },
       subject: {
+        compOverview: 'esta relación: qué la caracteriza, dónde está la chispa, dónde hay afinidad y dónde puede haber fricción',
         compType: 'qué significa que la compuesta sea de tipo {name}',
         compDefinition: 'qué significa que la compuesta tenga {name}',
         compTheme: 'el tema de conexión {theme} ({defined} centros definidos juntas y {open} abiertos)',
         compConn: 'los {name} de la relación'
       },
       general: {
+        compOverview: 'qué es una carta compuesta y cómo se lee',
         compType: 'qué es el tipo de una carta compuesta',
         compDefinition: 'qué es la definición de una carta compuesta',
         compTheme: 'qué es el tema de conexión de una carta compuesta (centros definidos juntos frente a abiertos)',

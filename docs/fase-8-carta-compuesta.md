@@ -104,9 +104,11 @@ Por piezas, cada una con su commit en `staging` y validada por el autor antes de
 2. ✓ **Guardado**: tabla de compuestas en Dexie (con copia de los datos), exportar/importar, bóveda-cookie y COD-3.
 3. ✓ **Home**: pestañas, iconos (hexágonos), lista de compuestas con buscador, filtro y etiquetas, memoria de pestaña y filtros, ventana de creación.
 4. ✓ **Bodygraph en modo compuesto**: colores, rayas, dorado y halos, vistas, siluetas y leyenda.
-5. **Página `/composite`**: cabecera con editor de nombres, lados, franja Juntas, toggle, centros, canales, puertas, activaciones; móvil y escritorio.
-6. **Textos y drawers** (es y en): estados de centro, codas, drawers nuevos, prompts de compuesta.
-7. **Enlace compartible**, privacidad, vista previa fija y analítica. Versión.
+5. ✓ **Página `/composite`**: cabecera con editor de nombres, lados, franja Juntas, toggle, centros, canales, puertas, activaciones; móvil y escritorio.
+6. ✓ **Textos y drawers** (es y en): estados de centro, codas, drawers nuevos, prompts de compuesta.
+7. **Enlace compartible**, privacidad, vista previa fija y analítica. Versión. *(Adelantado con la 5: enlace con aviso de privacidad la primera vez, vista previa fija «Carta compuesta · HDchart.app» con noindex, y eventos `comp`/`compsave`. Pendientes: la frase de la política de privacidad y la versión.)*
+**Pendiente de revisar al final (decisión 13):** quitar la leyenda y dejar solo el borde dorado de «Juntas» (ya puesto) más un tooltip en las puertas que cierran un split.
+
 8. Después, pieza aparte: **JSON para IA** de la compuesta, tras medir el coste en el Worker.
 
 ## Riesgos y puntos abiertos para la construcción

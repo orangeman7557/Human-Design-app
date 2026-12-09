@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+vi.mock('$lib/i18n/index.svelte.js', () => ({ getLocale: () => 'es', DEFAULT_LOCALE: 'en' }));
 import { computeChart } from './chart.js';
 import { computeComposite, splitName, suggestCompositeName, centerGroups } from './composite.js';
 
@@ -88,5 +89,29 @@ describe('centerGroups', () => {
     expect(g.g).toBe(g.spleen);
     expect(g.throat).toBe(g.solarPlexus);
     expect(g.g).not.toBe(g.throat);
+  });
+});
+
+describe('composite link', async () => {
+  const { buildCompositeUrl, decodeComposite, hasCompositeParams } = await import('./composite-link.js');
+  const birth = { date: '1984-03-13', time: '09:30', timezone: 'Europe/Madrid', latitude: 40.4168, longitude: -3.7038, placeLabel: 'Madrid, Comunidad de Madrid, España' };
+  it('roundtrips both people and the title', () => {
+    const url = buildCompositeUrl(
+      { name: 'José + María', a: { first: 'José', last: 'Miguel Peres', birth }, b: { first: 'María', last: '', birth: { ...birth, date: '1987-08-22', time: '18:15', timeUnknown: true } } },
+      'https://hdchart.app', 'es'
+    );
+    expect(url).toMatch(/^https:\/\/hdchart\.app\/es\/composite\?n=/);
+    const params = new URL(url).searchParams;
+    expect(hasCompositeParams(params)).toBe(true);
+    const k = decodeComposite(params);
+    expect(k.name).toBe('José + María');
+    expect(k.a).toMatchObject({ first: 'José', last: 'Miguel Peres' });
+    expect(k.a.birth).toMatchObject({ date: '1984-03-13', time: '09:30', timezone: 'Europe/Madrid', placeLabel: 'Madrid, España' });
+    expect(k.b.birth.timeUnknown).toBe(true);
+    expect(k.b.last).toBe('');
+  });
+  it('rejects a link with a broken person', () => {
+    expect(decodeComposite(new URLSearchParams('a=d%3D19841399&b=x'))).toBeNull();
+    expect(decodeComposite(new URLSearchParams('n=x'))).toBeNull();
   });
 });

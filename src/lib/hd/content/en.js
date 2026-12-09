@@ -235,6 +235,11 @@ const overrides = {
       other: '**{theme}**: many open centers. The relationship feeds mostly on what comes from outside.'
     },
     themeCurrent: 'In this composite: {defined} centers defined together and {open} open.',
+    overviewTitle: 'This Composite Chart',
+    overview: [
+      'A composite chart overlays two people’s charts to see what they form together: which channels complete between them, which centers become defined and what kind of dynamic the relationship brings to life.',
+      'Each person is still who they are: they decide with their own strategy and their own authority. The composite does not say whether a relationship is good or bad; it shows where the spark is, where they are alike and where there may be friction.'
+    ],
     connTitle: {
       electromagnetic: 'Electromagnetic Channels',
       companionship: 'Companionship Channels',
@@ -283,12 +288,14 @@ const overrides = {
         none: ', which stays open for both'
       },
       subject: {
+        compOverview: 'this relationship: what characterizes it, where the spark is, where they are alike and where there may be friction',
         compType: 'what it means for the composite to be a {name}',
         compDefinition: 'what it means for the composite to have {name}',
         compTheme: 'the connection theme {theme} ({defined} centers defined together and {open} open)',
         compConn: 'the {name} of the relationship'
       },
       general: {
+        compOverview: 'what a composite chart is and how to read it',
         compType: 'what the type of a composite chart is',
         compDefinition: 'what the definition of a composite chart is',
         compTheme: 'what the connection theme of a composite chart is (centers defined together versus open)',
