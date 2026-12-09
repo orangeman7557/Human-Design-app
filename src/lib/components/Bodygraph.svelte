@@ -78,6 +78,11 @@
   // alertGates: gates marked with a red ring (e.g. the hanging gates that
   // would bridge a split definition). They stay at full strength.
   const hlAlert = $derived(new Set(highlight.alertGates ?? []));
+  // glow: the definition highlight (2026-12-09) gives each island, its
+  // centres and channels, a soft white halo that breathes, and the bridge
+  // gates a white disc with a gold ring and gold halo.
+  const glow = $derived(!!highlight.glow);
+  const pulse = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dimming = $derived(hlCenters.size + hlGates.size + hlChannels.size + hlAlert.size > 0);
 
   function channelKept(ch) {
@@ -255,6 +260,17 @@
           <feMergeNode in="ditherIn" />
         </feMerge>
       </filter>
+      <filter id="island-glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#ffffff" flood-opacity="0.45">
+          {#if pulse}<animate attributeName="flood-opacity" values="0.45;0.18;0.45" dur="3.6s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+      </filter>
+      <filter id="bridge-glow" x="-80%" y="-80%" width="260%" height="260%">
+        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#d4a657" flood-opacity="1" />
+        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#d4a657" flood-opacity="0.7">
+          {#if pulse}<animate attributeName="flood-opacity" values="0.7;0.25;0.7" dur="3.6s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+      </filter>
     </defs>
     <g fill="url(#silhouette-fade)" filter="url(#silhouette-blur)" pointer-events="none" aria-hidden="true">
       <path d="M524 118
@@ -286,7 +302,8 @@
       {@const color = dim ? dimColor(baseColor, 0.78) : baseColor}
       {@const stripeColor = dim ? dimColor(PERS_COLOR, 0.78) : PERS_COLOR}
       {@const striped = half === 'a' ? ch.both1 : ch.both2}
-      <g>
+      {@const lit = glow && !dim && (half === 'a' ? ch.s1 : ch.s2) !== 'inactive'}
+      <g filter={lit ? 'url(#island-glow)' : undefined}>
         {#if ch.custom}
           {@const pts = half === 'a' ? ch.pathA : ch.pathB}
           <polyline points={pts} fill="none"
@@ -347,12 +364,13 @@
         {@const baseStrk  = defined ? CENTER_COLORS_DEFINED[center] : '#46465a'}
         {@const stroke    = isHl ? (defined ? '#d4a657' : '#ffffff') : dim ? dimColor(baseStrk) : baseStrk}
         {@const sw        = isHl ? 6 : 3}
+        {@const cf        = glow && isHl && defined ? 'url(#island-glow)' : undefined}
 
         {#if s.type === 'rect'}
           <rect
             x={pos.x - s.w / 2} y={pos.y - s.h / 2}
             width={s.w} height={s.h} rx="11"
-            {fill} {stroke} stroke-width={sw}
+            {fill} {stroke} stroke-width={sw} filter={cf}
             class="center-shape"
             onmouseenter={() => onCenterHover?.(center)}
             onmouseleave={() => onCenterHover?.(null)}
@@ -361,7 +379,7 @@
         {:else}
           <path
             d={roundedPolyPath(center)}
-            {fill} {stroke} stroke-width={sw} stroke-linejoin="round"
+            {fill} {stroke} stroke-width={sw} stroke-linejoin="round" filter={cf}
             class="center-shape"
             onmouseenter={() => onCenterHover?.(center)}
             onmouseleave={() => onCenterHover?.(null)}
@@ -391,17 +409,19 @@
             />
           {/if}
           {#if alert}
+            <!-- Bridge gate: white disc, gold ring and halo (was a pink ring). -->
             <circle
               cx={g.pos.x} cy={g.pos.y} r="16"
-              fill="none" stroke="#e84672" stroke-width="4"
+              fill="#ffffff" stroke="#d4a657" stroke-width="4"
+              filter="url(#bridge-glow)"
             />
           {/if}
           <text
             x={g.pos.x} y={g.pos.y}
             text-anchor="middle" dominant-baseline="central"
-            fill={gd ? dimColor(baseText, 0.5) : baseText}
-            font-size={g.active ? GATE_FONT_ACTIVE : GATE_FONT_INACTIVE}
-            font-weight={g.active ? '600' : '400'}
+            fill={alert ? '#15151c' : gd ? dimColor(baseText, 0.5) : baseText}
+            font-size={g.active || alert ? GATE_FONT_ACTIVE : GATE_FONT_INACTIVE}
+            font-weight={g.active || alert ? '600' : '400'}
             font-family="system-ui, sans-serif"
           >{g.gate}</text>
         </g>

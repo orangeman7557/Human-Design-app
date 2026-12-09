@@ -545,7 +545,8 @@
         centers: [...chart.definedCenters],
         gates: chart.activeChannels.flat(),
         channels: chart.activeChannels.map((p) => p.join('-')),
-        alertGates: bridgeGates
+        alertGates: bridgeGates,
+        glow: true
       };
     }
     const centers = [...new Set(hover.gates.map((g) => CENTER_BY_GATE[g]))];

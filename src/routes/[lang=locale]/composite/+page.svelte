@@ -635,10 +635,12 @@
           </button>
         </section>
 
+        <!-- One pill split in three, like a car's button panel (mockup approved
+             2026-12-09): the active third fills with its colour. -->
         <div class="toggle" role="tablist" aria-label={tr('composite.viewAria')}>
-          <button type="button" role="tab" aria-selected={view === 'a'} class:on={view === 'a'} onclick={() => (view = 'a')}><span class="pdot a"></span>{na}</button>
-          <button type="button" role="tab" aria-selected={view === 'together'} class:on={view === 'together'} class="tog" onclick={() => (view = 'together')}>{tr('composite.together')}</button>
-          <button type="button" role="tab" aria-selected={view === 'b'} class:on={view === 'b'} onclick={() => (view = 'b')}>{nb}<span class="pdot b"></span></button>
+          <button type="button" role="tab" aria-selected={view === 'a'} class="a" class:on={view === 'a'} onclick={() => (view = 'a')}><span class="pdot a"></span><span class="tl">{na}</span></button>
+          <button type="button" role="tab" aria-selected={view === 'together'} class="tog" class:on={view === 'together'} onclick={() => (view = 'together')}><span class="tl">{tr('composite.together')}</span></button>
+          <button type="button" role="tab" aria-selected={view === 'b'} class="b" class:on={view === 'b'} onclick={() => (view = 'b')}><span class="tl">{nb}</span><span class="pdot b"></span></button>
         </div>
 
         <div class="graph">
@@ -1102,36 +1104,51 @@
   }
 
   .toggle {
-    display: flex;
-    justify-content: center;
-    width: fit-content;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 300px);
     margin: 0.7rem auto 0.4rem;
-    padding: 0.2rem;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 999px;
+    overflow: hidden;
   }
   .toggle button {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
-    padding: 0.4rem 0.9rem;
+    min-width: 0;
+    padding: 0.5rem 0.7rem;
     background: none;
-    border: 1px solid transparent;
-    border-radius: 999px;
+    border: none;
     color: var(--text-muted);
     font: inherit;
     font-size: 0.88rem;
     cursor: pointer;
+    transition: background-color 140ms, color 140ms;
+  }
+  .toggle button + button {
+    border-left: 1px solid var(--border);
+  }
+  .toggle .tl {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .toggle button:not(.on):hover {
+    color: var(--text);
+    background: var(--surface-2);
   }
   .toggle button.on {
-    background: var(--surface-2);
-    border-color: var(--border);
-    color: var(--text);
+    font-weight: 600;
   }
-  /* Selected "Together" gets a gold edge: the gold of the graph is its key. */
-  .toggle button.tog.on {
-    border-color: var(--comp-gold);
+  .toggle button.on.tog { background: var(--comp-gold); color: #1a1408; }
+  .toggle button.on.a { background: var(--comp-a); color: #0b1420; }
+  .toggle button.on.b { background: var(--comp-b); color: #0b1a10; }
+  .toggle button.on .pdot {
+    background: currentColor;
+    opacity: 0.55;
   }
   .graph {
     margin-top: 0.3rem;
