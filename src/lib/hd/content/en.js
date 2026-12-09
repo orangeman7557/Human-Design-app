@@ -267,6 +267,7 @@ const overrides = {
     // "in detail" goes before the subject: the state clause can be long, and a
     // trailing "in detail" ended up dangling twenty words from its verb.
     prompt: {
+      link: '\n\nPlease open the following link to see the full data for both charts and the composite: {url}',
       askChart:
         '{frame}, in a composite chart of two people ({a}; and {b}) who together make {pair}, can you explain in detail {subject}{state}?',
       person: '{name}: {who}',

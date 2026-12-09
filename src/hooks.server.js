@@ -29,6 +29,9 @@ import { DEFAULT_LOCALE, LOCALE_CODES, negotiateLocale } from '$lib/i18n/locales
 import { decodeBirth, hasShareParams } from '$lib/hd/share-link.js';
 import { computeChart } from '$lib/hd/chart.js';
 import { buildProfileJson } from '$lib/hd/profile-json.js';
+import { decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
+import { computeComposite } from '$lib/hd/composite.js';
+import { buildCompositeJson } from '$lib/hd/composite-json.js';
 
 /** Escape a string for use inside an HTML attribute / text node. */
 function esc(s) {
@@ -133,6 +136,19 @@ async function chartProfile(url, lang) {
   }
 }
 
+/** Compute a shared composite (two charts + the overlay) as JSON, or null.
+ *  Measured 2026-12-09: ~1.3 ms warm in V8, about twice one chart. */
+async function compositeProfile(url, lang) {
+  const rec = decodeComposite(url.searchParams);
+  if (!rec) return null;
+  try {
+    const [a, b] = await Promise.all([computeChart(rec.a.birth), computeChart(rec.b.birth)]);
+    return buildCompositeJson(rec, a, b, computeComposite(a, b), lang);
+  } catch {
+    return null;
+  }
+}
+
 /** Escape text for safe embedding inside a <pre> / HTML text node. Escaping `<`
  *  also neutralises any `</script>` inside the JSON. */
 function escHtml(s) {
@@ -155,6 +171,28 @@ function fallbackBlock(profile) {
     `<h1>Carta de Human Design</h1>` +
     `<p>${summary}</p>` +
     `<p>Perfil completo calculado (JSON):</p>` +
+    `<pre>${json}</pre>` +
+    `</div>` +
+    `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e)e.parentNode.removeChild(e);})();<\/script>`
+  );
+}
+
+/** Composite version of the fallback block: one line per person, one for the
+ *  pair, then the full JSON. Removed at once for JS clients, like the other. */
+function compositeFallbackBlock(k) {
+  const es = k.language === 'es';
+  const who = (p) =>
+    `${escHtml(p.birth?.name ?? '')}: ${escHtml(p.typeLabel)}, ${escHtml(p.authorityLabel)}, ${escHtml(p.profile)}.`;
+  const t = k.together;
+  const pair = es
+    ? `Juntas: ${escHtml(t.typeLabel)}, ${escHtml(t.definitionLabel)}, tema ${escHtml(t.theme)}, ${t.channels.length} canales.`
+    : `Together: ${escHtml(t.typeLabel)}, ${escHtml(t.definitionLabel)}, theme ${escHtml(t.theme)}, ${t.channels.length} channels.`;
+  const json = escHtml(JSON.stringify(k, null, 2));
+  return (
+    `<div id="hd-share-fallback">` +
+    `<h1>${es ? 'Carta compuesta de Human Design' : 'Human Design Composite Chart'}</h1>` +
+    `<p>${who(k.people.a)}<br>${who(k.people.b)}<br>${pair}</p>` +
+    `<p>${es ? 'Compuesta completa calculada (JSON):' : 'Full computed composite (JSON):'}</p>` +
     `<pre>${json}</pre>` +
     `</div>` +
     `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e)e.parentNode.removeChild(e);})();<\/script>`
@@ -293,12 +331,26 @@ async function handleRequest({ event, resolve }) {
     return page;
   }
 
-  // 3c. Composite share link: client-rendered too, fixed OG copy, never indexed.
+  // 3c. Composite share link: same scheme as 3a/3b (raw JSON on request,
+  //     embedded fallback otherwise), with fixed OG copy, never indexed.
   if (lang && path === `/${lang}/composite`) {
+    const profile =
+      !building && hasCompositeParams(url.searchParams) ? await compositeProfile(url, lang) : null;
+    if (profile && wantsJsonOnly(event.request)) {
+      return new Response(JSON.stringify(profile, null, 2), {
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+          'access-control-allow-origin': '*',
+          'x-robots-tag': NOINDEX
+        }
+      });
+    }
     const meta = chartMeta(url, lang, OG_COMPOSITE);
+    const fallback = profile ? compositeFallbackBlock(profile) : '';
     const page = await resolve(event, {
       transformPageChunk: ({ html }) =>
-        setHtmlLang(html.replace('<!--%og%-->', meta).replace('<!--%fallback%-->', ''), lang)
+        setHtmlLang(html.replace('<!--%og%-->', meta).replace('<!--%fallback%-->', fallback), lang)
     });
     page.headers.set('x-robots-tag', NOINDEX);
     return page;

@@ -106,10 +106,10 @@ Por piezas, cada una con su commit en `staging` y validada por el autor antes de
 4. ✓ **Bodygraph en modo compuesto**: colores, rayas, dorado y halos, vistas, siluetas y leyenda.
 5. ✓ **Página `/composite`**: cabecera con editor de nombres, lados, franja Juntas, toggle, centros, canales, puertas, activaciones; móvil y escritorio.
 6. ✓ **Textos y drawers** (es y en): estados de centro, codas, drawers nuevos, prompts de compuesta.
-7. **Enlace compartible**, privacidad, vista previa fija y analítica. Versión. *(Adelantado con la 5: enlace con aviso de privacidad la primera vez, vista previa fija «Carta compuesta · HDchart.app» con noindex, y eventos `comp`/`compsave`. Pendientes: la frase de la política de privacidad y la versión.)*
+7. ✓ **Enlace compartible**, privacidad, vista previa fija y analítica: enlace con aviso de privacidad la primera vez, vista previa «Carta compuesta · HDchart.app» con noindex, eventos `comp`/`compsave`, y frase de la compuesta en la política de privacidad. **Versión:** pendiente de que el autor la fije (propuesta: 1.6.0).
 **Pendiente de revisar al final (decisión 13):** quitar la leyenda y dejar solo el borde dorado de «Juntas» (ya puesto) más un tooltip en las puertas que cierran un split.
 
-8. Después, pieza aparte: **JSON para IA** de la compuesta, tras medir el coste en el Worker.
+8. ✓ **JSON para IA** de la compuesta (`lib/hd/composite-json.js`): el Worker lo embebe en `/<lang>/composite?…` (y lo da en crudo con `Accept: application/json`), y los prompts «con esta carta» añaden el enlace. Coste medido el 2026-12-09: unos 1,3 ms por compuesta en caliente (0,8 ms una carta), frente al límite de 10 ms del plan gratuito; el primer cálculo en un isolate frío ronda los 40 ms, igual que ya pasa con la carta individual.
 
 ## Riesgos y puntos abiertos para la construcción
 - Rendimiento: dos `computeChart` por compuesta en cliente (despreciable); en la lista, el tipo y el tema de la pareja se desnormalizan en el registro, como el `type` de las individuales.

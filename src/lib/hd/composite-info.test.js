@@ -57,6 +57,9 @@ describe('composite prompts', () => {
         expect(p.chart).toMatch(/María/);
       }
     }
+    const linked = buildCompositePrompts('gate', '20', ctx, 'es', 'https://hdchart.app/es/composite?a=1&b=2');
+    expect(linked.chart).toMatch(/\n\nConsulta el siguiente enlace .*: https:\/\/hdchart\.app\/es\/composite\?a=1&b=2$/);
+    expect(linked.general).not.toMatch(/hdchart/);
     expect(buildCompositePrompts('channel', '5-15', ctx, 'en').chart).toMatch(/can you explain in detail channel 5-15, which in this composite is a compromise channel \(María has it complete and José only gate 5\)\?$/);
   });
 });

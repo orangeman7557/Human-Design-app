@@ -75,6 +75,9 @@
   const na = $derived(record?.a.first ?? 'A');
   const nb = $derived(record?.b.first ?? 'B');
   const ctx = $derived(comp ? { k: comp, A: chartA, B: chartB, na, nb } : null);
+  // The composite's own link, appended to "with this chart" prompts so the AI
+  // can read the full computed data (piece 8).
+  const shareUrl = $derived(record && typeof location !== 'undefined' ? buildCompositeUrl($state.snapshot(record), location.origin, lang) : null);
 
   onMount(async () => {
     try {
@@ -133,7 +136,7 @@
     }
     if (ctx && COMPOSITE_KINDS.has(kind)) {
       const info = getCompositeInfo(kind, key, ctx, lang);
-      return info ? { info, prompts: buildCompositePrompts(kind, key, ctx, lang) } : null;
+      return info ? { info, prompts: buildCompositePrompts(kind, key, ctx, lang, shareUrl) } : null;
     }
     // In-text links to reference material (a type, a concept, the I Ching…).
     const info =

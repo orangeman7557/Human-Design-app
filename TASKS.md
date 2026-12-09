@@ -10,8 +10,9 @@ Estado actual del proyecto de un vistazo. Es corto a propósito: se lee entero a
 
 ## Estado
 
-- **En producción:** versión **1.5.8** (piezas del plan de mejora, puertas puente de la definición, 2026-12-09) en `https://hdchart.app/`. Tests: 85 casos en 11 ficheros (`npm test`).
+- **En producción:** versión **1.5.8** (piezas del plan de mejora, puertas puente de la definición, 2026-12-09) en `https://hdchart.app/`. Tests: 85 casos en 11 ficheros (`npm test`); 104 en 13 en la rama de la Fase 8.
 - **En curso:** la **revisión global y plan de mejora (nov 2026)**. Piezas hechas el 2026-11-13 y **validadas por el autor el 2026-12-09**: COD-1, MKT-3, HD-2a, HD-1, UX-3, UX-1, COD-9, COD-2, UX-9, UX-10 y PRO-1 (más un ⚠ dorado en las notas de aviso de hora desconocida). Hechas el 2026-12-09 y pendientes de validación: HD-D (puertas puente en el panel de definición), UX-4 (✓ en la chip del tipo) y PRO-7 (frase del enlace compartido en la privacidad); MKT-1 (alta en buscadores) la hizo el autor. Fase 10 descartada por ahora. Siguen el resto de piezas de `docs/plan-mejora.md`. Informes de la revisión en `docs/revision-2026-11/`.
+- **Fase 8 — Carta compuesta: construida el 2026-12-09 y en staging, pendiente de validación del autor.** Piezas 1-8 de `docs/fase-8-carta-compuesta.md`: cálculo, guardado (Dexie, exportar/importar, bóveda-cookie, COD-3), home con pestañas, bodygraph compuesto, página `/composite`, textos y drawers (es/en), enlace compartible con aviso de privacidad y vista previa fija, y JSON para IA en el enlace. Queda por decidir la leyenda del bodygraph (decisión 13) y el número de versión (propuesta: 1.6.0).
 - **Decisión reciente:** **Fase P (Play Store) aparcada** por el autor el 2026-11-13 (cuenta personal nueva = 12 testers durante 14 días, nombre legal público, actualización anual); se retoma solo si hay 12 voluntarios.
 
 ## Fases y versiones cerradas

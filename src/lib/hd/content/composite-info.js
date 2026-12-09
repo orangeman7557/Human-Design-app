@@ -154,7 +154,15 @@ function whoOf(T, L, chart) {
  * @param {string} kind @param {string} key @param {CompositeCtx} ctx @param {string} [lang]
  * @returns {{ general: string, chart: string | null }}
  */
-export function buildCompositePrompts(kind, key, ctx, lang = getLocale()) {
+export function buildCompositePrompts(kind, key, ctx, lang = getLocale(), shareUrl = null) {
+  const out = compositePromptsCore(kind, key, ctx, lang);
+  // With the composite's link, the AI can also read the full computed data
+  // (piece 8: the Worker embeds it as JSON).
+  if (shareUrl && out?.chart) out.chart += fillTpl(getCompositeText(lang).prompt.link, { url: shareUrl });
+  return out;
+}
+
+function compositePromptsCore(kind, key, ctx, lang) {
   const T = getPromptTemplates(lang);
   const L = getPromptLabels(lang);
   const P = getCompositeText(lang).prompt;
