@@ -33,15 +33,15 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 
 ## 1. Ahora — barato y de alto valor
 
-- [x] **COD-1** ✔ · S · Enlace compartido con fecha imposible da **error 500** (probado en vivo: `?d=19901399&la=…&lo=…`). `chartProfile` en `hooks.server.js` llama a `computeChart` sin capturar; `decodeBirth` solo valida dígitos. Capturar → `null`, validar mes/día, test con basura. — hecho 2026-11-13, pendiente de validación del autor
-- [x] **HD-1** ✔ · M · La **hora desconocida** no sale del formulario: carta, guardado, enlace e informe la tratan como exacta. Guardar la marca, avisar en carta e informe, separar lo estable de lo variable («perfil 3/5 o 3/6»), añadir perfil y autoridad a las bandas del deslizador. — hecho 2026-11-13, pendiente de validación del autor
-- [x] **HD-2a** ✔ · S · Se resolvió corrigiendo los desfases anteriores a 1970 de forma invisible (`localToUtc` en `timezone.js`) en vez de mostrar la zona y el desfase y dejar corregirlos. Quedan sin corregir Luxemburgo, Mónaco y zonas de África/Caribe. Las reglas de las cinco zonas se cotejaron una a una con el fichero `backzone` oficial de la base tz (2026-11-13): coinciden todas. — hecho 2026-11-13, pendiente de validación del autor
-- [x] **UX-3** · S · **Objetivos táctiles** a 44 px sin cambiar el dibujo, empezando por la «i» (17×17), «¿Qué es el Diseño Humano?», «Hora desconocida» y el pie. (nota: no todos llegan a 44 px; las «i» quedan en 30–44) — hecho 2026-11-13, pendiente de validación del autor
-- [x] **UX-1** · M · **Números de puerta** legibles en móvil (~6 px; contraste 2,5:1 sobre rojo, 1,3:1 sobre la Raíz): número claro con halo en centros oscuros o fuente de 8–9 px. (nota: contraste corregido en ámbar y rojo, tamaño de 17 a 19; siguen siendo pequeños) — hecho 2026-11-13, pendiente de validación del autor
+- [x] **COD-1** ✔ · S · Enlace compartido con fecha imposible da **error 500** (probado en vivo: `?d=19901399&la=…&lo=…`). `chartProfile` en `hooks.server.js` llama a `computeChart` sin capturar; `decodeBirth` solo valida dígitos. Capturar → `null`, validar mes/día, test con basura. — hecho 2026-11-13, validado por el autor 2026-12-09
+- [x] **HD-1** ✔ · M · La **hora desconocida** no sale del formulario: carta, guardado, enlace e informe la tratan como exacta. Guardar la marca, avisar en carta e informe, separar lo estable de lo variable («perfil 3/5 o 3/6»), añadir perfil y autoridad a las bandas del deslizador. (2026-12-09: las notas de aviso de la carta llevan un ⚠ dorado delante, petición del autor) — hecho 2026-11-13, validado por el autor 2026-12-09
+- [x] **HD-2a** ✔ · S · Se resolvió corrigiendo los desfases anteriores a 1970 de forma invisible (`localToUtc` en `timezone.js`) en vez de mostrar la zona y el desfase y dejar corregirlos. Quedan sin corregir Luxemburgo, Mónaco y zonas de África/Caribe. Las reglas de las cinco zonas se cotejaron una a una con el fichero `backzone` oficial de la base tz (2026-11-13): coinciden todas. — hecho 2026-11-13, validado por el autor 2026-12-09
+- [x] **UX-3** · S · **Objetivos táctiles** a 44 px sin cambiar el dibujo, empezando por la «i» (17×17), «¿Qué es el Diseño Humano?», «Hora desconocida» y el pie. (nota: no todos llegan a 44 px; las «i» quedan en 30–44) — hecho 2026-11-13, validado por el autor 2026-12-09
+- [x] **UX-1** · M · **Números de puerta** legibles en móvil (~6 px; contraste 2,5:1 sobre rojo, 1,3:1 sobre la Raíz): número claro con halo en centros oscuros o fuente de 8–9 px. (nota: contraste corregido en ámbar y rojo, tamaño de 17 a 19; siguen siendo pequeños) — hecho 2026-11-13, validado por el autor 2026-12-09
 - [ ] **MKT-1** · S · *(lo hace el autor)* Alta en **Search Console y Bing Webmaster**, enviar sitemap, pedir indexación de `/en` y `/es`.
-- [x] **MKT-3** ✔ · S · En español, **título/H1/descripción con «Diseño Humano»** (hoy dicen «Human Design»). — hecho 2026-11-13, pendiente de validación del autor
-- [x] **COD-9** ✔ · S–M · **Adelgazar la documentación de trabajo** (TASKS 1.206 líneas, BACKLOG 1.979): versión vigente corta + archivo; CLAUDE.md al día (no menciona `/api/stat`, `/stats`, `lib/analytics.js`) y sin mandar leerlo todo cada sesión. — hecho 2026-11-13, pendiente de validación del autor
-- [x] **PRO-1** · S · Cerrar la decisión de Play Store (ver arriba). (Play Store aparcada) — hecho 2026-11-13, pendiente de validación del autor
+- [x] **MKT-3** ✔ · S · En español, **título/H1/descripción con «Diseño Humano»** (hoy dicen «Human Design»). (el H1 se queda en «Human Design Chart», nombre de la app: decisión del autor 2026-12-09) — hecho 2026-11-13, validado por el autor 2026-12-09
+- [x] **COD-9** ✔ · S–M · **Adelgazar la documentación de trabajo** (TASKS 1.206 líneas, BACKLOG 1.979): versión vigente corta + archivo; CLAUDE.md al día (no menciona `/api/stat`, `/stats`, `lib/analytics.js`) y sin mandar leerlo todo cada sesión. — hecho 2026-11-13, validado por el autor 2026-12-09
+- [x] **PRO-1** · S · Cerrar la decisión de Play Store (ver arriba). (Play Store aparcada) — hecho 2026-11-13, validado por el autor 2026-12-09
 
 ## 2. Siguiente
 
@@ -60,8 +60,8 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **UX-8** · S · Ciudades en el idioma de la ruta y sin duplicar ciudad/provincia. — hecha 2026-11-13 la deduplicación ciudad/provincia; queda pedir a Photon el idioma de la ruta
 - [ ] **UX-4** ⚠ · S · Nombre accesible de la «i» («Información: Garganta») y marca en la chip del tipo propio. *(Abrir el drawer al primer toque discrepa de la decisión de la 1.5.5.)* — hecha 2026-11-13 la parte de accesibilidad (nombre accesible «Información: X»); queda la marca en la chip del tipo propio
 - [ ] **UX-7** · S · Errores del formulario en línea, no con la burbuja nativa.
-- [x] **UX-9** · S · No pintar «aún no hay cartas» hasta que responda la base de datos. — hecho 2026-11-13, pendiente de validación del autor
-- [x] **UX-10** · S · Regla global de movimiento reducido; auditar `outline: none`. — hecho 2026-11-13, pendiente de validación del autor
+- [x] **UX-9** · S · No pintar «aún no hay cartas» hasta que responda la base de datos. — hecho 2026-11-13, validado por el autor 2026-12-09
+- [x] **UX-10** · S · Regla global de movimiento reducido; auditar `outline: none`. — hecho 2026-11-13, validado por el autor 2026-12-09
 
 **Textos**
 - [ ] **TXT-A** (TXT-6) · S · Limpieza mecánica: raya española y «37 %». — hecho 2026-11-13 el porcentaje («37 %» con espacio de no separación); queda la raya
@@ -79,7 +79,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **PRO-5** · M · Plan B si cae Photon: entrada manual de coordenadas/zona o segundo proveedor.
 - [ ] **COD-5** · S · Contadores anónimos de error en la analítica propia.
 - [ ] **COD-3** ✔ · S · Avisar cuando la copia en cookie se llena (~11 KB); medir el techo real.
-- [x] **COD-2** · S · Una única `validateBirth()` para importar, enlace, bóveda y formulario. — hecho 2026-11-13, pendiente de validación del autor
+- [x] **COD-2** · S · Una única `validateBirth()` para importar, enlace, bóveda y formulario. — hecho 2026-11-13, validado por el autor 2026-12-09
 - [ ] **PRO-7** ⚠ · S · Frase en la política sobre los datos que viajan en el enlace compartido. *(Aceptado a propósito el 2026-07-22.)*
 
 ## 3. Más adelante — solo con ganas o con datos que lo pidan
