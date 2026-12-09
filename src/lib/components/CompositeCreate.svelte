@@ -62,7 +62,9 @@
     [aId, bId] = [bId, aId];
   }
 
-  const person = (c, type) => ({ ...splitName(c.name), type, birth: c.birth });
+  // The charts come from the home's reactive list: IndexedDB can't clone
+  // Svelte's state proxies, so the birth is copied out as plain data first.
+  const person = (c, type) => ({ ...splitName(c.name), type, birth: $state.snapshot(c.birth) });
 
   async function create() {
     if (!a || !b || busy) return;
@@ -87,6 +89,9 @@
         labels: []
       });
       onCreated(id);
+    } catch (e) {
+      console.error(e);
+      await dialog.alert({ message: t('composite.createError', { msg: e instanceof Error ? e.message : String(e) }) });
     } finally {
       busy = false;
     }

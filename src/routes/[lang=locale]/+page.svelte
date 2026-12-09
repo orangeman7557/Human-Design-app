@@ -1182,10 +1182,10 @@
             </div>
           {/if}
           <div class="tabs" role="tablist">
-            <button type="button" role="tab" class:on={tab === 'ind'} aria-selected={tab === 'ind'} onclick={() => setTab('ind')} aria-label={tr('composite.tabInd')} data-tip={tr('composite.tabInd')}>
+            <button type="button" role="tab" class:on={tab === 'ind'} aria-selected={tab === 'ind'} onclick={() => setTab('ind')} aria-label={tr('composite.tabInd')}>
               {@render personIcon(15)}
             </button>
-            <button type="button" role="tab" class:on={tab === 'comp'} aria-selected={tab === 'comp'} onclick={() => setTab('comp')} aria-label={tr('composite.tabComp')} data-tip={tr('composite.tabComp')}>
+            <button type="button" role="tab" class:on={tab === 'comp'} aria-selected={tab === 'comp'} onclick={() => setTab('comp')} aria-label={tr('composite.tabComp')}>
               {@render peopleIcon(16)}
             </button>
           </div>
@@ -1195,7 +1195,8 @@
 
     {#if tab === 'comp'}
       <button type="button" class="comp-create" onclick={() => (createOpen = true)} disabled={savedCharts.length < 2}>
-        + {tr('composite.create')}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+        {tr('composite.create')}
       </button>
       {#if savedCharts.length < 2}<p class="comp-need">{tr('composite.needTwo')}</p>{/if}
     {/if}
@@ -2336,20 +2337,28 @@
       color: var(--text);
     }
   }
+  /* Same shape as "Calcular carta" (full width, solid, same padding and
+     radius) but quieter: the gold goes to the border and text on a soft gold
+     fill, so the form's CTA stays the page's main action. */
   .comp-create {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
     width: 100%;
-    margin: 0.2rem 0 0.7rem;
-    padding: 0.7rem;
-    background: none;
-    border: 1px dashed var(--accent);
+    margin: 0.2rem 0 0.9rem;
+    padding: 0.85rem 1rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
     border-radius: var(--radius);
     color: var(--accent);
     font: inherit;
-    font-size: 0.92rem;
+    font-size: 1rem;
+    font-weight: 500;
     cursor: pointer;
   }
   .comp-create:hover:not(:disabled) {
-    background: var(--accent-soft);
+    background: #d4a65738;
   }
   .comp-create:disabled {
     opacity: 0.45;

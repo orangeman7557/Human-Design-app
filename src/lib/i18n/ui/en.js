@@ -156,6 +156,7 @@ export default {
     cancel: 'Cancel',
     confirm: 'Create',
     duplicate: 'You already have a composite of {a} and {b} in this order. Create another one?',
+    createError: 'Couldn’t create the composite chart: {msg}',
     duplicateConfirm: 'Create Another',
     deleteMessage: 'Delete the composite “{name}”? The individual charts stay as they are.',
     backupFull:

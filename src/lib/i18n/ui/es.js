@@ -165,6 +165,7 @@ export default {
     cancel: 'Cancelar',
     confirm: 'Crear',
     duplicate: 'Ya tienes una compuesta de {a} y {b} en este orden. ¿Crear otra?',
+    createError: 'No se pudo crear la carta compuesta: {msg}',
     duplicateConfirm: 'Crear otra',
     deleteMessage: '¿Borrar la compuesta «{name}»? Las cartas individuales no se tocan.',
     backupFull:
