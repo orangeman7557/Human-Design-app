@@ -92,6 +92,58 @@ function definitionGroups(chart) {
 }
 
 /**
+ * Bridge gates of a split chart (HD-D): each one, if activated, would complete
+ * a channel between two of the chart's separate groups of defined centres.
+ * A channel qualifies when its two centres sit in different groups and exactly
+ * one of its gates is active; the missing gate is the bridge. One gate can
+ * bridge through several channels (e.g. 20 with both 10 and 57).
+ * @param {{ definedCenters?: string[], activeChannels?: [number, number][], activeGates?: number[] } | null} chart
+ * @returns {{ gate: number, channels: [number, number][] }[]} most channels first, then by gate number
+ */
+export function definitionBridges(chart) {
+  const groups = definitionGroups(chart);
+  if (groups.length < 2) return [];
+  /** @type {Record<string, number>} */
+  const groupOf = {};
+  groups.forEach((g, i) => g.forEach((c) => (groupOf[c] = i)));
+  const active = new Set(chart?.activeGates ?? []);
+  /** @type {Map<number, [number, number][]>} */
+  const byGate = new Map();
+  for (const [a, b] of CHANNELS) {
+    const ga = groupOf[CENTER_BY_GATE[a]];
+    const gb = groupOf[CENTER_BY_GATE[b]];
+    if (ga === undefined || gb === undefined || ga === gb) continue;
+    if (active.has(a) === active.has(b)) continue;
+    const missing = active.has(a) ? b : a;
+    if (!byGate.has(missing)) byGate.set(missing, []);
+    byGate.get(missing).push([a, b]);
+  }
+  return [...byGate.entries()]
+    .map(([gate, channels]) => ({ gate, channels }))
+    .sort((x, y) => y.channels.length - x.channels.length || x.gate - y.gate);
+}
+
+/** Facts block for the bridge gates: grey gate chips (not active in the chart),
+ *  each noting the channel it would complete and the centres it would join. */
+function bridgeFacts(chart, lang = getLocale()) {
+  const bridges = definitionBridges(chart);
+  if (!bridges.length) return null;
+  const p = pack(lang);
+  const D = p.drawer;
+  const centerLbl = p.labels?.center ?? {};
+  // One row per channel, so a gate that bridges twice (20 with 10 and with 57)
+  // shows twice instead of wrapping one long note.
+  const name = (g) => centerLbl[CENTER_BY_GATE[g]] ?? CENTER_BY_GATE[g];
+  const rows = bridges.flatMap(({ gate, channels }) =>
+    channels.map(([a, b]) => ({
+      chip: { label: String(gate), kind: 'gate', key: String(gate), active: false },
+      note: fillTpl(D.bridgeVia, { channel: `${a}-${b}`, from: name(a), to: name(b) })
+    }))
+  );
+  return [{ label: D.factBridges, tip: D.tipBridges, rows }];
+}
+
+/**
  * Explanatory content for an element, or null when none is written yet.
  * @param {string} kind  e.g. 'type'
  * @param {string} key   e.g. 'generator'
@@ -138,6 +190,9 @@ export function getElementInfo(kind, key, lang = getLocale(), chart = null) {
       ...entry,
       paragraphs: [D.definitionIntro, { subhead: entry.title }, ...body]
     };
+    // Bridge gates, likewise only in the chart's own split drawer (HD-D).
+    const bridges = key === chart?.definition ? bridgeFacts(chart, lang) : null;
+    if (bridges) withIntro.facts = bridges;
     return rel ? { ...withIntro, related: rel } : withIntro;
   }
   const rel = relatedIndex(kind, key, lang);

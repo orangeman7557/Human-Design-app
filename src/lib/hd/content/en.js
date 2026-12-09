@@ -246,7 +246,11 @@ const overrides = {
       'What gives each cross its own character is its **four gates**: the Personality Sun and Earth — the conscious side, what a person recognises as their own — and the Design Sun and Earth — the unconscious side, the ground they act from. They are the heaviest activations in the chart, and they have to be **read together**: the meaning is in the combination, not in any one gate.',
     crossCombination: 'This cross belongs to the [Quarter {quarter}](concept:quarter) and combines gates **{gates}**:',
     definitionGroupsLead: 'In your case, the groups are:',
-    crossGatesJoin: ' | '
+    crossGatesJoin: ' | ',
+    factBridges: 'Bridging Gates',
+    tipBridges:
+      'Each one would complete a channel between two of your groups. It is what another person, or a transit that activates it, can bring.',
+    bridgeVia: 'channel {channel}: {from} to {to}'
   },
 
   reportShell: {

@@ -454,8 +454,10 @@
   // behaves like the centre and channel chips: the first tap pins the highlight
   // and reveals the "i", the second one opens the drawer.
   function onDefinitionClick(e) {
+    // Desktop: clicking the definition text opens its drawer, like its "i".
     if (!isTouch()) {
       e.stopPropagation();
+      openInfoFor('definition', 'definition', chart.definition);
       return;
     }
     onChipClick(e, { kind: 'definition', gates: [] }, 'definition:value');
@@ -1222,7 +1224,7 @@
           <div class="type-list">
             {#each TYPES as t, i}
               <span class="tchip" class:on={chart.type === t.key} data-inner-key={`type:${t.key}`}>
-                {t.label}
+                {#if chart.type === t.key}<span class="tcheck" aria-hidden="true">✓</span>{/if}{t.label}
                 {#if innerReveal === `type:${t.key}` || infoIsOpen('type', t.key)}
                   <span class="dot-slot" data-info-cat="type" data-info-kind="type" data-info-key={t.key}>
                     <InfoDot active={infoIsOpen('type', t.key)} label={tr('chart.infoOf', { name: t.label })} />
@@ -1952,6 +1954,12 @@
     margin-right: 0.35em;
     vertical-align: -0.12em;
     color: var(--accent);
+  }
+  /* The chart's own type among the five chips (UX-4): a check, so the row
+     reads as an indicator rather than filters to pick from. */
+  .tcheck {
+    margin-right: 0.3em;
+    font-weight: 600;
   }
   /* "Also possible that day: …" under a card value (unknown birth time). */
   .day-also {

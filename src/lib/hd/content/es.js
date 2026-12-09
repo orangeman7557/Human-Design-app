@@ -3007,7 +3007,13 @@ export default {
     crossGatesJoin: ' | ',
     // Lead-in to the "which centres fall in each group" bullets, shown only in
     // the chart's OWN definition drawer (aug 2026).
-    definitionGroupsLead: 'En tu caso, los grupos son:'
+    definitionGroupsLead: 'En tu caso, los grupos son:',
+    // Bridge gates of a split definition (HD-D, dec 2026): facts label, its
+    // tooltip, and the per-channel note ("canal 10-20: G con Garganta").
+    factBridges: 'Puertas puente',
+    tipBridges:
+      'Cada una completaría un canal entre dos de tus grupos. Es lo que puede aportar otra persona o un tránsito que la active.',
+    bridgeVia: 'canal {channel}: {from} con {to}'
   },
 
   // Initial-report assembly: section titles and the closing hand-off prompt.
