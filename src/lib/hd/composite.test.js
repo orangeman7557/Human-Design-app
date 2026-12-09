@@ -1,0 +1,92 @@
+import { describe, it, expect } from 'vitest';
+import { computeChart } from './chart.js';
+import { computeComposite, splitName, suggestCompositeName, centerGroups } from './composite.js';
+
+// A = the author's chart (Manifestor, split G+Spleen | Throat+Solar Plexus).
+// B = a fixed example (1987-08-22 18:15 Barcelona, Manifesting Generator, single).
+const A = await computeChart({ date: '1984-03-13', time: '09:30', timezone: 'Europe/Madrid', latitude: 40.4168, longitude: -3.7038 });
+const B = await computeChart({ date: '1987-08-22', time: '18:15', timezone: 'Europe/Madrid', latitude: 41.3874, longitude: 2.1686 });
+const C = computeComposite(A, B);
+const byKind = (k) => C.channels.filter((c) => c.kind === k).map((c) => c.gates.join('-'));
+
+describe('computeComposite', () => {
+  it('reads the two example charts as expected', () => {
+    expect(A.type).toBe('manifestor');
+    expect(B.type).toBe('manifesting-generator');
+    expect(B.definition).toBe('single');
+  });
+
+  it('classifies every composite channel into the four connection kinds', () => {
+    expect(byKind('electromagnetic')).toEqual(['6-59', '10-20', '10-34', '16-48', '20-57', '27-50', '28-38', '34-57']);
+    expect(byKind('companionship')).toEqual([]);
+    expect(byKind('dominance')).toEqual(['10-57', '20-34', '21-45', '25-51', '29-46', '35-36']);
+    expect(byKind('compromise')).toEqual(['5-15', '26-44']);
+    const c515 = C.channels.find((c) => c.gates.join('-') === '5-15');
+    expect(c515.holder).toBe('b');
+    expect(c515.owners).toEqual(['both', 'b']);
+    expect(C.channels.find((c) => c.gates.join('-') === '35-36').holder).toBe('a');
+  });
+
+  it('gives each centre one of the five states', () => {
+    expect(C.centerState).toEqual({
+      head: 'none', ajna: 'none', throat: 'both', g: 'both', heart: 'b',
+      spleen: 'both', solarPlexus: 'a', sacral: 'b', root: 'together'
+    });
+  });
+
+  it('derives definition, type, theme and hanging gates of the pair', () => {
+    expect(C.definition).toBe('single');
+    expect(C.type).toBe('manifesting-generator');
+    expect(C.theme).toBe('7-2');
+    expect(C.hangingGates).toEqual([1, 3, 9, 11, 12, 14, 23, 30, 33, 58, 62]);
+    expect(C.owner(11)).toBe('both');
+    expect(C.owner(1)).toBe('a');
+    expect(C.owner(3)).toBe('b');
+    expect(C.owner(2)).toBe('none');
+  });
+
+  it('works out what each person receives from the other', () => {
+    expect(C.sides.a.newCenters).toEqual(['heart', 'sacral', 'root']);
+    expect(C.sides.a.bridgeGates).toEqual([15, 20, 26, 27, 28, 34, 48, 59]);
+    // 20 and 48 join A's two groups (G+Spleen with Throat+Solar Plexus).
+    expect(C.sides.a.splitGates).toEqual([20, 48]);
+    expect(C.sides.b.newCenters).toEqual(['solarPlexus', 'root']);
+    expect(C.sides.b.splitGates).toEqual([]);
+    expect(C.sides.b.newChannels.map((g) => g.join('-'))).not.toContain('20-34');
+  });
+
+  it('is symmetric when the order is swapped', () => {
+    const R = computeComposite(B, A);
+    expect(R.centerState.solarPlexus).toBe('b');
+    expect(R.sides.b.splitGates).toEqual([20, 48]);
+    expect(R.theme).toBe(C.theme);
+    expect(R.channels.find((c) => c.gates.join('-') === '5-15').holder).toBe('a');
+  });
+
+  it('pairs a chart with itself as pure companionship', () => {
+    const S = computeComposite(A, A);
+    expect(S.channels.every((c) => c.kind === 'companionship')).toBe(true);
+    expect(Object.values(S.centerState).every((s) => s === 'both' || s === 'none')).toBe(true);
+    expect(S.sides.a.newCenters).toEqual([]);
+  });
+});
+
+describe('names', () => {
+  it('splits a full name into first word and the rest', () => {
+    expect(splitName('José Miguel Peres')).toEqual({ first: 'José', last: 'Miguel Peres' });
+    expect(splitName('  Lucía ')).toEqual({ first: 'Lucía', last: '' });
+    expect(splitName('')).toEqual({ first: '', last: '' });
+  });
+  it('suggests "First + First"', () => {
+    expect(suggestCompositeName('José Miguel Peres', 'María Rodríguez')).toBe('José + María');
+  });
+});
+
+describe('centerGroups', () => {
+  it('numbers the connected groups', () => {
+    const g = centerGroups(['throat', 'g', 'spleen', 'solarPlexus'], [[10, 57], [35, 36]]);
+    expect(g.g).toBe(g.spleen);
+    expect(g.throat).toBe(g.solarPlexus);
+    expect(g.g).not.toBe(g.throat);
+  });
+});
