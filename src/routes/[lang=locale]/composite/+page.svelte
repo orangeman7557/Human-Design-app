@@ -7,7 +7,7 @@
   // Interaction is deliberately simpler than the individual chart's two-step
   // "i" reveal: a tap or click on any element opens its drawer, and on desktop
   // hovering a chip lights it up on the bodygraph.
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -174,15 +174,19 @@
     const r = resolve(kind, String(key), null);
     if (r) infoStack = [...infoStack, { catKey: catKeyFor(kind), kind, key: String(key), side: null, ...r }];
   }
-  // Language switch with a drawer open: re-resolve the stack in the new language.
+  // Language switch with a drawer open: re-resolve the stack in the new
+  // language. Only `lang` may be a dependency: reading infoStack here made the
+  // effect rewrite it on every open, in a loop that froze the drawers.
   $effect(() => {
     lang;
-    if (infoStack.length) {
-      infoStack = infoStack.map((e) => {
-        const r = resolve(e.kind, e.key, e.side);
-        return r ? { ...e, ...r } : e;
-      });
-    }
+    untrack(() => {
+      if (infoStack.length) {
+        infoStack = infoStack.map((e) => {
+          const r = resolve(e.kind, e.key, e.side);
+          return r ? { ...e, ...r } : e;
+        });
+      }
+    });
   });
 
   // ── Hover highlight (desktop) ───────────────────────────────────────────
