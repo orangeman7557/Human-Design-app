@@ -1958,7 +1958,7 @@
   /* The chart's own type among the five chips (UX-4): a check, so the row
      reads as an indicator rather than filters to pick from. */
   .tcheck {
-    margin-right: 0.3em;
+    margin-right: 0.22em;
     font-weight: 600;
   }
   /* "Also possible that day: …" under a card value (unknown birth time). */
@@ -2184,11 +2184,12 @@
     border-color: var(--accent);
     color: #1a1408;
     font-weight: 600;
-    /* Sized so the longest label ("Generador Manifestante") still fits on ONE
-       line: in the 192px desktop column it used to wrap, and on mobile it
-       pushed the chips onto a third row. Still clearly the marked chip. */
-    font-size: 0.78rem;
-    padding: 0.24rem 0.62rem;
+    /* Sized so the longest label, "✓ Generador Manifestante", still fits on
+       ONE line inside the 192px desktop column (it used to wrap, and on mobile
+       it pushed the chips onto a third row). The left padding is a touch
+       tighter because the check already opens the chip. */
+    font-size: 0.75rem;
+    padding: 0.24rem 0.5rem 0.24rem 0.42rem;
     opacity: 1;
     white-space: nowrap;
   }
@@ -2388,6 +2389,12 @@
     top: 50%;
     transform: translateY(-50%);
     margin-left: 0.25rem;
+  }
+  /* A little less side padding on the type card in the 192px column, so the
+     marked "✓ Generador Manifestante" chip stays inside it (UX-4). */
+  .overlay.left .type-card {
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
   }
   .overlay.left {
     position: absolute;
