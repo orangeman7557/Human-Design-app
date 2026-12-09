@@ -226,14 +226,24 @@ const overrides = {
       'The connection theme counts how many of the nine centers are defined when the two people are together, against how many stay open. It reads as a pair: defined and open.',
       'The more defined centers, the more the relationship closes in on itself and the easier it is for it to be enough on its own; the more open ones, the more it opens up to others and the more its surroundings shape it.'
     ],
-    themeLines: {
-      '9-0': '**9-0**: every center defined. A very intense, self-sufficient relationship that can find it hard to make room for other people.',
-      '8-1': '**8-1**: a single open center. A lot of shared strength, with one window to the outside.',
-      '7-2': '**7-2**: two open centers. A stable connection that still lets others in.',
-      '6-3': '**6-3**: three open centers. A balance between what the relationship holds on its own and what it takes from around it.',
-      '5-4': '**5-4**: four open centers. An open, social relationship that leans quite a lot on its surroundings.',
-      other: '**{theme}**: many open centers. The relationship feeds mostly on what comes from outside.'
+    // Ra Uru Hu's five theme names (Valentine's lecture, 2010). Five or fewer
+    // defined centers all read as 5-4.
+    themeNames: {
+      '9-0': 'Nowhere to Go',
+      '8-1': 'Have Some Fun',
+      '7-2': 'Work to Do',
+      '6-3': 'Better to Be Free',
+      '5-4': 'Not a Relationship Anymore'
     },
+    themeLines: {
+      '9-0': '**9-0, "Nowhere to Go"**: all nine centers are defined together. The relationship runs as a closed circuit: intense, complete and self-sufficient, with very little room for anyone else. It can feel like a deep bond or like being shut in, and to breathe each person needs time alone, outside the other\'s aura.',
+      '8-1': '**8-1, "Have Some Fun"**: a single center stays open, and it is the window the couple goes out through together: to see people, share hobbies, enjoy themselves. The task here is not working on the relationship but learning to have fun together; the open center shows where that shared curiosity comes in.',
+      '7-2': '**7-2, "Work to Do"**: two open centers. There is plenty of common ground, but also two windows through which each person can head off toward their own interests. Without awareness, each escapes through their own when things get tense ("I have to work"); with understanding, the different interests don\'t pull them apart and the relationship gets some air.',
+      '6-3': '**6-3, "Better to Be Free"**: three open centers. A lot of space and plenty of possible distractions, so it is hard to pay attention to each other all the time. It suits people who need a life of their own and meet now and then for what the meeting is worth; for someone who wants constant closeness it can feel distant.',
+      '5-4': '**5-4, "Not a Relationship Anymore"**: five centers or fewer defined together. There is little mechanical glue and a lot of each person on their own: different interests, values and rhythms. It tends to be a lighter or passing connection, though with mutual understanding it can also feel very alive and always new.'
+    },
+    themeNote: 'The composite\'s open centers are the couple\'s windows: that is where they explore together, learn from each other and are influenced by the world around them. No theme is better than another; they describe the rhythm of the relationship, not its fate, and each person still decides by their own strategy and authority.',
+    themeIndexHeading: 'The Five Connection Themes',
     themeCurrent: 'In this composite: {defined} centers defined together and {open} open.',
     overviewTitle: 'This Composite Chart',
     overview: [
@@ -245,6 +255,13 @@ const overrides = {
       companionship: 'Companionship Channels',
       dominance: 'Dominance Channels',
       compromise: 'Compromise Channels'
+    },
+    connIndexHeading: 'The Four Kinds of Connection',
+    connNotes: {
+      electromagnetic: 'each has one gate: attraction and friction',
+      companionship: 'both have it whole: affinity',
+      dominance: 'one has it whole, the other nothing: learns from it',
+      compromise: 'one has it whole, the other one gate: gives way'
     },
     conn: {
       electromagnetic: [

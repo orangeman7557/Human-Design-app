@@ -37,12 +37,15 @@ describe('composite drawers', () => {
     for (const lang of ['es', 'en']) {
       expect(getCompositeInfo('compType', 'manifesting-generator', ctx, lang).paragraphs).toHaveLength(2);
       expect(getCompositeInfo('compDefinition', 'single', ctx, lang).paragraphs).toHaveLength(2);
-      expect(getCompositeInfo('compTheme', '7-2', ctx, lang).paragraphs).toHaveLength(3);
+      expect(getCompositeInfo('compTheme', '7-2', ctx, lang).paragraphs).toHaveLength(4);
+      const theme = getCompositeInfo('compTheme', '4-5', ctx, lang);
+      expect(theme.related.items.find((i) => i.current).key).toBe('5-4');
+      expect(getCompositeInfo('compConn', 'dominance', ctx, lang).related.items.filter((i) => i.current)).toHaveLength(1);
       for (const k of ['electromagnetic', 'companionship', 'dominance', 'compromise']) {
         expect(getCompositeInfo('compConn', k, ctx, lang).title).toBeTruthy();
       }
     }
-    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[2]).toMatch(/^\*\*3-6\*\*/);
+    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[2]).toMatch(/^\*\*5-4/);
   });
 });
 

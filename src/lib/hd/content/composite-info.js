@@ -91,6 +91,12 @@ function centerInfo(key, ctx, C, lang) {
   return { ...base, paragraphs: [fn, line, st === 'none' ? open : defined] };
 }
 
+/** Ra's five themes run from 9 defined centres down to 5; fewer read as 5-4. */
+function themeBucket(theme) {
+  const d = Number(String(theme).split('-')[0]);
+  return d >= 5 ? `${d}-${9 - d}` : '5-4';
+}
+
 /**
  * Drawer content for an element seen in a composite.
  * Kinds: gate, channel, center, compType, compDefinition, compTheme, compConn.
@@ -118,17 +124,36 @@ export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
   }
   if (kind === 'compTheme') {
     const [defined, open] = String(key).split('-');
-    const line = C.themeLines[key] ?? fillTpl(C.themeLines.other, { theme: key });
+    const bucket = themeBucket(key);
+    const own = ctx?.k?.theme === key;
     return {
       title: fillTpl(C.themeTitle, { theme: key }),
-      paragraphs: [...C.theme, line],
-      after: [fillTpl(C.themeCurrent, { defined, open })]
+      paragraphs: [...C.theme, C.themeLines[bucket], C.themeNote],
+      ...(own ? { after: [fillTpl(C.themeCurrent, { defined, open })] } : {}),
+      // All five themes, this one highlighted (like the type drawers' schema).
+      related: {
+        heading: C.themeIndexHeading,
+        hasPct: false,
+        items: Object.keys(C.themeNames).map((t) => ({
+          kind: 'compTheme', key: t, label: t, note: C.themeNames[t], pct: null, current: t === bucket
+        }))
+      }
     };
   }
   if (kind === 'compOverview') return { title: C.overviewTitle, paragraphs: C.overview };
   if (kind === 'compConn') {
     if (!C.conn[key]) return null;
-    return { title: C.connTitle[key], paragraphs: C.conn[key] };
+    return {
+      title: C.connTitle[key],
+      paragraphs: C.conn[key],
+      related: {
+        heading: C.connIndexHeading,
+        hasPct: false,
+        items: Object.keys(C.connTitle).map((k) => ({
+          kind: 'compConn', key: k, label: C.connTitle[k], note: C.connNotes[k], pct: null, current: k === key
+        }))
+      }
+    };
   }
   return null;
 }

@@ -259,6 +259,7 @@ export default {
     menuNew: 'Nuevo',
     reportAria: 'Informe inicial',
     save: 'Guardar carta',
+    renameChart: 'Renombrar carta',
     savedAria: 'Carta guardada',
     dlgSaveTitle: 'Guardar carta',
     dlgSavePlaceholder: 'Nombre de la carta',

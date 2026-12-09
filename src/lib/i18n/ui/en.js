@@ -244,6 +244,7 @@ export default {
     menuNew: 'New',
     reportAria: 'Initial Report',
     save: 'Save Chart',
+    renameChart: 'Rename Chart',
     savedAria: 'Chart Saved',
     dlgSaveTitle: 'Save Chart',
     dlgSavePlaceholder: 'Chart name',

@@ -173,6 +173,35 @@
     const r = resolve(kind, String(key), side);
     if (r) infoStack = [{ catKey: catKeyFor(kind), kind, key: String(key), side, ...r }];
   }
+  // Touch, like the individual chart: the first tap marks the element with a
+  // small gold "i", a second tap (on it or its "i") opens the drawer; tapping
+  // anywhere else clears the mark. With a mouse a click opens it straight away.
+  // The mark is a class set on the element itself (styled globally, ::after),
+  // so no element needs its own "i" markup.
+  /** @type {HTMLElement | null} */
+  let revealedEl = null;
+  function clearReveal() {
+    revealedEl?.classList.remove('revealed');
+    revealedEl = null;
+  }
+  function tapInfo(e, kind, key, side = null) {
+    const el = e.currentTarget;
+    if (!isTouch() || el === revealedEl) {
+      clearReveal();
+      openInfo(kind, key, side);
+      return;
+    }
+    clearReveal();
+    el.classList.add('revealed');
+    revealedEl = el;
+  }
+  $effect(() => {
+    const onDown = (e) => {
+      if (revealedEl && !revealedEl.contains(e.target)) clearReveal();
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  });
   function navigateInfo(kind, key) {
     const r = resolve(kind, String(key), null);
     if (r) infoStack = [...infoStack, { catKey: catKeyFor(kind), kind, key: String(key), side: null, ...r }];
@@ -486,9 +515,9 @@
     {#if p.birth?.timeUnknown}
       <div class="tu" data-tip={tr('chart.timeUnknownNote')}>{@render warnIcon()}{formatBirth(p.birth)}</div>
     {/if}
-    <div class="kv"><button type="button" class="k hlink" onclick={() => openInfo('concept', 'type')}>{tr('composite.type')}</button><button type="button" class="v" onclick={() => openInfo('type', ch.type, s)}>{LBL.type[ch.type] ?? ch.type}</button></div>
-    <div class="kv"><button type="button" class="k hlink" onclick={() => openInfo('concept', 'authority')}>{tr('composite.authority')}</button><button type="button" class="v" onclick={() => openInfo('authority', ch.authority, s)}>{LBL.authority[ch.authority] ?? ch.authority}</button></div>
-    <div class="kv"><button type="button" class="k hlink" onclick={() => openInfo('concept', 'profile')}>{tr('composite.profile')}</button><button type="button" class="v" onclick={() => openInfo('profile', ch.profile, s)}>{ch.profile}</button></div>
+    <div class="kv"><button type="button" class="k hlink" onclick={(e) => tapInfo(e, 'concept', 'type')}>{tr('composite.type')}</button><button type="button" class="v" onclick={(e) => tapInfo(e, 'type', ch.type, s)}>{LBL.type[ch.type] ?? ch.type}</button></div>
+    <div class="kv"><button type="button" class="k hlink" onclick={(e) => tapInfo(e, 'concept', 'authority')}>{tr('composite.authority')}</button><button type="button" class="v" onclick={(e) => tapInfo(e, 'authority', ch.authority, s)}>{LBL.authority[ch.authority] ?? ch.authority}</button></div>
+    <div class="kv"><button type="button" class="k hlink" onclick={(e) => tapInfo(e, 'concept', 'profile')}>{tr('composite.profile')}</button><button type="button" class="v" onclick={(e) => tapInfo(e, 'profile', ch.profile, s)}>{ch.profile}</button></div>
   </section>
 {/snippet}
 
@@ -496,7 +525,7 @@
   {@const ch = s === 'a' ? chartA : chartB}
   <section class="card centers-card {s}">
     <h2 class="ch2">
-      <button type="button" class="hlink" onclick={() => openInfo('concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length} → {comp.definedCenters.length})</button>
+      <button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length} → {comp.definedCenters.length})</button>
     </h2>
     <div class="center-list">
       {#each CENTERS as c}
@@ -508,33 +537,33 @@
           class:hl={hover?.centers.includes(c)}
           onmouseenter={() => hoverCenter(c)}
           onmouseleave={unhover}
-          onclick={() => openInfo('center', c)}
+          onclick={(e) => tapInfo(e, 'center', c)}
         >{LBL.center[c] ?? c}</button>
       {/each}
     </div>
-    <button type="button" class="def-chip" onclick={() => openInfo('definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
+    <button type="button" class="def-chip" onclick={(e) => tapInfo(e, 'definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
   </section>
 {/snippet}
 
 {#snippet actTable(s)}
   {@const ch = s === 'a' ? chartA : chartB}
   <section class="card acts {s}">
-    <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
+    <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
     <div class="acts-head"><span class="pdot"></span>{s === 'a' ? na : nb}</div>
     <table>
       <thead>
         <tr>
           <th></th>
-          <th><button type="button" class="side-head" data-tip={tr('chart.tipPersonality')} onclick={() => openInfo('activationCol', 'personality')}><span class="col-word">{tr('chart.colPersonality')}</span><span class="side-dot personality" aria-label={tr('chart.colPersonality')}></span></button></th>
-          <th><button type="button" class="side-head" data-tip={tr('chart.tipDesign')} onclick={() => openInfo('activationCol', 'design')}><span class="col-word">{tr('chart.colDesign')}</span><span class="side-dot design" aria-label={tr('chart.colDesign')}></span></button></th>
+          <th><button type="button" class="side-head" data-tip={tr('chart.tipPersonality')} onclick={(e) => tapInfo(e, 'activationCol', 'personality')}><span class="col-word">{tr('chart.colPersonality')}</span><span class="side-dot personality" aria-label={tr('chart.colPersonality')}></span></button></th>
+          <th><button type="button" class="side-head" data-tip={tr('chart.tipDesign')} onclick={(e) => tapInfo(e, 'activationCol', 'design')}><span class="col-word">{tr('chart.colDesign')}</span><span class="side-dot design" aria-label={tr('chart.colDesign')}></span></button></th>
         </tr>
       </thead>
       <tbody>
         {#each planetsShown as pl}
           <tr>
-            <td class="planet"><button type="button" class="pl-btn" title={LBL.planet?.[pl] ?? pl} onclick={() => openInfo('planet', pl)}><span class="psym">{PLANET_SYMBOLS[pl]}</span><span class="pname">{LBL.planet?.[pl] ?? pl}</span></button></td>
-            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.personality[pl].gate)} onclick={() => openInfo('gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}.{ch.personality[pl].line}</button></td>
-            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.design[pl].gate)} onclick={() => openInfo('gate', ch.design[pl].gate)}>{ch.design[pl].gate}.{ch.design[pl].line}</button></td>
+            <td class="planet"><button type="button" class="pl-btn" title={LBL.planet?.[pl] ?? pl} onclick={(e) => tapInfo(e, 'planet', pl)}><span class="psym">{PLANET_SYMBOLS[pl]}</span><span class="pname">{LBL.planet?.[pl] ?? pl}</span></button></td>
+            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.personality[pl].gate)} onclick={(e) => tapInfo(e, 'gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}.{ch.personality[pl].line}</button></td>
+            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.design[pl].gate)} onclick={(e) => tapInfo(e, 'gate', ch.design[pl].gate)}>{ch.design[pl].gate}.{ch.design[pl].line}</button></td>
           </tr>
         {/each}
       </tbody>
@@ -623,14 +652,14 @@
 
       <div class="area mid">
         <section class="card strip">
-          <button type="button" class="strip-title" onclick={() => openInfo('compOverview', 'all')}>{tr('composite.together')}</button>
-          <button type="button" class="row" onclick={() => openInfo('compType', comp.type)}>
+          <button type="button" class="strip-title" onclick={(e) => tapInfo(e, 'compOverview', 'all')}>{tr('composite.together')}</button>
+          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compType', comp.type)}>
             <span class="k">{tr('composite.compType')}</span><span class="v">{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</span>
           </button>
-          <button type="button" class="row" onclick={() => openInfo('compDefinition', comp.definition)}>
+          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>
             <span class="k">{tr('composite.compDefinition')}</span><span class="v">{shortDef(comp.definition)}</span>
           </button>
-          <button type="button" class="row" onclick={() => openInfo('compTheme', comp.theme)}>
+          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compTheme', comp.theme)}>
             <span class="k">{tr('composite.theme')}</span><span class="v">◐ {comp.theme}</span>
           </button>
         </section>
@@ -662,10 +691,10 @@
     </div>
 
     <section class="card wide">
-      <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'channel')}>{tr('chart.completeChannels')} ({comp.channels.length})</button></h2>
+      <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'channel')}>{tr('chart.completeChannels')} ({comp.channels.length})</button></h2>
       {#each CONN_ORDER as k}
         <div class="conn-row">
-          <button type="button" class="conn-name" onclick={() => openInfo('compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
+          <button type="button" class="conn-name" onclick={(e) => tapInfo(e, 'compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
           <div class="chips">
             {#if byKind[k].length === 0}
               <span class="none">{tr('chart.noneM').toLocaleLowerCase(lang)}</span>
@@ -682,7 +711,7 @@
                 style:--fg={pt.mono ?? 'var(--text)'}
                 onmouseenter={() => hoverChannel(c.gates[0], c.gates[1])}
                 onmouseleave={unhover}
-                onclick={() => openInfo('channel', c.gates.join('-'))}
+                onclick={(e) => tapInfo(e, 'channel', c.gates.join('-'))}
               >{c.gates.join('-')}</button>
             {/each}
           </div>
@@ -691,7 +720,7 @@
     </section>
 
     <section class="card wide">
-      <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'gate')}>{tr('chart.hHangingGates')} ({comp.hangingGates.length})</button></h2>
+      <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'gate')}>{tr('chart.hHangingGates')} ({comp.hangingGates.length})</button></h2>
       <div class="chips">
         {#if comp.hangingGates.length === 0}<span class="none">{tr('chart.noneF')}</span>{/if}
         {#each comp.hangingGates as g}
@@ -706,7 +735,7 @@
             style:--fg={pt.mono ?? 'var(--text)'}
             onmouseenter={() => hoverGate(g)}
             onmouseleave={unhover}
-            onclick={() => openInfo('gate', g)}
+            onclick={(e) => tapInfo(e, 'gate', g)}
           >{g}</button>
         {/each}
       </div>
@@ -1550,5 +1579,26 @@
     border-color: var(--accent);
     color: #0b0b0d;
     font-weight: 500;
+  }
+  /* The touch "i" mark (see tapInfo). Global: the class is set from script. */
+  :global(.revealed) {
+    position: relative;
+  }
+  :global(.revealed)::after {
+    content: 'i';
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    z-index: 3;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #1a1408;
+    font: italic 700 11px/16px Georgia, serif;
+    text-align: center;
+    letter-spacing: 0;
+    text-transform: none;
+    pointer-events: none;
   }
 </style>
