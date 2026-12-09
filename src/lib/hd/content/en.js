@@ -513,7 +513,7 @@ const overrides = {
       ]
     },
     activation: {
-      title: 'The Activations',
+      title: 'The Planetary Activations',
       paragraphs: [
         '**Activations** are the positions of the planets at your birth, translated into Human Design gates and lines. Each body switches on one gate (and one line within it), and the whole set is what builds the chart: centers, channels, type, authority and profile.',
         'They are worked out at **two moments**, which is why there are two columns. *Personality* uses the position at the instant of birth — the conscious side. *Design* uses the position about 88 days earlier, 88\u00b0 of solar arc — the unconscious side. Hence two activations per planet.',

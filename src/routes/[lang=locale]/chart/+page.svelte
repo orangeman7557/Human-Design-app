@@ -1014,7 +1014,9 @@
 </script>
 
 <svelte:head>
-  <title>{tr('chart.seoTitle')}</title>
+  <!-- The chart's own name, in the same words the Worker serves for a shared
+       link, so the tab doesn't change on hydration; "Your chart" until it loads. -->
+  <title>{birthData?.name?.trim() ? tr('chart.namedTitle', { name: birthData.name.trim() }) : tr('chart.seoTitle')}</title>
   <meta name="description" content={tr('chart.seoDesc')} />
 </svelte:head>
 
@@ -2924,6 +2926,36 @@
   }
   .planet {
     color: var(--text-muted);
+  }
+  /* Desktop: the Weight column soaks up the spare width, so Personality and
+     Design sit close to the planet names instead of spreading across. */
+  @media (min-width: 680px) {
+    thead th.weight-col,
+    tbody td.weight-col {
+      width: 100%;
+    }
+    thead th:nth-child(2),
+    thead th:nth-child(3) {
+      padding-right: 2.2rem;
+    }
+  }
+  /* Phone: the table fits 375px without its own scroll. The Personality
+     header starts ~5 letters to the left, over the planet column's empty
+     header cell (a negative margin also takes that width out of the column),
+     and the cells pad a little less. */
+  @media (max-width: 679px) {
+    thead th:first-child,
+    tbody td:first-child {
+      min-width: 7.4rem;
+    }
+    thead th,
+    tbody td {
+      padding-left: 0.42rem;
+      padding-right: 0.42rem;
+    }
+    thead th:nth-child(2) .side-head {
+      margin-left: -2.9rem;
+    }
   }
   .show-more {
     display: block;
