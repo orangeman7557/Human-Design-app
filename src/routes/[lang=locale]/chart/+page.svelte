@@ -1021,9 +1021,20 @@
      green/red on purpose — the drawers are explicit that the misalignment
      signal is *information*, not a failing, so a "bad" red would contradict
      the copy. The aligned one takes the accent, the other stays muted. -->
+{#snippet warnIcon()}
+  <svg class="warn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"
+    ><path d="M8 1.5 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path
+      d="M8 6v3.6"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    /><circle cx="8" cy="11.6" r="0.9" fill="currentColor" /></svg
+  >
+{/snippet}
+
 {#snippet dayAlsoLine(field, right = false)}
   {#if dayAlso[field]}
-    <span class="day-also" class:right>{tr('chart.dayAlso', { values: dayAlso[field] })}</span>
+    <span class="day-also" class:right>{@render warnIcon()}{tr('chart.dayAlso', { values: dayAlso[field] })}</span>
   {/if}
 {/snippet}
 
@@ -1147,7 +1158,7 @@
         {formatBirth(birthData)}
         {#if birthData.timeUnknown}
           <span class="time-note"
-            >{tr('chart.timeUnknownNote')}{#if dayStable}{' '}{tr('chart.dayStable', { list: dayStable })}{/if}</span
+            >{@render warnIcon()}{tr('chart.timeUnknownNote')}{#if dayStable}{' '}{tr('chart.dayStable', { list: dayStable })}{/if}</span
           >
         {/if}
       </p>
@@ -1931,6 +1942,16 @@
     border-left: 2px solid var(--accent);
     padding-left: 0.5rem;
     max-width: 34rem;
+  }
+  /* Small gold warning triangle that opens every unknown-time note. An SVG,
+     not the ⚠ character, because iOS draws that as a yellow emoji. */
+  .warn-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.35em;
+    vertical-align: -0.12em;
+    color: var(--accent);
   }
   /* "Also possible that day: …" under a card value (unknown birth time). */
   .day-also {
