@@ -2980,14 +2980,26 @@ export default {
       'El tema de conexión cuenta cuántos de los nueve centros quedan definidos cuando las dos personas están juntas, frente a cuántos siguen abiertos. Se lee como un par: definidos y abiertos.',
       'Cuantos más centros definidos, más se cierra la relación sobre sí misma y más fácil es que se baste sola; cuantos más abiertos, más se abre a los demás y más le influye el entorno.'
     ],
-    themeLines: {
-      '9-0': '**9-0**: todos los centros definidos. La relación es muy intensa y autosuficiente, y puede costarle dejar espacio a otras personas.',
-      '8-1': '**8-1**: un solo centro abierto. Mucha fuerza compartida, con una única ventana hacia fuera.',
-      '7-2': '**7-2**: dos centros abiertos. Una conexión estable que todavía deja entrar a los demás.',
-      '6-3': '**6-3**: tres centros abiertos. Equilibrio entre lo que la relación sostiene sola y lo que toma del entorno.',
-      '5-4': '**5-4**: cuatro centros abiertos. Una relación abierta y social, que se apoya bastante en lo que la rodea.',
-      other: '**{theme}**: muchos centros abiertos. La relación se nutre sobre todo de lo que llega de fuera.'
+    // Theme names: Ra Uru Hu's five (Valentine's lecture, 2010), in the words
+    // of its Spanish translation (sistemahumano.com) where it has them; 5-4
+    // has no Spanish source, so it is the plain rendering of "Not a
+    // relationship anymore". Five or fewer defined centres all read as 5-4.
+    themeNames: {
+      '9-0': 'No hay escapatoria',
+      '8-1': 'Para pasarlo bien',
+      '7-2': 'Trabajo por hacer',
+      '6-3': 'Mejor ser libres',
+      '5-4': 'Ya no es una relación'
     },
+    themeLines: {
+      '9-0': '**9-0, «No hay escapatoria»**: los nueve centros quedan definidos juntas. La relación funciona como un circuito cerrado: intensa, completa y autosuficiente, con muy poco hueco para nadie más. Puede vivirse como una unión profunda o como un encierro, y para respirar cada persona necesita ratos a solas, fuera del aura de la otra.',
+      '8-1': '**8-1, «Para pasarlo bien»**: un solo centro queda abierto, y es la ventana por la que la pareja sale junta al mundo: a ver gente, a compartir aficiones, a disfrutar. Aquí la tarea no es trabajarse la relación, sino aprender a divertirse juntas; el centro abierto dice por dónde llega esa curiosidad compartida.',
+      '7-2': '**7-2, «Trabajo por hacer»**: dos centros abiertos. Hay mucha base común, pero también dos ventanas por las que cada persona puede irse hacia sus propios intereses. Sin conciencia, cuando hay tensión cada una se escapa por la suya («tengo que trabajar»); con comprensión, esos intereses distintos no separan y la relación gana aire.',
+      '6-3': '**6-3, «Mejor ser libres»**: tres centros abiertos. Mucho espacio y muchas distracciones posibles, así que cuesta prestarse atención todo el tiempo. Encaja con personas que necesitan su propia vida y se encuentran de vez en cuando por lo que vale ese encuentro; para quien busca fusión constante puede sentirse distante.',
+      '5-4': '**5-4, «Ya no es una relación»**: cinco centros definidos juntas, o menos. Hay poco «pegamento» mecánico y mucho de cada una por su lado: intereses, valores y ritmos distintos. Suele ser una conexión más ligera o de paso, aunque, si hay comprensión mutua, también puede sentirse muy viva y siempre por descubrir.'
+    },
+    themeNote: 'Los centros abiertos de la compuesta son las ventanas de la pareja: por ahí exploran juntas, aprenden la una de la otra y les influye el entorno. Ningún tema es mejor que otro; describen el ritmo de la relación, no su destino, y cada persona sigue decidiendo con su estrategia y su autoridad.',
+    themeIndexHeading: 'Los cinco temas de conexión',
     themeCurrent: 'En esta compuesta: {defined} centros definidos juntas y {open} abiertos.',
     overviewTitle: 'Esta carta compuesta',
     overview: [
@@ -2999,6 +3011,13 @@ export default {
       companionship: 'Canales de compañía',
       dominance: 'Canales de dominancia',
       compromise: 'Canales de compromiso'
+    },
+    connIndexHeading: 'Los cuatro tipos de conexión',
+    connNotes: {
+      electromagnetic: 'cada una tiene una puerta: atracción y roce',
+      companionship: 'las dos lo tienen completo: afinidad',
+      dominance: 'una lo tiene entero, la otra nada: aprende de ella',
+      compromise: 'una lo tiene entero, la otra media parte: cede'
     },
     conn: {
       electromagnetic: [
