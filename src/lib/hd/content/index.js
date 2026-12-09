@@ -176,23 +176,33 @@ export function getElementInfo(kind, key, lang = getLocale(), chart = null) {
     // General framing first, then this definition as a real heading inside the
     // body (accent-coloured, on its own line) so the switch from the general to
     // the concrete is unmissable. Only in the chart's OWN definition drawer (a
-    // split/triple/quad with 2+ groups) do we insert a lead-in + the bullets of
+    // split/triple/quad with 2+ groups) do we insert a lead-in + the chips of
     // which centres fall together — not when browsing another definition from
     // the index, and not for single / no-definition (aug 2026 fix).
-    const body = [...entry.paragraphs];
-    const groups = definitionGroups(chart);
-    if (groups.length >= 2 && key === chart?.definition) {
+    const own = key === chart?.definition;
+    const groups = own ? definitionGroups(chart) : [];
+    let body = [...entry.paragraphs];
+    /** @type {string[] | undefined} */
+    let after;
+    if (groups.length >= 2) {
+      // Own split drawer (HD-D, dec 2026): first paragraph, the groups as rows
+      // of centre chips, the bridge explanation, the bridge gates (facts), and
+      // a closing paragraph (the third one, where there is one) after them.
       const centerLbl = pack(lang).labels?.center ?? {};
-      const bullets = { bullets: groups.map((g) => g.map((c) => centerLbl[c] ?? c).join(' · ')) };
-      body.splice(1, 0, D.definitionGroupsLead, bullets);
+      const chipRows = groups.map((g) => ({
+        chips: g.map((c) => ({ label: centerLbl[c] ?? c, kind: 'center', key: c }))
+      }));
+      const [first, ...rest] = entry.paragraphs;
+      if (rest.length >= 2) after = [rest.pop()];
+      body = [first, D.definitionGroupsLead, ...chipRows, ...rest];
     }
     const withIntro = {
       ...entry,
       paragraphs: [D.definitionIntro, { subhead: entry.title }, ...body]
     };
-    // Bridge gates, likewise only in the chart's own split drawer (HD-D).
-    const bridges = key === chart?.definition ? bridgeFacts(chart, lang) : null;
+    const bridges = groups.length >= 2 ? bridgeFacts(chart, lang) : null;
     if (bridges) withIntro.facts = bridges;
+    if (after) withIntro.after = after;
     return rel ? { ...withIntro, related: rel } : withIntro;
   }
   const rel = relatedIndex(kind, key, lang);

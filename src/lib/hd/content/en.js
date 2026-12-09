@@ -617,7 +617,8 @@ const overrides = {
       title: 'Split Definition',
       paragraphs: [
         'The defined centers fall into **two separate groups**, with no channel joining them inside.',
-        'Someone with a split definition usually feels a **pull toward connection**: something to bridge the two halves. That bridge tends to arrive through other people — whose energy completes the missing channel — or through transits that switch on the gate in between. The split is not a shortfall. It simply means certain company and certain places make a person feel whole, and that happens naturally.'
+        'Someone with a split definition usually feels a **pull toward connection**: something to bridge the two halves. That bridge tends to arrive through other people — whose energy completes the missing channel — or through transits that switch on the gate in between.',
+        'The split is not a shortfall. It simply means certain company and certain places make a person feel whole, and that happens naturally.'
       ]
     },
     'triple-split': {

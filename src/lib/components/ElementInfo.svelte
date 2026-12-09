@@ -369,7 +369,13 @@
       onkeydown={onContentKeydown}
     >
       {#each info.paragraphs as p}
-        {#if p?.bullets}
+        {#if p?.chips}
+          <!-- A row of clickable chips inside the body (a split definition's
+               groups of centres, HD-D). -->
+          <p class="para chip-row">
+            {#each p.chips as c}<button class="index-chip gold" type="button" onclick={() => onnavigate?.(c.kind, c.key)}>{c.label}</button>{/each}
+          </p>
+        {:else if p?.bullets}
           <ul class="para blist">
             {#each p.bullets as b}<li>{@html renderInline(b)}</li>{/each}
           </ul>
@@ -802,6 +808,12 @@
     line-height: 1.6;
     color: #c4c4ca;
     margin: 0.7rem 0 0;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
   }
   .qnote {
     margin-top: 0.25rem;

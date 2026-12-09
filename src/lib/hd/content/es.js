@@ -1275,7 +1275,8 @@ export default {
       title: 'Definición split',
       paragraphs: [
         'Los centros definidos forman **dos grupos separados**, sin un canal que los una por dentro.',
-        'Una persona con definición split suele experimentar una **búsqueda de conexión**: algo que tienda el puente entre sus dos partes. Ese puente llega a menudo a través de otras personas —cuya energía completa el canal que falta— o de tránsitos planetarios que activan la puerta intermedia. Esta separación (split) no es una carencia: se trata de entender que hay compañías y entornos que la hacen sentir integrada, y esto sucede de manera natural.'
+        'Una persona con definición split suele experimentar una **búsqueda de conexión**: algo que tienda el puente entre sus dos partes. Ese puente llega a menudo a través de otras personas —cuya energía completa el canal que falta— o de tránsitos planetarios que activan la puerta intermedia.',
+        'Esta separación (split) no es una carencia: se trata de entender que hay compañías y entornos que la hacen sentir integrada, y esto sucede de manera natural.'
       ]
     },
     'triple-split': {
