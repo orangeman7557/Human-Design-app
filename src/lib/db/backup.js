@@ -42,7 +42,7 @@ function fromBase64Url(s) {
  * @param {string[]} [labelNames] global labels, in order
  * @returns {Promise<string>}
  */
-export async function encodeCharts(charts, labelNames = []) {
+export async function encodeCharts(charts, labelNames = [], composites = []) {
   const slim = charts.map((c) => ({
     name: c.name,
     createdAt: c.createdAt,
@@ -50,12 +50,60 @@ export async function encodeCharts(charts, labelNames = []) {
     birth: c.birth,
     labels: Array.isArray(c.labels) && c.labels.length ? c.labels : undefined
   }));
+  /** @type {any} */
   const data = { c: slim, l: Array.isArray(labelNames) ? labelNames : [] };
+  // Composites (Fase 8) carry their own copy of both births, so they restore
+  // on their own whatever happened to the individual charts. Omitted when
+  // there are none, keeping older payload shapes byte-identical.
+  if (Array.isArray(composites) && composites.length) data.k = composites.map(slimComposite);
   const raw = new TextEncoder().encode(JSON.stringify(data));
   if (typeof CompressionStream !== 'undefined') {
     return '1.' + toBase64Url(await pipeThrough(raw, new CompressionStream('deflate-raw')));
   }
   return '0.' + toBase64Url(raw);
+}
+
+/** @param {any} p */
+const slimPerson = (p) => ({ first: p.first, last: p.last || undefined, type: p.type, birth: p.birth });
+
+/** @param {any} k */
+function slimComposite(k) {
+  return {
+    name: k.name,
+    createdAt: k.createdAt,
+    type: k.type,
+    theme: k.theme,
+    a: slimPerson(k.a),
+    b: slimPerson(k.b),
+    labels: Array.isArray(k.labels) && k.labels.length ? k.labels : undefined
+  };
+}
+
+/** A person inside a composite record is usable when its birth can be computed. */
+const validPerson = (p) => p && typeof p.first === 'string' && validBirth(p.birth);
+
+/**
+ * Normalise an untrusted composite record (vault, JSON import) or null.
+ * @param {any} k @param {number} sortOrder
+ */
+export function cleanComposite(k, sortOrder) {
+  if (!k || typeof k.name !== 'string' || !validPerson(k.a) || !validPerson(k.b)) return null;
+  const person = (p) => ({
+    first: p.first,
+    last: typeof p.last === 'string' ? p.last : '',
+    type: typeof p.type === 'string' ? p.type : undefined,
+    birth: p.birth
+  });
+  return {
+    name: k.name,
+    createdAt: typeof k.createdAt === 'string' ? k.createdAt : new Date().toISOString(),
+    sortOrder,
+    type: typeof k.type === 'string' ? k.type : undefined,
+    theme: typeof k.theme === 'string' ? k.theme : undefined,
+    a: person(k.a),
+    b: person(k.b),
+    labels: Array.isArray(k.labels) ? k.labels.filter((n) => typeof n === 'string') : []
+  };
 }
 
 /**
@@ -64,11 +112,11 @@ export async function encodeCharts(charts, labelNames = []) {
  * plus the global label names. Accepts both the new `{ c, l }` object and the
  * legacy bare-array shape.
  * @param {string} payload
- * @returns {Promise<{ charts: Omit<import('./charts.js').SavedChart, 'id'>[], labels: string[] }>}
+ * @returns {Promise<{ charts: Omit<import('./charts.js').SavedChart, 'id'>[], labels: string[], composites: any[] }>}
  */
 export async function decodeCharts(payload) {
   const dot = payload.indexOf('.');
-  if (dot < 1) return { charts: [], labels: [] };
+  if (dot < 1) return { charts: [], labels: [], composites: [] };
   let bytes = fromBase64Url(payload.slice(dot + 1));
   if (payload.slice(0, dot) === '1') {
     bytes = await pipeThrough(bytes, new DecompressionStream('deflate-raw'));
@@ -86,7 +134,10 @@ export async function decodeCharts(payload) {
       type: typeof c.type === 'string' ? c.type : undefined,
       labels: Array.isArray(c.labels) ? c.labels.filter((n) => typeof n === 'string') : []
     }));
-  return { charts, labels };
+  const composites = (Array.isArray(parsed?.k) ? parsed.k : [])
+    .map((k, i) => cleanComposite(k, i))
+    .filter(Boolean);
+  return { charts, labels, composites };
 }
 
 /**

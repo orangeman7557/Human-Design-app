@@ -348,6 +348,8 @@
           <li><span>Enlace compartible</span><b>{fmt(data.totals.sharelink)}</b></li>
           <li><span>Handoff a IA</span><b>{fmt(data.totals.ai)}</b></li>
           <li><span>Hora desconocida</span><b>{fmt(data.totals.notime)}</b></li>
+          <li><span>Compuestas abiertas</span><b>{fmt(data.totals.comp)}</b></li>
+          <li><span>Compuestas creadas</span><b>{fmt(data.totals.compsave)}</b></li>
         </ul>
       </div>
     </section>
