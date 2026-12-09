@@ -10,7 +10,7 @@ Estado actual del proyecto de un vistazo. Es corto a propósito: se lee entero a
 
 ## Estado
 
-- **En producción:** versión **1.5.7** (menú de acciones ☰ de la carta, 2026-11-12) en `https://hdchart.app/`. Tests: 85 casos en 11 ficheros (`npm test`).
+- **En producción:** versión **1.5.8** (piezas del plan de mejora, puertas puente de la definición, 2026-12-09) en `https://hdchart.app/`. Tests: 85 casos en 11 ficheros (`npm test`).
 - **En curso:** la **revisión global y plan de mejora (nov 2026)**. Piezas hechas el 2026-11-13 y **validadas por el autor el 2026-12-09**: COD-1, MKT-3, HD-2a, HD-1, UX-3, UX-1, COD-9, COD-2, UX-9, UX-10 y PRO-1 (más un ⚠ dorado en las notas de aviso de hora desconocida). Hechas el 2026-12-09 y pendientes de validación: HD-D (puertas puente en el panel de definición), UX-4 (✓ en la chip del tipo) y PRO-7 (frase del enlace compartido en la privacidad); MKT-1 (alta en buscadores) la hizo el autor. Fase 10 descartada por ahora. Siguen el resto de piezas de `docs/plan-mejora.md`. Informes de la revisión en `docs/revision-2026-11/`.
 - **Decisión reciente:** **Fase P (Play Store) aparcada** por el autor el 2026-11-13 (cuenta personal nueva = 12 testers durante 14 días, nombre legal público, actualización anual); se retoma solo si hay 12 voluntarios.
 
@@ -32,6 +32,7 @@ Estado actual del proyecto de un vistazo. Es corto a propósito: se lee entero a
 - **Versión 1.5.5** (2026-08-24): drawer (segundo toque, arrastrar para cerrar), etiquetas por idioma, copia de seguridad por correo, diálogos por encima de todo.
 - **Versión 1.5.6** (2026-09-09): filtro de cartas guardadas (embudo, chips); panel `/stats` con rango de tiempo.
 - **Versión 1.5.7** (2026-11-12): menú ☰ de acciones de la carta.
+- **Versión 1.5.8** (2026-12-09): primeras piezas del plan de mejora (enlace con fecha imposible, hora desconocida con aviso ⚠ y «también posible ese día», desfases pre-1970, zonas táctiles, números de puerta, título en español, validación única), puertas puente en el panel de definición (HD-D), ✓ en la chip del tipo (UX-4) y frase del enlace compartido en la privacidad (PRO-7).
 - **Revisión global** (2026-11-13): seis informes en `docs/revision-2026-11/` y plan de mejora; primeras piezas hechas (ver «En curso»).
 
 ## Pendiente de validación en dispositivo físico

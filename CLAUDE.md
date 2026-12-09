@@ -139,7 +139,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 
 ## 6. Estado actual del proyecto
 
-Versión en producción: **1.5.7** (2026-11-12). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
+Versión en producción: **1.5.8** (2026-12-09). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
 
 ### Completado
 - **Fases 0-2 (may-jun 2026):** infraestructura (Cloudflare Workers, PWA), cálculo astronómico validado, autocompletado de ciudad + zona horaria (Photon), bodygraph SVG preciso y persistencia local (Dexie).
@@ -149,6 +149,7 @@ Versión en producción: **1.5.7** (2026-11-12). La crónica completa de cada fa
 - **Fase M — Multilingüe en/es (2026-07-21):** idioma en la URL, fuente única de idiomas, contenido y chrome traducidos. Leer `docs/fase-m-multilingue.md` antes de tocar i18n.
 - **1.4-1.5 (jul-sep 2026):** señales y cruz de encarnación (192 nombres validados contra la efeméride, 192 interpretaciones), enlace de perfil compartible legible por IA, analítica propia y panel `/stats`, etiquetas y filtro de cartas guardadas, copia de seguridad por correo, drawer con gestos.
 - **1.5.7 (2026-11-12):** menú ☰ de acciones de la carta (informe, compartir, guardar, imagen, instalar y enlaces del pie).
+- **1.5.8 (2026-12-09):** primeras piezas del plan de mejora validadas (ver abajo), panel de definición con grupos y puertas puente (HD-D), ✓ en la chip del tipo (UX-4), frase del enlace compartido en la privacidad (PRO-7) y aviso ⚠ dorado en las notas de hora desconocida.
 - **Revisión global y plan de mejora (nov 2026):** seis informes en `docs/revision-2026-11/` y lista de trabajo en `docs/plan-mejora.md`. Hecho el 2026-11-13 y validado por el autor el 2026-12-09: COD-1 (enlace con fecha imposible ya no da 500), MKT-3 (título y descripción en español con «Diseño Humano»; el H1 sigue siendo el nombre de la app), HD-2a (desfases pre-1970 corregidos de forma invisible), HD-1 (la hora desconocida se guarda y se avisa en carta, enlace e informe), UX-3 (objetivos táctiles mayores), UX-1 (números de puerta legibles), COD-9 (esta reorganización de la documentación), COD-2 (validación única de datos), UX-9, UX-10 y PRO-1 (Play Store aparcada).
 
 ### Pendiente
