@@ -3036,4 +3036,35 @@
   .show-more:hover {
     color: var(--accent);
   }
+  /* Mouse (2026-12-09): no "i" at all. A click on the element opens its
+     drawer (cardClick finds the hidden "i" host), and whatever is clickable
+     turns gold under the pointer instead: card titles, section titles, the
+     planet names and the column heads. Touch keeps the "i" and the
+     two-tap reveal. */
+  @media not (pointer: coarse) {
+    main :global(.info-dot) {
+      display: none;
+    }
+    .def-dot {
+      width: 0;
+      margin: 0;
+    }
+    .card .label,
+    .info-zone h2,
+    .bg-title,
+    td.planet,
+    thead th[data-inner-key],
+    .value[data-inner-key] {
+      cursor: pointer;
+      transition: color 120ms;
+    }
+    .card .label:hover,
+    .info-zone h2:hover,
+    .bg-title:hover,
+    td.planet:hover,
+    thead th[data-inner-key]:hover,
+    .value[data-inner-key]:hover {
+      color: var(--accent);
+    }
+  }
 </style>
