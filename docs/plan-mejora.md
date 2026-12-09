@@ -25,9 +25,9 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 ## Decisiones pendientes del autor
 
 - [x] **Play Store (Fase P):** ¿aparcar? Cuenta personal nueva = 12 testers durante 14 días seguidos, nombre legal público, reconstrucción anual. Recomendación: aparcar. — **resuelta: aparcada** (autor, 2026-11-13).
-- [ ] **Guardado en línea (Fase 10):** ¿descartar? Recomendación: sí.
-- [ ] **PRO-7 y UX-4** (las dos marcadas ⚠): ¿se reabren?
-- [ ] **Textos en español:** confirmar el método (mecánico primero; luego tipo/estrategia/autoridad en tandas de un bloque).
+- [x] **Guardado en línea (Fase 10):** ¿descartar? Recomendación: sí. — **resuelta: descartada por ahora** (autor, 2026-12-09).
+- [x] **PRO-7 y UX-4** (las dos marcadas ⚠): ¿se reabren? — **resuelta** (autor, 2026-12-09): PRO-7 se reabre (frase añadida); de UX-4 no se reabre el primer toque, queda pendiente de ver la propuesta de marca en la chip del tipo.
+- [ ] **Textos en español:** confirmar el método (mecánico primero; luego tipo/estrategia/autoridad en tandas de un bloque). — aplazada a próximas tareas (autor, 2026-12-09).
 
 ---
 
@@ -80,7 +80,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **COD-5** · S · Contadores anónimos de error en la analítica propia.
 - [ ] **COD-3** ✔ · S · Avisar cuando la copia en cookie se llena (~11 KB); medir el techo real.
 - [x] **COD-2** · S · Una única `validateBirth()` para importar, enlace, bóveda y formulario. — hecho 2026-11-13, validado por el autor 2026-12-09
-- [ ] **PRO-7** ⚠ · S · Frase en la política sobre los datos que viajan en el enlace compartido. *(Aceptado a propósito el 2026-07-22.)*
+- [x] **PRO-7** · S · Frase en la política sobre los datos que viajan en el enlace compartido. *(Aceptado a propósito el 2026-07-22; reabierto por el autor el 2026-12-09.)* — hecho 2026-12-09 (punto «Compartir tu carta» en /privacy, es y en), pendiente de validación del autor
 
 ## 3. Más adelante — solo con ganas o con datos que lo pidan
 
@@ -98,11 +98,11 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 ## 4. Aparcado o descartado
 
 - **Fase P — Play Store:** aparcada hasta tener 12 testers. Si se retoma: `assetlinks.json` (✔ no existe), capturas en el manifest, `start_url` sin redirección (COD-10).
-- **Fase 10 — Guardado en línea:** descartada (cuentas, RGPD, mantenimiento).
+- **Fase 10 — Guardado en línea:** descartada por ahora (cuentas, RGPD, mantenimiento); confirmado por el autor el 2026-12-09.
 - **Product Hunt, Show HN, anuncios, redes propias:** poco rendimiento para el nicho.
 - **Variables, PHS, Quirón:** avanzado, en parte propietario, exige hora casi exacta.
 
-*(Las dos primeras quedan así a falta de la confirmación del autor.)*
+*(Las dos primeras, confirmadas por el autor: Play Store el 2026-11-13, guardado en línea el 2026-12-09.)*
 
 ## Sin revisar
 
