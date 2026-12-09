@@ -176,6 +176,128 @@ const overrides = {
     }
   },
 
+  // Composite chart (Fase 8). Written from the meaning, not mirrored.
+  composite: {
+    gateA: 'In this composite, gate {g} comes from {a}.',
+    gateB: 'In this composite, gate {g} comes from {b}.',
+    gateBoth: 'In this composite, both of them have gate {g}: {a} and {b}.',
+    gateNone: 'In this composite, neither of them has gate {g}.',
+    gateIn: ' It belongs to channel {ch}, a [{kind}](compConn:{kindKey}) channel.',
+    gateInMany: ' It belongs to channels {list}.',
+    gateHanging: ' It completes no channel between them: in the relationship it stays hanging.',
+    channelElectromagnetic:
+      'In this composite it is an **[electromagnetic](compConn:electromagnetic)** channel: {x} brings [gate {gx}](gate:{gx}) and {y} brings [gate {gy}](gate:{gy}). Neither has it alone; it only exists when they are together.',
+    channelCompanionship:
+      'In this composite it is a **[companionship](compConn:companionship)** channel: {a} and {b} each have it complete on their own.',
+    channelDominance:
+      'In this composite it is a **[dominance](compConn:dominance)** channel: {x} has it complete and {y} has neither of its gates.',
+    channelCompromise:
+      'In this composite it is a **[compromise](compConn:compromise)** channel: {x} has it complete and {y} only has [gate {g}](gate:{g}).',
+    channelHalf:
+      'In this composite channel {a1}-{b1} does not complete: between them there is only [gate {on}](gate:{on}).',
+    channelNone: 'In this composite, neither of them has gates of this channel.',
+    centerBoth:
+      'In this composite, {a} and {b} each have this center defined on their own: here both have their own consistent way of working.',
+    centerOne:
+      'In this composite, {x} defines this center and {y} has it open: in the relationship, {y} experiences it through {x}, who gives it a steady shape while they are together.',
+    centerTogether:
+      'In this composite, neither of them defines this center alone: it is defined **only together**, through a channel they complete between them. It is something new born from the relationship.',
+    centerNone:
+      'In this composite, the center stays open for both: a space where the relationship opens up to other people and to its surroundings.',
+    centerDefinedNote: 'What the defined center means, in the relationship:',
+    centerOpenNote: 'What the open center means, in the relationship:',
+    typeTitle: 'Type of the Pair: {name}',
+    type: [
+      'When the two charts are overlaid, the relationship has its own definition and, with it, a type: Human Design says that two people together make *another being*. This composite works as a [{name}](type:{key}).',
+      'That type describes the aura and the dynamic of the relationship, but it **has no strategy or authority of its own**: each person keeps making decisions with their own strategy and their own authority.'
+    ],
+    definitionTitle: 'Definition of the Pair: {name}',
+    definitionIntro:
+      'The composite’s definition tells how the defined centers connect to each other when the two people are together.',
+    definition: {
+      'no-definition': 'With no center defined between them, the relationship is very open and takes on the color of whoever is around.',
+      single: 'All the defined centers connect in a single block: together, energy flows without gaps and the relationship feels self-sufficient.',
+      split: 'The defined centers form two groups with no link between them: even together there is a gap, and a third person or a transit can be what bridges it.',
+      'triple-split': 'The defined centers form three separate groups: the relationship has several worlds of its own and thrives on movement and on other people.',
+      'quad-split': 'The defined centers form four separate groups: a rare combination, very open to whatever comes from outside.'
+    },
+    themeTitle: 'Connection Theme: {theme}',
+    theme: [
+      'The connection theme counts how many of the nine centers are defined when the two people are together, against how many stay open. It reads as a pair: defined and open.',
+      'The more defined centers, the more the relationship closes in on itself and the easier it is for it to be enough on its own; the more open ones, the more it opens up to others and the more its surroundings shape it.'
+    ],
+    themeLines: {
+      '9-0': '**9-0**: every center defined. A very intense, self-sufficient relationship that can find it hard to make room for other people.',
+      '8-1': '**8-1**: a single open center. A lot of shared strength, with one window to the outside.',
+      '7-2': '**7-2**: two open centers. A stable connection that still lets others in.',
+      '6-3': '**6-3**: three open centers. A balance between what the relationship holds on its own and what it takes from around it.',
+      '5-4': '**5-4**: four open centers. An open, social relationship that leans quite a lot on its surroundings.',
+      other: '**{theme}**: many open centers. The relationship feeds mostly on what comes from outside.'
+    },
+    themeCurrent: 'In this composite: {defined} centers defined together and {open} open.',
+    connTitle: {
+      electromagnetic: 'Electromagnetic Channels',
+      companionship: 'Companionship Channels',
+      dominance: 'Dominance Channels',
+      compromise: 'Compromise Channels'
+    },
+    conn: {
+      electromagnetic: [
+        'An electromagnetic channel forms when each person has one of its two gates: neither has it alone, and it completes when they come together.',
+        'It is the **spark** of the relationship: the attraction, the sense that something happens together that does not happen apart. It can also cause friction, because each pole pulls its own way.'
+      ],
+      companionship: [
+        'A companionship channel is one that both people have complete on their own.',
+        'There they recognize each other and feel at ease: they share the same way of working, which does not depend on the other. It is the ground of **friendship** and trust.'
+      ],
+      dominance: [
+        'A dominance channel is a complete channel that one person has and of which the other has no gate at all.',
+        'In that area, whoever has it sets the tone and the other person adapts to that energy. It is not a bad thing: it helps to recognize it, so the one receiving does not feel swept along.'
+      ],
+      compromise: [
+        'A compromise channel is a complete channel that one person has while the other has only one of its gates.',
+        'Whoever has the whole channel ends up setting how that theme is lived, and the other tends to give way or adapt. It is the kind of connection most likely to cause **friction** when it goes unseen.'
+      ]
+    },
+    // "in detail" goes before the subject: the state clause can be long, and a
+    // trailing "in detail" ended up dangling twenty words from its verb.
+    prompt: {
+      askChart:
+        '{frame}, in a composite chart of two people ({a}; and {b}) who together make {pair}, can you explain in detail {subject}{state}?',
+      person: '{name}: {who}',
+      pair: 'a {type} with {definition} and connection theme {theme}',
+      gate: { a: ', which {a} brings', b: ', which {b} brings', both: ', which both of them have', none: ', which neither of them has' },
+      gateIn: ' and is part of channel {ch} ({kind})',
+      channel: {
+        electromagnetic: ', which in this composite is electromagnetic ({x} has gate {gx} and {y} gate {gy})',
+        companionship: ', which in this composite is a companionship channel (both have it complete)',
+        dominance: ', which in this composite is a dominance channel ({x} has it complete and {y} has neither gate)',
+        compromise: ', which in this composite is a compromise channel ({x} has it complete and {y} only gate {g})',
+        half: ', which does not complete in this composite',
+        none: ', which is not active in this composite'
+      },
+      center: {
+        both: ', which both of them define on their own',
+        one: ', which {x} defines and {y} has open',
+        together: ', which is only defined when they are together',
+        none: ', which stays open for both'
+      },
+      subject: {
+        compType: 'what it means for the composite to be a {name}',
+        compDefinition: 'what it means for the composite to have {name}',
+        compTheme: 'the connection theme {theme} ({defined} centers defined together and {open} open)',
+        compConn: 'the {name} of the relationship'
+      },
+      general: {
+        compType: 'what the type of a composite chart is',
+        compDefinition: 'what the definition of a composite chart is',
+        compTheme: 'what the connection theme of a composite chart is (centers defined together versus open)',
+        compConn: 'what {name} are in a composite chart'
+      },
+      list: { electromagnetic: 'electromagnetic channels', companionship: 'companionship channels', dominance: 'dominance channels', compromise: 'compromise channels' }
+    }
+  },
+
   drawer: {
     factCenter: 'Center',
     factCenters: 'Centers',
