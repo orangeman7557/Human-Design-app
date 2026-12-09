@@ -115,7 +115,7 @@ export default {
       ]
     },
     activation: {
-      title: 'Las activaciones',
+      title: 'Las activaciones planetarias',
       paragraphs: [
         'Las **activaciones** son las posiciones de los planetas en el momento del nacimiento, traducidas a puertas y líneas del Diseño Humano. Cada cuerpo "enciende" una puerta concreta (y su línea), y el conjunto de todas ellas es lo que construye la carta: centros, canales, tipo, autoridad y perfil.',
         'Se calculan en **dos momentos**, de ahí las dos columnas: *Personalidad* usa la posición en el instante del nacimiento (lo consciente); *Diseño* usa la de unos 88 días antes —88° de arco solar— (lo inconsciente). Por eso hay dos activaciones por planeta.',

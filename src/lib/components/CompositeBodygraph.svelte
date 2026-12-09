@@ -11,7 +11,7 @@
 <!--   in the other's colour, the rest of the other's gates dimmed. Halo on      -->
 <!--   electromagnetic channels, on centres the other brings (other's colour)    -->
 <!--   and on only-together centres (gold). Gates that close one of this         -->
-<!--   person's splits: gold disc with a gold halo.                              -->
+<!--   person's splits: white disc with a white halo (was gold, 2026-12-09).     -->
 <script>
   import { CENTERS, CHANNELS, CENTER_BY_GATE } from '$lib/hd/constants.js';
   import {
@@ -29,7 +29,6 @@
    *   chartA: any,
    *   chartB: any,
    *   view?: 'together' | 'a' | 'b',
-   *   legend?: { together: string, brings: string, split: string } | null,
    *   highlight?: { centers: string[], gates: number[], channels: string[] },
    *   onCenterHover?: ((center: string | null) => void) | null,
    *   onCenterClick?: ((event: MouseEvent, center: string) => void) | null,
@@ -41,7 +40,6 @@
     chartA,
     chartB,
     view = 'together',
-    legend = null,
     highlight = { centers: [], gates: [], channels: [] },
     onCenterHover = null,
     onCenterClick = null,
@@ -173,18 +171,7 @@
       return { g, pos, color, level, split: splitGates.has(g), centreDefined };
     });
 
-    const anyTogether = Object.values(composite.centerState).includes('together');
-    return {
-      halves,
-      centers,
-      gates,
-      legend: {
-        together: anyTogether,
-        brings: !!P && (side?.newCenters.length ?? 0) + (side?.newChannels.length ?? 0) > 0,
-        split: splitGates.size > 0,
-        otCol
-      }
-    };
+    return { halves, centers, gates };
   });
 
   const bust =
@@ -205,8 +192,10 @@
 <div class="bodygraph-wrap">
   <svg viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bodygraph">
     <defs>
-      <pattern id={`${uid}-st`} patternUnits="userSpaceOnUse" width="18" height="18" patternTransform="rotate(45)">
-        <rect width="9" height="18" fill={BLUE} /><rect x="9" width="9" height="18" fill={GREEN} />
+      <!-- Stripes twice as wide as at first (18 units each): thinner ones blurred
+           into a muddy mix of the two colours. -->
+      <pattern id={`${uid}-st`} patternUnits="userSpaceOnUse" width="36" height="36" patternTransform="rotate(45)">
+        <rect width="18" height="36" fill={BLUE} /><rect x="18" width="18" height="36" fill={GREEN} />
       </pattern>
       <filter id={`${uid}-bl`} x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
         <feGaussianBlur stdDeviation="6" />
@@ -214,6 +203,10 @@
       <filter id={`${uid}-gold`} x="-60%" y="-60%" width="220%" height="220%">
         <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1" />
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7" />
+      </filter>
+      <filter id={`${uid}-white`} x="-80%" y="-80%" width="260%" height="260%">
+        <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#ffffff" flood-opacity="1" />
+        <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffffff" flood-opacity="0.6" />
       </filter>
       <linearGradient id={`${uid}-fade`} x1="0" y1="100" x2="0" y2="945" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="#fff" /><stop offset="0.6" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
@@ -270,18 +263,18 @@
       {#each model.gates as g}
         {@const gd = gateDim(g.g) || g.level === 'dim'}
         {#if g.level !== 'off'}
-          {@const ring = g.split ? GOLD : g.color.startsWith('url') ? '#9ab8a8' : g.color}
+          {@const ring = g.split ? '#ffffff' : g.color.startsWith('url') ? '#9ab8a8' : g.color}
           <circle cx={g.pos.x} cy={g.pos.y} r="16"
-            fill={g.split ? GOLD : '#15151c'}
+            fill={g.split ? '#ffffff' : '#15151c'}
             stroke={g.split || g.level === 'dim' || !gateDim(g.g) ? ring : dimColor(ring, 0.6)}
             stroke-width="4"
-            filter={g.split ? `url(#${uid}-gold)` : undefined} />
-          {#if g.color.startsWith('url')}
+            filter={g.split ? `url(#${uid}-white)` : undefined} />
+          {#if g.color.startsWith('url') && !g.split}
             <circle cx={g.pos.x} cy={g.pos.y} r="16" fill="none" stroke={STRIPES} stroke-width="4" />
           {/if}
           <text x={g.pos.x} y={g.pos.y} text-anchor="middle" dominant-baseline="central" font-size="17"
             font-weight={g.split ? 700 : 600} font-family="system-ui, sans-serif"
-            fill={g.split ? '#1a1408' : gd ? dimColor('#ffffff', 0.5) : '#ffffff'}>{g.g}</text>
+            fill={g.split ? '#15151c' : gd ? dimColor('#ffffff', 0.5) : '#ffffff'}>{g.g}</text>
         {:else}
           <text x={g.pos.x} y={g.pos.y} text-anchor="middle" dominant-baseline="central" font-size="19"
             font-family="system-ui, sans-serif" fill={g.centreDefined ? '#1c1c26' : '#aaaab4'}
@@ -301,14 +294,6 @@
     {/if}
   </svg>
 
-  {#if legend && (model.legend.together || (view !== 'together' && (model.legend.brings || model.legend.split)))}
-    <!-- Decision 12 (to review at the end: the author leans towards no legend). -->
-    <ul class="legend">
-      {#if model.legend.together}<li><span class="sq" style:background={GOLD}></span>{legend.together}</li>{/if}
-      {#if view !== 'together' && model.legend.brings}<li><span class="sq" style:background={model.legend.otCol}></span>{legend.brings}</li>{/if}
-      {#if view !== 'together' && model.legend.split}<li><span class="dot"></span>{legend.split}</li>{/if}
-    </ul>
-  {/if}
 </div>
 
 <style>
@@ -325,33 +310,5 @@
   .center-shape,
   .gate-hit {
     cursor: pointer;
-  }
-  .legend {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem 1rem;
-    margin: 0.3rem 0 0;
-    padding: 0;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
-  .legend li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-  .sq {
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 2px;
-  }
-  .dot {
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
-    background: var(--comp-gold);
-    box-shadow: 0 0 5px var(--comp-gold);
   }
 </style>

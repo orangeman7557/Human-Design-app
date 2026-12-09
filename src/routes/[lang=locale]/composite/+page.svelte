@@ -52,7 +52,10 @@
   const CONN_ORDER = /** @type {const} */ (['electromagnetic', 'companionship', 'dominance', 'compromise']);
   const BLUE = 'var(--comp-a)';
   const GREEN = 'var(--comp-b)';
-  const STRIPES = 'repeating-linear-gradient(45deg, var(--comp-a) 0 5px, var(--comp-b) 5px 10px)';
+  // 135deg so the stripes lean like the bodygraph's (rotate(45) in SVG space),
+  // 10px a colour: at 5px they blurred into one muddy tone.
+  const stripes = (a, b) => `repeating-linear-gradient(135deg, ${a} 0 10px, ${b} 10px 20px)`;
+  const STRIPES = stripes('var(--comp-a)', 'var(--comp-b)');
 
   /** @type {{ id?: number, name: string, a: any, b: any } | null} */
   let record = $state(null);
@@ -211,19 +214,34 @@
   // ── Derived display data ────────────────────────────────────────────────
   const colorOf = (owner) => (owner === 'a' ? BLUE : owner === 'b' ? GREEN : owner === 'both' ? STRIPES : 'var(--surface-2)');
 
-  function channelBg(c) {
-    if (c.kind === 'companionship') return STRIPES;
-    if (c.kind === 'electromagnetic') {
-      return `linear-gradient(90deg, ${colorOf(c.owners[0])} 50%, ${colorOf(c.owners[1])} 50%)`;
-    }
-    const hold = colorOf(c.holder);
-    if (c.kind === 'dominance') return hold;
+  // Chips follow the individual chart's look (border in the colour, a soft
+  // fill of it, the colour filling in on hover), so each paint comes twice:
+  // full for the border and the hover, soft for the resting fill. Two-colour
+  // splits are oblique, not vertical.
+  // A touch stronger than --comp-*-soft: on split and striped chips each
+  // colour only covers part of the fill, and at 13 % it vanished.
+  const SOFT = { a: '#6fa3e638', b: '#6ec48a38' };
+  const FULL = { a: BLUE, b: GREEN };
+  const solid = (c) => `linear-gradient(${c}, ${c})`;
+  function paint(kind, x, y, pct = 50) {
+    const mk = (set) => {
+      if (kind === 'solid') return solid(set[x]);
+      if (kind === 'stripes') return stripes(set.a, set.b);
+      return `linear-gradient(110deg, ${set[x]} ${pct}%, ${set[y]} ${pct}%)`;
+    };
+    return { full: mk(FULL), soft: mk(SOFT), mono: kind === 'solid' ? FULL[x] : null };
+  }
+  function channelPaint(c) {
+    if (c.kind === 'companionship') return paint('stripes');
+    if (c.kind === 'electromagnetic') return paint('split', c.owners[0], c.owners[1]);
+    if (c.kind === 'dominance') return paint('solid', c.holder);
     // Compromise: 75 % the holder's colour, 25 % the other person's, on the
     // side of the gate they share (decision 10).
-    const other = colorOf(c.holder === 'a' ? 'b' : 'a');
-    return c.owners[0] === 'both'
-      ? `linear-gradient(90deg, ${other} 25%, ${hold} 25%)`
-      : `linear-gradient(90deg, ${hold} 75%, ${other} 75%)`;
+    const other = c.holder === 'a' ? 'b' : 'a';
+    return c.owners[0] === 'both' ? paint('split', other, c.holder, 25) : paint('split', c.holder, other, 75);
+  }
+  function gatePaint(owner) {
+    return owner === 'both' ? paint('stripes') : paint('solid', owner);
   }
 
   const byKind = $derived(
@@ -468,9 +486,9 @@
     {#if p.birth?.timeUnknown}
       <div class="tu" data-tip={tr('chart.timeUnknownNote')}>{@render warnIcon()}{formatBirth(p.birth)}</div>
     {/if}
-    <button type="button" class="kv" onclick={() => openInfo('type', ch.type, s)}><span class="k">{tr('composite.type')}</span><span class="v">{LBL.type[ch.type] ?? ch.type}</span></button>
-    <button type="button" class="kv" onclick={() => openInfo('authority', ch.authority, s)}><span class="k">{tr('composite.authority')}</span><span class="v">{LBL.authority[ch.authority] ?? ch.authority}</span></button>
-    <button type="button" class="kv" onclick={() => openInfo('profile', ch.profile, s)}><span class="k">{tr('composite.profile')}</span><span class="v">{ch.profile}</span></button>
+    <div class="kv"><button type="button" class="k hlink" onclick={() => openInfo('concept', 'type')}>{tr('composite.type')}</button><button type="button" class="v" onclick={() => openInfo('type', ch.type, s)}>{LBL.type[ch.type] ?? ch.type}</button></div>
+    <div class="kv"><button type="button" class="k hlink" onclick={() => openInfo('concept', 'authority')}>{tr('composite.authority')}</button><button type="button" class="v" onclick={() => openInfo('authority', ch.authority, s)}>{LBL.authority[ch.authority] ?? ch.authority}</button></div>
+    <div class="kv"><button type="button" class="k hlink" onclick={() => openInfo('concept', 'profile')}>{tr('composite.profile')}</button><button type="button" class="v" onclick={() => openInfo('profile', ch.profile, s)}>{ch.profile}</button></div>
   </section>
 {/snippet}
 
@@ -480,12 +498,13 @@
     <h2 class="ch2">
       <button type="button" class="hlink" onclick={() => openInfo('concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length} → {comp.definedCenters.length})</button>
     </h2>
-    <div class="chips">
+    <div class="center-list">
       {#each CENTERS as c}
         {@const st = centerChip(s, c)}
         <button
           type="button"
           class="cchip {st}"
+          class:on={st !== 'open'}
           class:hl={hover?.centers.includes(c)}
           onmouseenter={() => hoverCenter(c)}
           onmouseleave={unhover}
@@ -493,27 +512,38 @@
         >{LBL.center[c] ?? c}</button>
       {/each}
     </div>
-    <button type="button" class="def-link {s}" onclick={() => openInfo('definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
+    <button type="button" class="def-chip" onclick={() => openInfo('definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
   </section>
 {/snippet}
 
 {#snippet actTable(s)}
   {@const ch = s === 'a' ? chartA : chartB}
-  <div class="acts {s}">
+  <section class="card acts {s}">
+    <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
     <div class="acts-head"><span class="pdot"></span>{s === 'a' ? na : nb}</div>
     <table>
-      <thead><tr><th></th><th><span class="side-dot personality" aria-label={tr('chart.colPersonality')}></span></th><th><span class="side-dot design" aria-label={tr('chart.colDesign')}></span></th></tr></thead>
+      <thead>
+        <tr>
+          <th></th>
+          <th><button type="button" class="side-head" data-tip={tr('chart.tipPersonality')} onclick={() => openInfo('activationCol', 'personality')}><span class="col-word">{tr('chart.colPersonality')}</span><span class="side-dot personality" aria-label={tr('chart.colPersonality')}></span></button></th>
+          <th><button type="button" class="side-head" data-tip={tr('chart.tipDesign')} onclick={() => openInfo('activationCol', 'design')}><span class="col-word">{tr('chart.colDesign')}</span><span class="side-dot design" aria-label={tr('chart.colDesign')}></span></button></th>
+        </tr>
+      </thead>
       <tbody>
         {#each planetsShown as pl}
           <tr>
-            <td class="psym" title={LBL.planet?.[pl] ?? pl}>{PLANET_SYMBOLS[pl]}</td>
+            <td class="planet"><button type="button" class="pl-btn" title={LBL.planet?.[pl] ?? pl} onclick={() => openInfo('planet', pl)}><span class="psym">{PLANET_SYMBOLS[pl]}</span><span class="pname">{LBL.planet?.[pl] ?? pl}</span></button></td>
             <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.personality[pl].gate)} onclick={() => openInfo('gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}.{ch.personality[pl].line}</button></td>
             <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.design[pl].gate)} onclick={() => openInfo('gate', ch.design[pl].gate)}>{ch.design[pl].gate}.{ch.design[pl].line}</button></td>
           </tr>
         {/each}
       </tbody>
     </table>
-  </div>
+    <!-- One state for both boxes: opening or closing either does both. -->
+    <button class="show-more" onclick={() => (showAllPlanets = !showAllPlanets)}>
+      {showAllPlanets ? tr('chart.showLess') + ' ▴' : tr('chart.showMore') + ' ▾'}
+    </button>
+  </section>
 {/snippet}
 
 <main bind:this={captureEl}>
@@ -595,10 +625,10 @@
         <section class="card strip">
           <button type="button" class="strip-title" onclick={() => openInfo('compOverview', 'all')}>{tr('composite.together')}</button>
           <button type="button" class="row" onclick={() => openInfo('compType', comp.type)}>
-            <span class="k">{tr('composite.type')}</span><span class="v">{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</span>
+            <span class="k">{tr('composite.compType')}</span><span class="v">{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</span>
           </button>
           <button type="button" class="row" onclick={() => openInfo('compDefinition', comp.definition)}>
-            <span class="k">{tr('composite.definition')}</span><span class="v">{shortDef(comp.definition)}</span>
+            <span class="k">{tr('composite.compDefinition')}</span><span class="v">{shortDef(comp.definition)}</span>
           </button>
           <button type="button" class="row" onclick={() => openInfo('compTheme', comp.theme)}>
             <span class="k">{tr('composite.theme')}</span><span class="v">◐ {comp.theme}</span>
@@ -618,11 +648,6 @@
             {chartB}
             {view}
             highlight={hover ?? NO_HL}
-            legend={{
-              together: tr('composite.legendTogether'),
-              brings: tr('composite.legendBrings', { name: view === 'a' ? nb : na }),
-              split: tr('composite.legendSplit')
-            }}
             onCenterHover={hoverCenter}
             onCenterClick={(e, c) => openInfo('center', c)}
             onGateClick={(e, g) => openInfo('gate', g)}
@@ -641,15 +666,18 @@
           <button type="button" class="conn-name" onclick={() => openInfo('compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
           <div class="chips">
             {#if byKind[k].length === 0}
-              <span class="none">{tr('chart.noneM')}</span>
+              <span class="none">{tr('chart.noneM').toLocaleLowerCase(lang)}</span>
             {/if}
             {#each byKind[k] as c}
+              {@const pt = channelPaint(c)}
               <button
                 type="button"
                 class="chchip"
-                class:em={c.kind === 'electromagnetic'}
+                class:mono={!!pt.mono}
                 class:hl={hover?.channels.includes(c.gates.join('-'))}
-                style:background={channelBg(c)}
+                style:--full={pt.full}
+                style:--soft={pt.soft}
+                style:--fg={pt.mono ?? 'var(--text)'}
                 onmouseenter={() => hoverChannel(c.gates[0], c.gates[1])}
                 onmouseleave={unhover}
                 onclick={() => openInfo('channel', c.gates.join('-'))}
@@ -665,11 +693,15 @@
       <div class="chips">
         {#if comp.hangingGates.length === 0}<span class="none">{tr('chart.noneF')}</span>{/if}
         {#each comp.hangingGates as g}
+          {@const pt = gatePaint(comp.owner(g))}
           <button
             type="button"
             class="gchip"
+            class:mono={!!pt.mono}
             class:hl={hover?.gates.includes(g)}
-            style:background={colorOf(comp.owner(g))}
+            style:--full={pt.full}
+            style:--soft={pt.soft}
+            style:--fg={pt.mono ?? 'var(--text)'}
             onmouseenter={() => hoverGate(g)}
             onmouseleave={unhover}
             onclick={() => openInfo('gate', g)}
@@ -678,16 +710,10 @@
       </div>
     </section>
 
-    <section class="card wide">
-      <h2 class="ch2"><button type="button" class="hlink" onclick={() => openInfo('concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
-      <div class="acts-wrap">
-        {@render actTable('a')}
-        {@render actTable('b')}
-      </div>
-      <button class="show-more" onclick={() => (showAllPlanets = !showAllPlanets)}>
-        {showAllPlanets ? tr('chart.showLess') + ' ▴' : tr('chart.showMore') + ' ▾'}
-      </button>
-    </section>
+    <div class="acts-wrap wide">
+      {@render actTable('a')}
+      {@render actTable('b')}
+    </div>
   {/if}
 
   <footer>
@@ -749,15 +775,12 @@
 />
 
 <style>
+  /* Same frame as the individual chart: 720px, and the bodygraph in the
+     middle column at the individual's 420px. */
   main {
     max-width: 720px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 4rem;
-  }
-  @media (min-width: 960px) {
-    main {
-      max-width: 1080px;
-    }
   }
   header {
     display: flex;
@@ -923,12 +946,19 @@
     grid-template-areas: 'sa sb' 'mid mid' 'ca cb';
     gap: 0.6rem;
   }
-  @media (min-width: 960px) {
+  /* Desktop: the middle column is 380px and the graph spills 20px into each
+     side over the SVG's empty margins, so it renders at 420px like the
+     individual one while the side columns keep a little more room. */
+  @media (min-width: 680px) {
     .layout {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 380px minmax(0, 1fr);
       grid-template-rows: auto auto 1fr;
       grid-template-areas: 'sa mid sb' 'ca mid cb' '. mid .';
-      gap: 0.8rem 1.2rem;
+      gap: 0.45rem 0.6rem;
+    }
+    .graph {
+      margin-left: -20px;
+      margin-right: -20px;
     }
   }
   .sa { grid-area: sa; }
@@ -941,6 +971,9 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    padding: 0.45rem 0.6rem;
+  }
+  .wide.card {
     padding: 0.8rem 0.9rem;
   }
   .side-card,
@@ -955,9 +988,10 @@
   .who {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.95rem;
-    margin-bottom: 0.4rem;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin: 0.15rem 0 0.3rem;
     overflow-wrap: anywhere;
   }
   .pdot {
@@ -987,32 +1021,40 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    width: 100%;
-    padding: 0.3rem 0;
-    background: none;
-    border: none;
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
+    gap: 0.1rem;
+    padding: 0.25rem 0;
   }
   .k {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
   }
-  .v {
-    font-size: 0.95rem;
+  .kv .k.hlink {
+    font-size: 0.7rem;
   }
-  .kv:hover .v {
+  .v {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .kv .v {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .kv .v:hover {
     color: var(--accent);
   }
 
+  /* Gold top edge: gold is the pair's colour, as blue and green top the
+     two people's cards. */
   .strip {
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 0.6rem 0.9rem;
+    padding: 0.45rem 0.75rem;
+    border-top: 2px solid var(--comp-gold);
   }
   .strip-title {
     display: block;
@@ -1021,11 +1063,12 @@
     border: none;
     color: var(--text);
     font: inherit;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
+    font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     text-align: center;
-    padding: 0.1rem 0 0.4rem;
+    padding: 0.1rem 0 0.35rem;
     cursor: pointer;
   }
   .strip-title:hover {
@@ -1045,10 +1088,8 @@
     font: inherit;
     cursor: pointer;
   }
-  .row .k {
-    font-size: 0.85rem;
-    text-transform: none;
-    letter-spacing: 0;
+  .row:hover .k {
+    color: var(--accent);
   }
   .row .v {
     display: inline-flex;
@@ -1106,7 +1147,7 @@
     padding: 0;
     color: var(--text-muted);
     font: inherit;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1120,48 +1161,93 @@
     flex-wrap: wrap;
     gap: 0.35rem;
   }
+  .centers-card .hlink {
+    font-size: 0.7rem;
+  }
+  .centers-card .ch2 {
+    margin-bottom: 0.4rem;
+  }
+  .center-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+  /* Individual chart's centre chips: grey and faded when open; border, text
+     and a soft fill in the colour when defined; hovering fills it in. */
   .cchip {
-    padding: 0.22rem 0.55rem;
+    --c: var(--text-muted);
+    --cs: var(--surface);
+    font-family: inherit;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
     border-radius: 999px;
     border: 1px solid var(--border);
-    background: var(--surface-2);
+    background: var(--surface);
     color: var(--text-muted);
-    font: inherit;
-    font-size: 0.8rem;
+    opacity: 0.45;
     cursor: pointer;
+    transition: opacity 120ms, border-color 120ms, background-color 120ms;
   }
-  .cchip.a { border-color: var(--comp-a); color: var(--comp-a); background: var(--comp-a-soft); }
-  .cchip.b { border-color: var(--comp-b); color: var(--comp-b); background: var(--comp-b-soft); }
-  .cchip.gold { border-color: var(--comp-gold); color: var(--comp-gold); background: var(--accent-soft); }
-  .cchip.hl { box-shadow: 0 0 0 2px var(--text); }
-  .def-link {
-    display: block;
-    margin: 0.7rem 0 0 auto;
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    font-size: 0.88rem;
+  .cchip.a { --c: var(--comp-a); --cs: var(--comp-a-soft); }
+  .cchip.b { --c: var(--comp-b); --cs: var(--comp-b-soft); }
+  .cchip.gold { --c: var(--comp-gold); --cs: var(--accent-soft); }
+  .cchip.on {
+    border-color: var(--c);
+    color: var(--c);
+    background: var(--cs);
+    opacity: 1;
+  }
+  .cchip:hover,
+  .cchip.hl {
+    opacity: 1;
+    border-color: var(--text);
+    color: var(--text);
+  }
+  .cchip.on:hover,
+  .cchip.on.hl {
+    border-color: var(--c);
+    background: var(--c);
+    color: #0b0b0d;
+  }
+  /* Definition as a chip under the centres: neutral (it isn't one person's
+     colour), lights up on hover like the rest. */
+  .def-chip {
+    margin-top: 0.55rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid #8a8a94;
+    background: #ffffff10;
+    color: var(--text);
     cursor: pointer;
+    transition: background-color 120ms, color 120ms;
   }
-  .def-link.a { color: var(--comp-a); }
-  .def-link.b { color: var(--comp-b); }
-
+  .def-chip:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: #0b0b0d;
+  }
   .wide {
     margin-top: 0.8rem;
   }
+  /* One line per kind on every width: the subtitle on the left, the chips
+     wrapping from where they start. Rows share a minimum height and centre
+     their content, so empty ones don't look squashed. */
   .conn-row {
     display: grid;
-    grid-template-columns: minmax(7.5rem, 11rem) 1fr;
+    grid-template-columns: 11.5rem 1fr;
     gap: 0.6rem;
-    align-items: start;
-    padding: 0.5rem 0;
+    align-items: center;
+    min-height: 2.6rem;
+    padding: 0.35rem 0;
     border-top: 1px solid var(--border);
   }
-  @media (max-width: 599px) {
+  @media (max-width: 479px) {
     .conn-row {
-      grid-template-columns: 1fr;
-      gap: 0.35rem;
+      grid-template-columns: 8.8rem 1fr;
+      gap: 0.4rem;
     }
   }
   .conn-row:first-of-type {
@@ -1170,10 +1256,13 @@
   .conn-name {
     background: none;
     border: none;
-    padding: 0.2rem 0 0;
-    color: var(--text);
+    padding: 0;
+    color: var(--text-muted);
     font: inherit;
-    font-size: 0.86rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-align: left;
     cursor: pointer;
   }
@@ -1184,54 +1273,133 @@
     font-size: 0.85rem;
     color: var(--text-muted);
   }
+  /* Individual chip look in the people's colours: a 1px border in the full
+     paint, a soft fill over the card, and the full paint filling in on hover.
+     The surface layer keeps the border-box paint from showing through the
+     translucent soft one. */
   .chchip,
   .gchip {
     min-width: 2rem;
-    padding: 0.22rem 0.6rem;
+    padding: 0.2rem 0.55rem;
     border-radius: 999px;
-    border: 2px solid transparent;
-    color: #0b0b0d;
+    border: 1px solid transparent;
+    background:
+      var(--soft) padding-box,
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      var(--full) border-box;
+    color: var(--fg);
     font: inherit;
-    font-size: 0.82rem;
-    font-weight: 600;
+    font-size: 0.8rem;
     cursor: pointer;
   }
-  .chchip.em {
-    border-color: var(--comp-gold);
-  }
+  .chchip:hover,
   .chchip.hl,
+  .gchip:hover,
   .gchip.hl {
-    box-shadow: 0 0 0 2px var(--text);
+    background: var(--full) border-box;
+    color: #0b0b0d;
+    font-weight: 600;
   }
-
   .acts-wrap {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1rem;
+    gap: 0.6rem;
   }
+  .acts {
+    border-top-width: 2px;
+    padding: 0.8rem 0.9rem;
+  }
+  .acts.a { border-top-color: var(--comp-a); }
+  .acts.b { border-top-color: var(--comp-b); }
   .acts-head {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     font-size: 0.85rem;
+    font-weight: 500;
     margin-bottom: 0.3rem;
   }
   table {
-    width: 100%;
     border-collapse: collapse;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
   }
   th {
-    padding: 0.2rem 0;
+    padding: 0.2rem 0.6rem 0.2rem 0;
     text-align: left;
+    font-weight: 400;
   }
   td {
-    padding: 0.18rem 0;
+    padding: 0.18rem 0.6rem 0.18rem 0;
     border-top: 1px solid var(--border);
   }
-  .psym {
-    width: 1.6rem;
+  .side-head {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: none;
+    border: none;
+    padding: 0;
     color: var(--text-muted);
+    font: inherit;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .side-head:hover {
+    color: var(--accent);
+  }
+  /* Instant tooltip, like the individual chart's column headers. */
+  @media (hover: hover) {
+    .side-head[data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 0;
+      z-index: 5;
+      padding: 0.3rem 0.55rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 0.75rem;
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: pre;
+      pointer-events: none;
+    }
+  }
+  .pl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pl-btn:hover {
+    color: var(--accent);
+  }
+  .psym {
+    display: inline-block;
+    width: 1.1rem;
+  }
+  /* Mobile: two narrow boxes, so only the symbol and the coloured dot head
+     each column; the words come back from 680px. */
+  .pname,
+  .col-word {
+    display: none;
+  }
+  @media (min-width: 680px) {
+    .pname,
+    .col-word {
+      display: inline;
+    }
   }
   .side-dot {
     display: inline-block;
@@ -1245,6 +1413,7 @@
     background: none;
     border: none;
     padding: 0.1rem 0.2rem;
+    margin: 0 -0.2rem;
     border-radius: 5px;
     color: var(--text);
     font: inherit;

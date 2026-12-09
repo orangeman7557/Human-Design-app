@@ -106,12 +106,11 @@ export default {
     authority: 'Authority',
     profile: 'Profile',
     definition: 'Definition',
-    theme: 'Theme (centers)',
+    theme: 'Connection Theme (Centers)',
+    compType: 'Composite Type',
+    compDefinition: 'Composite Definition',
     centers: 'Centers',
     viewAria: 'Bodygraph point of view',
-    legendTogether: 'Only Together',
-    legendBrings: 'From {name}',
-    legendSplit: 'Bridges a Split',
     conn: {
       electromagnetic: 'Electromagnetic',
       companionship: 'Companionship',
@@ -123,7 +122,7 @@ export default {
     firstName: 'First Name',
     lastName: 'Last Name',
     saveNames: 'Save',
-    rename: 'Rename',
+    rename: 'Rename Chart',
     askAi: 'Ask Your AI About This Composite',
     save: 'Save Composite',
     saved: 'Composite Saved',
@@ -212,6 +211,7 @@ export default {
   },
 
   chart: {
+    namedTitle: '{name} · Human Design Chart',
     seoTitle: 'Your chart · Human Design Chart',
     seoDesc:
       'Your Human Design chart: interactive bodygraph with type, strategy, authority, profile, centers and channels.',
@@ -261,7 +261,7 @@ export default {
     hGates: 'Gates',
     hHangingGates: 'Hanging Gates',
     hangingTip: '{a} gates in undefined centers\n{b} gates in defined centers',
-    hActivations: 'Activations',
+    hActivations: 'Planetary Activations',
     definedCenters: 'Defined Centers',
     completeChannels: 'Complete Channels',
     noneM: 'None',
