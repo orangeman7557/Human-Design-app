@@ -95,6 +95,31 @@ export default {
     errSend: 'Could not send the charts: {msg}'
   },
 
+
+  // Composite chart (Fase 8). Written from the meaning, not mirrored.
+  composite: {
+    tabInd: 'Individual Charts',
+    tabComp: 'Composite Charts',
+    create: 'Create Composite Chart',
+    needTwo: 'You need at least two saved charts to create a composite.',
+    empty: 'No composite charts yet. Create one from two of your saved charts.',
+    noMatches: 'No composites match your search.',
+    themeTip: 'Connection theme: {defined} centers defined together, {open} open',
+    newTitle: 'New Composite Chart',
+    newSubA: 'Pick two charts. The first one is ',
+    newSubMid: ' and the second ',
+    newSubEnd: '.',
+    search: 'Search',
+    swap: 'Swap A and B',
+    nameLabel: 'Chart Name',
+    cancel: 'Cancel',
+    confirm: 'Create',
+    duplicate: 'You already have a composite of {a} and {b} in this order. Create another one?',
+    duplicateConfirm: 'Create Another',
+    deleteMessage: 'Delete the composite “{name}”? The individual charts stay as they are.',
+    backupFull:
+      'The automatic backup is full and no longer saves changes. Download your charts with the button below so you don’t lose them.'
+  },
   labels: {
     // Keyed, not a plain list — see the note in es.js.
     defaults: {

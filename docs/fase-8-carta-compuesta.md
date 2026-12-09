@@ -102,8 +102,8 @@ Estado: rama `fase8-composite` (worktree). Cada pieza terminada se marca aquí c
 Por piezas, cada una con su commit en `staging` y validada por el autor antes de la siguiente; nunca de golpe.
 1. ✓ **Cálculo** (`lib/hd/composite.js` + tests): dueño de cada puerta, canales de la pareja y su tipo de conexión, centros y estados, definición, tipo, tema, puertas puente y puertas que cierran un split. Sin interfaz.
 2. ✓ **Guardado**: tabla de compuestas en Dexie (con copia de los datos), exportar/importar, bóveda-cookie y COD-3.
-3. **Home**: pestañas, iconos (hexágonos), lista de compuestas con buscador, filtro y etiquetas, memoria de pestaña y filtros, ventana de creación.
-4. **Bodygraph en modo compuesto**: colores, rayas, dorado y halos, vistas, siluetas y leyenda.
+3. ✓ **Home**: pestañas, iconos (hexágonos), lista de compuestas con buscador, filtro y etiquetas, memoria de pestaña y filtros, ventana de creación.
+4. ✓ **Bodygraph en modo compuesto**: colores, rayas, dorado y halos, vistas, siluetas y leyenda.
 5. **Página `/composite`**: cabecera con editor de nombres, lados, franja Juntas, toggle, centros, canales, puertas, activaciones; móvil y escritorio.
 6. **Textos y drawers** (es y en): estados de centro, codas, drawers nuevos, prompts de compuesta.
 7. **Enlace compartible**, privacidad, vista previa fija y analítica. Versión.

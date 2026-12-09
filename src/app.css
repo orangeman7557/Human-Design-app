@@ -9,6 +9,12 @@
   --accent-soft: #d4a65720;
   --danger: #e06262;
   --success: #6ec48a;
+  /* Composite chart (Fase 8): person A, person B, and "only together". */
+  --comp-a: #6fa3e6;
+  --comp-b: #6ec48a;
+  --comp-a-soft: #6fa3e622;
+  --comp-b-soft: #6ec48a22;
+  --comp-gold: #d4a657;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --radius: 10px;

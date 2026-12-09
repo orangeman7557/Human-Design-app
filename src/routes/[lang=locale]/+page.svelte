@@ -42,8 +42,17 @@
     listLabels,
     seedDefaultLabels,
     setChartLabels,
-    createLabel
+    createLabel,
+    listComposites,
+    renameComposite,
+    deleteComposite,
+    reorderComposites,
+    setCompositeLabels,
+    setCompositeMeta,
+    onBackupFull
   } from '$lib/db/charts.js';
+  import CompositeCreate from '$lib/components/CompositeCreate.svelte';
+  import { computeComposite } from '$lib/hd/composite.js';
   import StorageInfo from '$lib/components/StorageInfo.svelte';
   import LabelManager from '$lib/components/LabelManager.svelte';
   import WhatIsHD from '$lib/components/WhatIsHD.svelte';
@@ -300,6 +309,17 @@
 
   /** @type {import('$lib/db/charts.js').SavedChart[]} */
   let savedCharts = $state([]);
+  /** @type {import('$lib/db/charts.js').SavedComposite[]} */
+  let savedComposites = $state([]);
+  // Fase 8: which list the saved section shows — individual charts or
+  // composites. One label list and one search/filter row serve both.
+  /** @type {'ind' | 'comp'} */
+  let tab = $state('ind');
+  let createOpen = $state(false);
+  // COD-3: the cookie backup has no room left (see db/charts.js).
+  let backupFull = $state(false);
+  const items = $derived(tab === 'ind' ? savedCharts : savedComposites);
+  const hasAny = $derived(savedCharts.length > 0 || savedComposites.length > 0);
   // False until the first IndexedDB read ends, so the empty message doesn't flash.
   let listLoaded = $state(false);
   /** @type {string | null} */
@@ -340,8 +360,10 @@
 
   // Free text searches what the chip shows: name, type, date, place, labels.
   function matchesText(c, q) {
-    return [c.name, typeLabels[c.type] ?? c.type, formatDate(c), cityCountry(c.birth?.placeLabel), ...(c.labels ?? [])]
-      .some((v) => norm(v).includes(q));
+    const fields = c.a
+      ? [c.name, typeLabels[c.type] ?? c.type, c.a.first, c.a.last, c.b.first, c.b.last, ...(c.labels ?? [])]
+      : [c.name, typeLabels[c.type] ?? c.type, formatDate(c), cityCountry(c.birth?.placeLabel), ...(c.labels ?? [])];
+    return fields.some((v) => norm(v).includes(q));
   }
 
   // Picked filters add up inside a group and narrow between groups: "Familia or
@@ -349,8 +371,8 @@
   // a "Generador" filter must not drag the Generadores manifestantes along.
   const filteredCharts = $derived.by(() => {
     const q = norm(search).trim();
-    if (!q && !filterLabels.length && !filterTypes.length) return savedCharts;
-    return savedCharts.filter((c) => {
+    if (!q && !filterLabels.length && !filterTypes.length) return items;
+    return items.filter((c) => {
       if (q && !matchesText(c, q)) return false;
       if (filterLabels.length && !(c.labels ?? []).some((n) => filterLabels.includes(n))) return false;
       if (filterTypes.length && !filterTypes.includes(c.type)) return false;
@@ -370,14 +392,59 @@
   let listWrap = $state();
   let reservedH = $state(0);
   $effect(() => {
-    savedCharts.length; // re-measure when the full set changes
+    items.length; // re-measure when the full set (or the tab) changes
     if (!isFiltering && listWrap) reservedH = listWrap.offsetHeight;
   });
 
   onMount(() => {
     restoreLastBirth();
+    restoreHomeState();
     initLists();
+    return onBackupFull((full) => (backupFull = full));
   });
+
+  // Back from a chart, the list is as it was left: same tab, same label and
+  // type filters (spec, decision 7). The search text is not kept. Session only.
+  function restoreHomeState() {
+    try {
+      const st = JSON.parse(sessionStorage.getItem('hd:home') ?? 'null');
+      if (!st) return;
+      if (st.tab === 'comp' || st.tab === 'ind') tab = st.tab;
+      if (Array.isArray(st.labels)) filterLabels = st.labels.filter((n) => typeof n === 'string');
+      if (Array.isArray(st.types)) filterTypes = st.types.filter((k) => TYPE_ORDER.includes(k));
+    } catch {
+      // ignore malformed storage
+    }
+  }
+  $effect(() => {
+    const st = { tab, labels: filterLabels, types: filterTypes };
+    try {
+      sessionStorage.setItem('hd:home', JSON.stringify(st));
+    } catch {
+      // storage unavailable — the list simply starts fresh next time
+    }
+  });
+
+  function setTab(next) {
+    if (tab === next) return;
+    tab = next;
+    labelMenuFor = null;
+    filterOpen = false;
+  }
+
+  function openComposite(k) {
+    sessionStorage.setItem('hd:composite', JSON.stringify({ id: k.id, name: k.name, a: k.a, b: k.b }));
+    track('comp');
+    goto(`/${lang}/composite`);
+  }
+
+  async function onCompositeCreated(id) {
+    createOpen = false;
+    tab = 'comp';
+    await refreshList();
+    const k = savedComposites.find((x) => x.id === id);
+    if (k) openComposite(k);
+  }
 
   async function initLists() {
     // refreshList runs the cookie-vault restore first (which may bring labels
@@ -406,7 +473,7 @@
     // the old word would match nothing: drop the names that no longer exist.
     const known = new Set(labels.map((l) => l.name));
     filterLabels = filterLabels.filter(
-      (n) => known.has(n) || savedCharts.some((c) => (c.labels ?? []).includes(n))
+      (n) => known.has(n) || [...savedCharts, ...savedComposites].some((c) => (c.labels ?? []).includes(n))
     );
   }
   $effect(() => {
@@ -500,8 +567,13 @@
     const cur = c.labels ?? [];
     const next = cur.includes(name) ? cur.filter((n) => n !== name) : [...cur, name];
     c.labels = next;
-    savedCharts = [...savedCharts];
-    await setChartLabels(c.id, next);
+    if (c.a) {
+      savedComposites = [...savedComposites];
+      await setCompositeLabels(c.id, next);
+    } else {
+      savedCharts = [...savedCharts];
+      await setChartLabels(c.id, next);
+    }
   }
 
   // Create a label from the inline field at the bottom of the assign menu, then
@@ -565,7 +637,9 @@
       // land before listing (charts.js) — a no-op after the first await.
       await ensureBackupRestored();
       savedCharts = await listCharts();
+      savedComposites = await listComposites();
       backfillTypes();
+      backfillComposites();
     } catch (e) {
       listError = e instanceof Error ? e.message : String(e);
     } finally {
@@ -588,6 +662,23 @@
     }
   }
 
+  // Composites imported without their denormalised pair type / theme.
+  async function backfillComposites() {
+    for (const k of savedComposites) {
+      if (k.type && k.theme) continue;
+      try {
+        const [ca, cb] = await Promise.all([computeChart(k.a.birth), computeChart(k.b.birth)]);
+        const { type, theme } = computeComposite(ca, cb);
+        await setCompositeMeta(k.id, { type, theme });
+        k.type = type;
+        k.theme = theme;
+      } catch {
+        // leave as is; the composite page surfaces any real data problem
+      }
+    }
+    savedComposites = [...savedComposites];
+  }
+
   // Drag & drop reordering (HTML5 DnD; list order persisted on drop).
   /** @type {number | null} */
   let dragIndex = $state(null);
@@ -598,19 +689,22 @@
   function dragOver(e, i) {
     e.preventDefault();
     if (dragIndex === null || dragIndex === i) return;
-    const arr = [...savedCharts];
+    const arr = [...items];
     const [moved] = arr.splice(dragIndex, 1);
     arr.splice(i, 0, moved);
-    savedCharts = arr;
+    if (tab === 'ind') savedCharts = arr;
+    else savedComposites = arr;
     dragIndex = i;
   }
   async function dragEnd() {
     if (dragIndex === null) return;
     dragIndex = null;
-    await reorderCharts(savedCharts.map((c) => c.id));
+    if (tab === 'ind') await reorderCharts(savedCharts.map((c) => c.id));
+    else await reorderComposites(savedComposites.map((c) => c.id));
   }
 
   function openSaved(c) {
+    if (c.a) return openComposite(c);
     // The saved (possibly renamed) chart name wins over whatever name was
     // typed in the form before saving.
     sessionStorage.setItem('birthData', JSON.stringify({ ...c.birth, name: c.name }));
@@ -625,19 +719,21 @@
       confirmLabel: tr('dialog.rename.confirm')
     });
     if (name === null || !name.trim()) return;
-    await renameChart(c.id, name.trim());
+    if (c.a) await renameComposite(c.id, name.trim());
+    else await renameChart(c.id, name.trim());
     await refreshList();
   }
 
   async function deleteSaved(c) {
     const ok = await dialog.confirm({
       title: tr('dialog.delete.title'),
-      message: tr('dialog.delete.message', { name: c.name }),
+      message: c.a ? tr('composite.deleteMessage', { name: c.name }) : tr('dialog.delete.message', { name: c.name }),
       confirmLabel: tr('dialog.delete.confirm'),
       danger: true
     });
     if (!ok) return;
-    await deleteChart(c.id);
+    if (c.a) await deleteComposite(c.id);
+    else await deleteChart(c.id);
     await refreshList();
   }
 
@@ -770,7 +866,7 @@
   // tall height fits three lines; a card without labels centres its two inside
   // it. The list only pays for the third line when some chart actually has
   // labels, so a list with none stays as compact as it was.
-  const anyLabels = $derived(savedCharts.some((c) => (c.labels ?? []).length > 0));
+  const anyLabels = $derived(items.some((c) => (c.labels ?? []).length > 0));
 
   // Same date shape as the chart subtitle ("13/03/1984, 09:30").
   function formatDate(c) {
@@ -958,6 +1054,38 @@
     </svg>
   {/snippet}
 
+  <!-- Fase 8: the type icon is a hexagon (two for a pair's type); the person
+       icon now means "individual chart" (the tabs). -->
+  {#snippet hexIcon(size, filled = false)}
+    <svg class="person-ic" width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="12,3 19.8,7.5 19.8,16.5 12,21 4.2,16.5 4.2,7.5" />
+    </svg>
+  {/snippet}
+
+  {#snippet hex2Icon(size, filled = false)}
+    <svg class="person-ic" width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} fill-opacity={filled ? 0.55 : 0} stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="9.5,5 15.6,8.5 15.6,15.5 9.5,19 3.4,15.5 3.4,8.5" />
+      <polygon points="14.5,5 20.6,8.5 20.6,15.5 14.5,19 8.4,15.5 8.4,8.5" />
+    </svg>
+  {/snippet}
+
+  {#snippet themeIcon(size)}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" />
+    </svg>
+  {/snippet}
+
+  {#snippet peopleIcon(size)}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1" />
+      <path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8" /><path d="M18 14.2a5 5 0 0 1 3.5 4.8v1" />
+    </svg>
+  {/snippet}
+
+  {#snippet typeIcon(size, filled = false)}
+    {#if tab === 'comp'}{@render hex2Icon(size, filled)}{:else}{@render hexIcon(size, filled)}{/if}
+  {/snippet}
+
   {#snippet funnelIcon(size, filled = false)}
     <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M21 4H3l7.2 8.5V19l3.6 1.8v-8.3L21 4z" />
@@ -974,7 +1102,7 @@
   <section class="saved">
     <div class="saved-head">
       <h2>{tr('saved.heading')}</h2>
-      {#if savedCharts.length > 0}
+      {#if hasAny}
         <div class="head-tools">
           <label class="search">
             <svg class="search-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1044,7 +1172,7 @@
                         aria-checked={filterTypes.includes(ty.key)}
                         onclick={() => toggleTypeFilter(ty.key)}
                       >
-                        {@render personIcon(14, filterTypes.includes(ty.key))}
+                        {@render typeIcon(14, filterTypes.includes(ty.key))}
                         <span class="lm-name">{ty.label}</span>
                       </button>
                     {/each}
@@ -1053,15 +1181,30 @@
               {/if}
             </div>
           {/if}
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" class:on={tab === 'ind'} aria-selected={tab === 'ind'} onclick={() => setTab('ind')} aria-label={tr('composite.tabInd')} data-tip={tr('composite.tabInd')}>
+              {@render personIcon(15)}
+            </button>
+            <button type="button" role="tab" class:on={tab === 'comp'} aria-selected={tab === 'comp'} onclick={() => setTab('comp')} aria-label={tr('composite.tabComp')} data-tip={tr('composite.tabComp')}>
+              {@render peopleIcon(16)}
+            </button>
+          </div>
         </div>
       {/if}
     </div>
+
+    {#if tab === 'comp'}
+      <button type="button" class="comp-create" onclick={() => (createOpen = true)} disabled={savedCharts.length < 2}>
+        + {tr('composite.create')}
+      </button>
+      {#if savedCharts.length < 2}<p class="comp-need">{tr('composite.needTwo')}</p>{/if}
+    {/if}
 
     {#if activeFilters.length}
       <div class="filter-chips">
         {#each activeFilters as f (f.kind + f.value)}
           <span class="filter-chip">
-            {#if f.kind === 'label'}{@render tagIcon(11, true)}{:else}{@render personIcon(11, true)}{/if}
+            {#if f.kind === 'label'}{@render tagIcon(11, true)}{:else}{@render typeIcon(11, true)}{/if}
             <span class="filter-chip-text">{f.text}</span>
             <button
               type="button"
@@ -1081,10 +1224,10 @@
     {/if}
 
     <div class="list-wrap" bind:this={listWrap} style:min-height={isFiltering ? reservedH + 'px' : null}>
-    {#if savedCharts.length === 0}
-      {#if listLoaded}<p class="empty">{tr('saved.empty')}</p>{/if}
+    {#if items.length === 0}
+      {#if listLoaded}<p class="empty">{tab === 'comp' ? tr('composite.empty') : tr('saved.empty')}</p>{/if}
     {:else if filteredCharts.length === 0}
-      <p class="empty">{tr('saved.noMatches')}</p>
+      <p class="empty">{tab === 'comp' ? tr('composite.noMatches') : tr('saved.noMatches')}</p>
     {:else}
       <ul class:labelled={anyLabels}>
         {#each filteredCharts as c, i (c.id)}
@@ -1100,7 +1243,7 @@
               <button class="chart-open" onclick={() => openSaved(c)}>
                 <span class="chart-name" use:rowMetrics bind:clientWidth={nameBoxW}>
                   <span class="chart-name-text">{c.name}</span>
-                  {#if c.type}
+                  {#if c.type && !c.a}
                     <!-- Inside the open-chart button on purpose: the row's type
                          is a filter shortcut, exactly like its labels, so the
                          click stops here instead of opening the chart. -->
@@ -1111,10 +1254,31 @@
                       tabindex="0"
                       onclick={(e) => { e.stopPropagation(); toggleTypeFilter(c.type); }}
                       onkeydown={(e) => { e.stopPropagation(); onFilterKey(e, 'type', c.type); }}
-                    >{@render personIcon(11, filterTypes.includes(c.type))}<span class="chart-type-text">{rowType(c)}</span></span>
+                    >{@render hexIcon(11, filterTypes.includes(c.type))}<span class="chart-type-text">{rowType(c)}</span></span>
                   {/if}
                 </span>
-                <span class="chart-meta">{formatDate(c)} · {cityCountry(c.birth?.placeLabel)}</span>
+                {#if c.a}
+                  <!-- Composite row, line 2: the pair's type (a filter
+                       shortcut, like the individual one) and the theme. -->
+                  <span class="chart-meta comp-meta">
+                    {#if c.type}
+                      <span
+                        class="chart-type"
+                        class:on={filterTypes.includes(c.type)}
+                        role="button"
+                        tabindex="0"
+                        onclick={(e) => { e.stopPropagation(); toggleTypeFilter(c.type); }}
+                        onkeydown={(e) => { e.stopPropagation(); onFilterKey(e, 'type', c.type); }}
+                      >{@render hex2Icon(12, filterTypes.includes(c.type))}<span class="chart-type-text">{typeLabels[c.type] ?? c.type}</span></span>
+                    {/if}
+                    {#if c.theme}
+                      {@const [def, open] = c.theme.split('-')}
+                      <span class="comp-theme" data-tip={tr('composite.themeTip', { defined: def, open })}>{@render themeIcon(11)}{c.theme}</span>
+                    {/if}
+                  </span>
+                {:else}
+                  <span class="chart-meta">{formatDate(c)} · {cityCountry(c.birth?.placeLabel)}</span>
+                {/if}
               </button>
               {#if assignedNames(c).length}
                 <div class="chart-labels">
@@ -1180,6 +1344,10 @@
     {/if}
     </div>
 
+    {#if backupFull}
+      <p class="backup-full">⚠ {tr('composite.backupFull')}</p>
+    {/if}
+
     <div class="saved-foot">
       <div class="local-note">
         <p>{tr('saved.localNote')} <StorageInfo /></p>
@@ -1188,7 +1356,7 @@
         <button
           class="io-btn"
           onclick={doExport}
-          disabled={savedCharts.length === 0}
+          disabled={!hasAny}
           data-tip={tr('saved.export')}
           aria-label={tr('saved.export')}
         >
@@ -1209,7 +1377,7 @@
         <button
           class="io-btn"
           onclick={doSend}
-          disabled={savedCharts.length === 0}
+          disabled={!hasAny}
           data-tip={tr('saved.send')}
           aria-label={tr('saved.send')}
         >
@@ -1240,6 +1408,9 @@
 
   {#if labelManagerOpen}
     <LabelManager {labels} onClose={() => (labelManagerOpen = false)} onChanged={onLabelsChanged} />
+  {/if}
+  {#if createOpen}
+    <CompositeCreate charts={savedCharts} {typeLabels} onClose={() => (createOpen = false)} onCreated={onCompositeCreated} />
   {/if}
 
   <footer>
@@ -1999,7 +2170,7 @@
        field is shorter on desktop and the two must still line up. */
     align-items: stretch;
     gap: 0.45rem;
-    flex: 0 1 185px;
+    flex: 0 1 245px;
     min-width: 0;
   }
   .search {
@@ -2123,6 +2294,95 @@
     border-color: var(--accent);
   }
   /* Filtering: the funnel fills in, like a row's tag icon with labels on it. */
+  /* Fase 8: the two list tabs (individual / composite) as one segmented
+     control after the funnel. The funnel's touch area no longer runs into the
+     page margin, the tabs own that edge now. */
+  .filter-btn::after {
+    right: -3px !important;
+  }
+  .tabs {
+    display: flex;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .tabs button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .tabs button + button {
+    border-left: 1px solid var(--border);
+  }
+  .tabs button::after {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
+  .tabs button.on {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  @media (hover: hover) {
+    .tabs button:hover {
+      color: var(--text);
+    }
+  }
+  .comp-create {
+    width: 100%;
+    margin: 0.2rem 0 0.7rem;
+    padding: 0.7rem;
+    background: none;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius);
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .comp-create:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+  .comp-create:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .comp-need {
+    margin: -0.3rem 0 0.7rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .comp-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .comp-meta .chart-type {
+    font-size: inherit;
+  }
+  .comp-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .backup-full {
+    margin: 0.8rem 0 0;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #d4a65755;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
   .filter-btn.active {
     color: var(--accent);
     background: var(--accent-soft);

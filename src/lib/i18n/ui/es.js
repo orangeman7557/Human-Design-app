@@ -103,6 +103,32 @@ export default {
     errSend: 'No se pudieron enviar las cartas: {msg}'
   },
 
+
+  // Composite chart (Fase 8). Chrome only; the HD texts of the composite live
+  // in the content packs.
+  composite: {
+    tabInd: 'Cartas individuales',
+    tabComp: 'Cartas compuestas',
+    create: 'Crear carta compuesta',
+    needTwo: 'Para crear una compuesta necesitas al menos dos cartas guardadas.',
+    empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',
+    noMatches: 'Ninguna compuesta coincide con la búsqueda.',
+    themeTip: 'Tema de conexión: {defined} centros definidos juntas, {open} abiertos',
+    newTitle: 'Nueva carta compuesta',
+    newSubA: 'Elige dos cartas. La primera será ',
+    newSubMid: ' y la segunda ',
+    newSubEnd: '.',
+    search: 'Buscar',
+    swap: 'Intercambiar A y B',
+    nameLabel: 'Nombre de la carta',
+    cancel: 'Cancelar',
+    confirm: 'Crear',
+    duplicate: 'Ya tienes una compuesta de {a} y {b} en este orden. ¿Crear otra?',
+    duplicateConfirm: 'Crear otra',
+    deleteMessage: '¿Borrar la compuesta «{name}»? Las cartas individuales no se tocan.',
+    backupFull:
+      'La copia de seguridad automática está llena y ya no guarda los cambios. Descarga tus cartas con el botón de abajo para no perderlas.'
+  },
   labels: {
     // Keyed, not a plain list: the key is what ties "Familia" to "Family", so a
     // seeded default follows the app's language (see syncDefaultLabels). Rename
