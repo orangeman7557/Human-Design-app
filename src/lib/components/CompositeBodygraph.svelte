@@ -57,7 +57,7 @@
   // share pattern/filter ids.
   const uid = 'cb' + Math.random().toString(36).slice(2, 8);
   const STRIPES = `url(#${uid}-st)`;
-  // The halos breathe (3.6 s), unless the device asks for less motion.
+  // The halos breathe (4.5 s, deep), unless the device asks for less motion.
   const pulse = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function dimColor(hex, t = 0.72) {
@@ -203,15 +203,28 @@
         <feGaussianBlur stdDeviation="6" />
       </filter>
       <filter id={`${uid}-gold`} x="-60%" y="-60%" width="220%" height="220%">
-        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1" />
+        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="0.7;0.2;0.7" dur="3.6s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+      </filter>
+      <!-- Glowing channels go through this one, as a single group in user
+           space: a box-relative region collapses on straight horizontal or
+           vertical stretches (zero-height or zero-width box) and hid them. -->
+      <filter id={`${uid}-goldch`} filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1900">
+        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <filter id={`${uid}-white`} x="-80%" y="-80%" width="260%" height="260%">
         <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#ffffff" flood-opacity="1" />
         <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffffff" flood-opacity="0.6">
-          {#if pulse}<animate attributeName="flood-opacity" values="0.6;0.15;0.6" dur="3.6s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <linearGradient id={`${uid}-fade`} x1="0" y1="100" x2="0" y2="945" gradientUnits="userSpaceOnUse">
@@ -231,15 +244,22 @@
     </g>
 
     <g>
-      {#each model.halves as h}
+      {#snippet half(h)}
         {@const color = channelDim(h) ? dimColor(h.color, 0.78) : h.color}
-        {@const filter = h.glow && !channelDim(h) ? `url(#${uid}-gold)` : undefined}
         {#if h.custom}
-          <polyline points={h.points} fill="none" stroke={color} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" {filter} />
+          <polyline points={h.points} fill="none" stroke={color} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
         {:else}
-          <line x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke={color} stroke-width="12" stroke-linecap="butt" {filter} />
+          <line x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke={color} stroke-width="12" stroke-linecap="butt" />
         {/if}
+      {/snippet}
+      {#each model.halves as h}
+        {#if !(h.glow && !channelDim(h))}{@render half(h)}{/if}
       {/each}
+      <g filter={`url(#${uid}-goldch)`}>
+        {#each model.halves as h}
+          {#if h.glow && !channelDim(h)}{@render half(h)}{/if}
+        {/each}
+      </g>
     </g>
 
     <g>
