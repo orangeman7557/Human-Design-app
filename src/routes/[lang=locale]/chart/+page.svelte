@@ -1014,7 +1014,8 @@
 </script>
 
 <svelte:head>
-  <title>{tr('chart.seoTitle')}</title>
+  <!-- The chart's own name, like the composite's title; "Your chart" only until it loads. -->
+  <title>{birthData?.name?.trim() ? `${birthData.name.trim()} · Human Design Chart` : tr('chart.seoTitle')}</title>
   <meta name="description" content={tr('chart.seoDesc')} />
 </svelte:head>
 

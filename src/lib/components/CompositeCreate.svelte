@@ -40,9 +40,19 @@
   const b = $derived(byId(bId));
 
   const norm = (s) => (s ?? '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  // Label filter (any of the picked labels), next to the search like the home's.
+  const allLabels = $derived([...new Set(charts.flatMap((c) => c.labels ?? []))].sort((x, y) => x.localeCompare(y)));
+  /** @type {string[]} */
+  let pickedLabels = $state([]);
+  let labelsOpen = $state(false);
+  const toggleLabel = (n) => (pickedLabels = pickedLabels.includes(n) ? pickedLabels.filter((x) => x !== n) : [...pickedLabels, n]);
   const shown = $derived.by(() => {
     const q = norm(search).trim();
-    return q ? charts.filter((c) => norm(c.name).includes(q) || norm(typeLabels[c.type]).includes(q)) : charts;
+    return charts.filter(
+      (c) =>
+        (!q || norm(c.name).includes(q) || norm(typeLabels[c.type]).includes(q)) &&
+        (!pickedLabels.length || (c.labels ?? []).some((n) => pickedLabels.includes(n)))
+    );
   });
 
   $effect(() => {
@@ -122,10 +132,32 @@
     {t('composite.newSubA')}<b class="ta">A</b>{t('composite.newSubMid')}<b class="tb">B</b>{t('composite.newSubEnd')}
   </p>
 
-  <label class="search">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-    <input type="text" bind:value={search} placeholder={t('composite.search')} aria-label={t('composite.search')} />
-  </label>
+  <div class="search-row">
+    <label class="search">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+      <input type="text" bind:value={search} placeholder={t('composite.search')} aria-label={t('composite.search')} />
+    </label>
+    {#if allLabels.length}
+      <button
+        type="button"
+        class="tag-btn"
+        class:open={labelsOpen}
+        class:active={pickedLabels.length > 0}
+        onclick={() => (labelsOpen = !labelsOpen)}
+        aria-label={t('composite.filterLabels')}
+        aria-expanded={labelsOpen}
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill={pickedLabels.length ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(24,0) scale(-1,1)"><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592-5.592a2.41 2.41 0 0 0 0-3.408l-7.71-7.71A2 2 0 0 0 11.172 3H6a3 3 0 0 0-3 3z" />{#if !pickedLabels.length}<circle cx="7.5" cy="7.5" r="1.2" />{/if}</g></svg>
+      </button>
+    {/if}
+  </div>
+  {#if labelsOpen && allLabels.length}
+    <div class="label-chips">
+      {#each allLabels as n}
+        <button type="button" class="lchip" class:on={pickedLabels.includes(n)} aria-pressed={pickedLabels.includes(n)} onclick={() => toggleLabel(n)}>{n}</button>
+      {/each}
+    </div>
+  {/if}
 
   <div class="slots">
     <span class="slot sa" class:empty={!a}><b>A</b> <span>{a?.name ?? ''}</span></span>
@@ -207,6 +239,56 @@
   }
   .ta { color: var(--comp-a); }
   .tb { color: var(--comp-b); }
+  .search-row {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .search-row .search {
+    flex: 1;
+    min-width: 0;
+  }
+  .tag-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .tag-btn:hover,
+  .tag-btn.open,
+  .tag-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .label-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+  .lchip {
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .lchip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .lchip.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
   .search {
     display: flex;
     align-items: center;

@@ -1193,13 +1193,6 @@
       {/if}
     </div>
 
-    {#if tab === 'comp'}
-      <button type="button" class="comp-create" onclick={() => (createOpen = true)} disabled={savedCharts.length < 2}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-        {tr('composite.create')}
-      </button>
-      {#if savedCharts.length < 2}<p class="comp-need">{tr('composite.needTwo')}</p>{/if}
-    {/if}
 
     {#if activeFilters.length}
       <div class="filter-chips">
@@ -1344,6 +1337,14 @@
       </ul>
     {/if}
     </div>
+
+    {#if tab === 'comp'}
+      <button type="button" class="comp-create" onclick={() => (createOpen = true)} disabled={savedCharts.length < 2}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+        {tr('composite.create')}
+      </button>
+      {#if savedCharts.length < 2}<p class="comp-need">{tr('composite.needTwo')}</p>{/if}
+    {/if}
 
     {#if backupFull}
       <p class="backup-full">⚠ {tr('composite.backupFull')}</p>
@@ -1935,16 +1936,17 @@
     cursor: pointer;
   }
   /* Invisible touch area (UX-3): 7px up and down, half the 7px gap between
-     buttons, and the outer two grow outwards. */
-  .io-btn::after {
+     buttons, and the outer two grow outwards. On ::before, because ::after
+     is the [data-tip] tooltip: sharing it broke the tooltips. */
+  .io-btn::before {
     content: '';
     position: absolute;
     inset: -7px -3px;
   }
-  .io-btn:first-child::after {
+  .io-btn:first-child::before {
     inset: -7px -3px -7px -14px;
   }
-  .io-btn:last-of-type::after {
+  .io-btn:last-of-type::before {
     inset: -7px -14px -7px -3px;
   }
   .io-btn:hover:not(:disabled) {
@@ -2346,7 +2348,7 @@
     justify-content: center;
     gap: 0.45rem;
     width: 100%;
-    margin: 0.2rem 0 0.9rem;
+    margin: 0.8rem 0 0.4rem;
     padding: 0.85rem 1rem;
     background: var(--accent-soft);
     border: 1px solid var(--accent);
@@ -2365,7 +2367,7 @@
     cursor: default;
   }
   .comp-need {
-    margin: -0.3rem 0 0.7rem;
+    margin: 0.1rem 0 0.4rem;
     font-size: 0.8rem;
     color: var(--text-muted);
   }
