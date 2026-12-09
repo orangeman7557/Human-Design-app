@@ -8,7 +8,7 @@
   import { computeDayRange, DAY_FIELDS, crossKey } from '$lib/hd/day-range.js';
   import { CENTERS, PLANETS, CENTER_BY_GATE, CHANNELS } from '$lib/hd/constants.js';
   import { toBlob } from 'html-to-image';
-  import { saveChart, findSavedChart } from '$lib/db/charts.js';
+  import { saveChart, findSavedChart, renameChart } from '$lib/db/charts.js';
   import Bodygraph from '$lib/components/Bodygraph.svelte';
   import ElementInfo from '$lib/components/ElementInfo.svelte';
   import InitialReport from '$lib/components/InitialReport.svelte';
@@ -121,6 +121,8 @@
       : ''
   );
   let saved = $state(false);
+  /** @type {number | null} id of the saved row, for renaming it */
+  let savedId = $state(null);
   /** @type {string | null} */
   let saveError = $state(null);
 
@@ -671,6 +673,7 @@
         if (
           node.classList?.contains('back') ||
           node.classList?.contains('menu-wrap') ||
+          node.classList?.contains('pencil') ||
           node.tagName === 'FOOTER'
         )
           return false;
@@ -826,9 +829,41 @@
     try {
       // $state.snapshot strips the Svelte reactivity proxy; IndexedDB
       // structured clone fails on proxied objects.
-      await saveChart(name.trim() || suggested, $state.snapshot(birthData), chart?.type);
+      const finalName = name.trim() || suggested;
+      savedId = await saveChart(finalName, $state.snapshot({ ...birthData, name: finalName }), chart?.type);
       saved = true;
+      setChartName(finalName);
       showFlash('saved');
+    } catch (e) {
+      saveError = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  // The pencil next to the name (2026-12-09): an unsaved chart is saved under
+  // the new name (the save dialog already asks for one); a saved one is renamed
+  // in the list too.
+  function setChartName(name) {
+    if (!birthData) return;
+    birthData = { ...birthData, name };
+    try {
+      sessionStorage.setItem('birthData', JSON.stringify($state.snapshot(birthData)));
+    } catch {
+      // storage unavailable: the name still changes on screen
+    }
+  }
+  async function renameOrSave() {
+    if (!birthData) return;
+    if (!saved) return save();
+    const name = await dialog.prompt({
+      title: tr('dialog.rename.title'),
+      defaultValue: birthData.name || '',
+      placeholder: tr('dialog.rename.placeholder'),
+      confirmLabel: tr('dialog.rename.confirm')
+    });
+    if (name === null || !name.trim()) return;
+    setChartName(name.trim());
+    try {
+      if (savedId != null) await renameChart(savedId, name.trim());
     } catch (e) {
       saveError = e instanceof Error ? e.message : String(e);
     }
@@ -966,7 +1001,11 @@
       // (the save button shows "Guardada", disabled) instead of inviting a
       // duplicate save.
       try {
-        if (await findSavedChart(birth)) saved = true;
+        const row = await findSavedChart(birth);
+        if (row) {
+          saved = true;
+          savedId = row.id ?? null;
+        }
       } catch {
         // DB unavailable (private mode): just leave it as unsaved.
       }
@@ -1066,6 +1105,9 @@
     </button>
     <h1>{birthData?.name?.trim() || tr('chart.untitled')}</h1>
     {#if chart}
+      <button type="button" class="pencil" onclick={renameOrSave} aria-label={saved ? tr('chart.renameChart') : tr('chart.save')}>✎</button>
+    {/if}
+    {#if chart}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="menu-wrap" bind:this={menuWrap} onkeydown={menuKeydown}>
         <button
@@ -1110,10 +1152,10 @@
               </svg>
               <span class="mi-lbl">{tr('chart.shareLink')}</span>
             </button>
-            <button class="mi" role="menuitem" type="button" onclick={() => menuAction(save)} disabled={saved}>
+            <button class="mi" role="menuitem" type="button" onclick={() => menuAction(renameOrSave)}>
               {#if saved}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                <span class="mi-lbl">{tr('chart.savedAria')}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+                <span class="mi-lbl">{tr('chart.renameChart')}</span>
               {:else}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
                 <span class="mi-lbl">{tr('chart.save')}</span>
@@ -1697,6 +1739,21 @@
     gap: 1rem;
     margin-bottom: 0.4rem;
   }
+  .pencil {
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .pencil:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
   .back {
     display: inline-flex;
     align-items: center;
@@ -1900,8 +1957,9 @@
     font-size: 1.5rem;
     font-weight: 500;
     margin: 0;
-    /* Shrink + truncate a long name with … instead of pushing the menu. */
-    flex: 1 1 auto;
+    /* Shrink + truncate a long name with … instead of pushing the menu. The
+       pencil follows the name; the menu keeps the right edge (margin-left). */
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2275,8 +2333,8 @@
   .def-row {
     display: inline-flex;
     align-items: center;
-    align-self: flex-end;
-    margin-top: 0.35rem;
+    align-self: flex-start;
+    margin-top: 0.5rem;
   }
   /* Fixed slot, so revealing the "i" never shifts the note sideways. */
   .def-dot {
@@ -2287,20 +2345,28 @@
     height: 17px;
     margin-right: 0.2rem;
   }
+  /* A chip like the centres' (2026-12-09), but neutral: grey-white border and
+     a faint white fill, since the definition belongs to no one centre. Hover
+     or focus fills it in white, as the highlighted islands glow white. */
   .def-note {
-    background: none;
-    border: 0;
-    padding: 0;
     font: inherit;
-    font-size: 0.72rem;
-    color: var(--text-muted);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid #8a8a94;
+    background: #ffffff10;
+    color: var(--text);
     cursor: pointer;
-    text-align: right;
+    white-space: nowrap;
+    transition: background-color 120ms, color 120ms, border-color 120ms;
   }
   .def-note:hover,
   .def-note:focus-visible,
   .def-note.focus {
-    color: var(--accent);
+    background: var(--text);
+    border-color: var(--text);
+    color: #0b0b0d;
+    outline: none;
   }
 
   .sr-only {
@@ -2593,8 +2659,8 @@
     }
     .def-row {
       position: absolute;
-      top: 0.45rem;
-      right: 0.6rem;
+      top: 0.3rem;
+      right: 0.5rem;
       margin-top: 0;
     }
     .center-list {
