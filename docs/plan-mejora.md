@@ -46,7 +46,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 ## 2. Siguiente
 
 **Rigor HD**
-- [ ] **HD-D** · S · Detalle de la definición: qué centros forman cada grupo y qué puertas cerrarían la partición.
+- [x] **HD-D** · S · Detalle de la definición: qué centros forman cada grupo y qué puertas cerrarían la partición. (los grupos ya salían desde ago 2026; se añaden las «Puertas puente» al panel, y en escritorio el texto «Definición split» abre el panel) — hecho 2026-12-09, pendiente de validación del autor
 - [ ] **HD-3** · S–M · Aviso de «sensible a la hora»: recalcular a ±5 min y marcar lo que cambia (22,6 % de las cartas cambia alguna puerta o línea).
 - [ ] **HD-4** ✔ · S · Horas ambiguas o inexistentes por cambio de hora: preguntar en vez de elegir en silencio.
 - [ ] **HD-6** · S · Sustituir `tz-lookup` (2020) por una versión mantenida + test de ciudades fronterizas.
@@ -58,7 +58,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **UX-5** · M · Carta para novatos: frase en llano arriba, «En tu carta: definido/indefinido» al abrir un centro, encabezados claros en Activaciones.
 - [ ] **UX-6** · S · Cabecera compacta fija (volver + ☰) y confirmación de guardado que no tape el título.
 - [ ] **UX-8** · S · Ciudades en el idioma de la ruta y sin duplicar ciudad/provincia. — hecha 2026-11-13 la deduplicación ciudad/provincia; queda pedir a Photon el idioma de la ruta
-- [ ] **UX-4** ⚠ · S · Nombre accesible de la «i» («Información: Garganta») y marca en la chip del tipo propio. *(Abrir el drawer al primer toque discrepa de la decisión de la 1.5.5.)* — hecha 2026-11-13 la parte de accesibilidad (nombre accesible «Información: X»); queda la marca en la chip del tipo propio
+- [x] **UX-4** ⚠ · S · Nombre accesible de la «i» («Información: Garganta») y marca en la chip del tipo propio. *(Abrir el drawer al primer toque discrepa de la decisión de la 1.5.5.)* — hecha 2026-11-13 la parte de accesibilidad (nombre accesible «Información: X»); 2026-12-09: ✓ en la chip del tipo propio, sin frase debajo (decisión del autor), pendiente de validación del autor
 - [ ] **UX-7** · S · Errores del formulario en línea, no con la burbuja nativa.
 - [x] **UX-9** · S · No pintar «aún no hay cartas» hasta que responda la base de datos. — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **UX-10** · S · Regla global de movimiento reducido; auditar `outline: none`. — hecho 2026-11-13, validado por el autor 2026-12-09
