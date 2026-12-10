@@ -8,7 +8,7 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 
 - **Fase 8 — Carta compuesta.** Hecha en la 1.6.0 (2026-12-10); ver `docs/fase-8-carta-compuesta.md`. Pendientes: TXT-EN y subtipos de canales en columnas (plan de mejora). Histórico: «Features already identified for future phases».
 - **Fase 9 — Tránsitos.** Vista de tránsitos sobre una carta guardada. La versión barata es la **«Puerta del día»** (puerta y línea del Sol de hoy con la esencia y el drawer que ya existen; una llamada más a la efeméride): el único motivo recurrente para reabrir la app. Histórico: «Functional gap analysis 2026-07-06», ítem 5.
-- **Fase 10 — Guardado en línea.** Sincronización opcional en la nube (local-only sigue siendo el default). El plan de mejora propone **descartarla** (cuentas, RGPD, mantenimiento); a falta de confirmación del autor. Histórico: «Features already identified for future phases».
+- **Fase 10 — Guardado en línea.** Sincronización opcional en la nube (local-only sigue siendo el default). **Descartada por ahora** (cuentas, RGPD, mantenimiento); confirmado por el autor el 2026-12-09. Histórico: «Features already identified for future phases».
 - **Fase 11 — Distribución y marketing.** Plan completo más abajo (sección conservada íntegra).
 - **Fase P — Play Store (TWA): APARCADA por decisión del autor, 2026-11-13.** Una cuenta personal nueva exige 12 testers durante 14 días seguidos, publica el nombre legal y obliga a actualizar cada año; se retoma solo si hay 12 voluntarios. Si se retoma: `assetlinks.json` (no existe), capturas en el manifest (ver Fase 11, nivel 4), `start_url` sin redirección (COD-10), target API vigente de Play. Apple App Store sigue aparcada (99 €/año). Histórico: «Post-1.0 packaging — Google Play (TWA) then Apple».
 
@@ -77,7 +77,7 @@ referencia. Tenemos el contenido y no lo publicamos.
 
 ### Nivel 0 — Instrumentación (horas, gratis, va primero)
 
-- ⬜ **Google Search Console + Bing Webmaster Tools.** Verificar el dominio y
+- ✅ **Google Search Console + Bing Webmaster Tools.** *Hecho por el autor el 2026-12-09; sitemaps comprobados como correctos en ambos el 2026-12-10.* Verificar el dominio y
   enviar `sitemap.xml`. La analítica propia (2026-08) mide **uso**; no hay
   **nada** que mida **adquisición** — ni qué se busca para llegar, ni si se
   llega. Sin esto, todos los niveles siguientes se hacen a ciegas y no se
