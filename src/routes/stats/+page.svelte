@@ -49,6 +49,8 @@
 
   // Writes gauge — the binding KV free-tier limit is 1000 writes/day.
   const writePct = $derived(data ? Math.min(100, (data.writesToday / data.writeLimit) * 100) : 0);
+  const geoPct = $derived(data?.geoToday ? Math.min(100, (data.geoToday.om / data.geoLimit) * 100) : 0);
+  const geoLevel = $derived(geoPct >= 90 ? 'red' : geoPct >= 70 ? 'amber' : 'ok');
   const writeLevel = $derived(writePct >= 90 ? 'red' : writePct >= 70 ? 'amber' : 'ok');
 
   const fmt = (n) => (n ?? 0).toLocaleString('es-ES');
@@ -365,6 +367,23 @@
         {#if writeLevel === 'red'}<b class="warn">⚠ Cerca del límite.</b>{:else if writeLevel === 'amber'}<b class="warn">Vigila el margen.</b>{/if}
       </p>
     </section>
+
+    {#if data.geoToday}
+      <section class="card gauge {geoLevel}">
+        <div class="gauge-top">
+          <span>Consultas al buscador de lugares hoy</span>
+          <b>{fmt(data.geoToday.om)} / {fmt(data.geoLimit)}</b>
+        </div>
+        <div class="track"><div class="fill" style="width:{geoPct}%"></div></div>
+        <p class="muted small">
+          Open-Meteo (principal): {fmt(data.geoToday.om)} · Photon (reserva): {fmt(data.geoToday.photon)} · búsquedas fallidas: {fmt(data.geoToday.fail)}.
+        </p>
+        <p class="muted small">
+          Open-Meteo gratis admite 10.000 consultas al día, pero las cuenta <b>por IP</b> (cada visitante consulta desde su navegador), no sumando a todos. Esta cifra es la suma de todos, así que por debajo de 10.000 no hay ningún riesgo, y por encima tampoco implica pasarse. Es aproximada: solo cuenta las sesiones que envían sus datos al cerrarse.
+          {#if geoLevel === 'red'}<b class="warn">⚠ Mucho tráfico: conviene revisar.</b>{/if}
+        </p>
+      </section>
+    {/if}
 
     <p class="muted small foot">Actualizado {new Date(data.generatedAt).toLocaleString('es-ES')}</p>
   {/if}

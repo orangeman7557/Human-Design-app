@@ -19,7 +19,12 @@ const EVENTS = new Set([
   'install', // the PWA was installed
   'notime', // a chart was computed in "unknown time" mode
   'comp', // a composite chart was opened (Fase 8)
-  'compsave' // a composite chart was created and saved
+  'compsave', // a composite chart was created and saved
+  // Place search (2026-12-10): requests sent to each geocoder, and searches
+  // where both failed. Watched against Open-Meteo's free-tier limit.
+  'geo.om',
+  'geo.photon',
+  'geo.fail'
 ]);
 
 /** @type {Record<string, number>} */

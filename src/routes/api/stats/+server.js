@@ -6,6 +6,10 @@
 import { json } from '@sveltejs/kit';
 
 const WRITE_LIMIT = 1000; // KV free-tier writes/day (account-wide; see below)
+// Open-Meteo free tier: 10,000 calls/day. It is counted per IP (and per
+// application), and our calls leave each visitor's browser, so this is a
+// conservative reference for the summed total, not a shared quota.
+const GEO_LIMIT = 10000;
 
 function isStagingHost(url) {
   return /^staging\.|-staging\./.test(url.hostname);
@@ -46,6 +50,7 @@ export async function GET({ url, platform }) {
   const totals = {};
   const series = []; // one entry per day with data, ascending; the chart buckets it
   let writesToday = 0;
+  let geoToday = { om: 0, photon: 0, fail: 0 };
 
   days.forEach((d, i) => {
     const doc = docs[i];
@@ -54,7 +59,10 @@ export async function GET({ url, platform }) {
       totals[k] = nz(totals[k]) + nz(v);
     }
     series.push({ date: d.date, chart: nz(doc.chart), open: nz(doc.open), device: nz(doc.device) });
-    if (d.date === today) writesToday = nz(doc._puts);
+    if (d.date === today) {
+      writesToday = nz(doc._puts);
+      geoToday = { om: nz(doc['geo.om']), photon: nz(doc['geo.photon']), fail: nz(doc['geo.fail']) };
+    }
   });
 
   const devices = nz(totals.device);
@@ -76,6 +84,8 @@ export async function GET({ url, platform }) {
     // per day with traffic, so even years of it stay a few KB.
     series,
     writesToday,
-    writeLimit: WRITE_LIMIT
+    writeLimit: WRITE_LIMIT,
+    geoToday,
+    geoLimit: GEO_LIMIT
   });
 }

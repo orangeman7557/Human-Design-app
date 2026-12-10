@@ -19,6 +19,7 @@
 // names in their local language, which reads fine for our labels.
 
 import { buildPlaceLabel } from './place.js';
+import { track } from '$lib/analytics.js';
 
 const ENDPOINT = 'https://photon.komoot.io/api/';
 const OM_ENDPOINT = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -176,6 +177,7 @@ export async function searchPlaces(query, signal, lang) {
     // Open-Meteo answered (with nothing) and only the fallback failed: that is
     // an honest "no results". Both down → let the caller say so.
     if (!omFailed && !signal?.aborted) return [];
+    if (!signal?.aborted) track('geo.fail');
     throw err;
   }
 }
@@ -220,6 +222,7 @@ async function withTimeout(outer, ms, fn) {
  * @returns {Promise<Place[]>}
  */
 async function searchOpenMeteo(query, signal, lang) {
+  track('geo.om');
   const params = new URLSearchParams({ name: query, count: '12', language: lang || 'en', format: 'json' });
   const res = await fetch(`${OM_ENDPOINT}?${params}`, { signal });
   if (!res.ok) throw new Error(`Open-Meteo returned HTTP ${res.status}`);
@@ -322,6 +325,7 @@ async function rawSearch(query, signal, photonLang, bias = null) {
   // Multiple `osm_tag` values are OR-combined, so this keeps only settlements.
   for (const tag of PLACE_TAGS) params.append('osm_tag', `place:${tag}`);
 
+  track('geo.photon');
   const res = await fetch(`${ENDPOINT}?${params}`, { signal });
   if (!res.ok) throw new Error(`Photon returned HTTP ${res.status}`);
 
