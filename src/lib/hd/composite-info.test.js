@@ -12,10 +12,10 @@ describe('composite drawers', () => {
   it('keeps the gate essence and swaps the state line', () => {
     const g = getCompositeInfo('gate', '20', ctx, 'es');
     expect(g.after).toHaveLength(3);
-    expect(g.after[1]).toBe('En esta compuesta, la puerta 20 la aporta María. Forma parte de los canales 10-20, 20-34, 20-57.');
+    expect(g.after[1]).toBe('En esta carta compuesta, la puerta 20 la aporta María. Forma parte de los canales 10-20, 20-34, 20-57.');
     expect(g.after[1]).not.toMatch(/tu carta/i);
     const g6 = getCompositeInfo('gate', '6', ctx, 'es');
-    expect(g6.after[1]).toBe('En esta compuesta, la puerta 6 la aporta José. Forma parte del canal 6-59, un canal de [electromagnético](compConn:electromagnetic).');
+    expect(g6.after[1]).toBe('En esta carta compuesta, la puerta 6 la aporta José. Forma parte del canal 6-59, un canal [electromagnético](compConn:electromagnetic).');
   });
 
   it('names who brings each gate of a channel, by connection kind', () => {
@@ -68,7 +68,9 @@ describe('composite prompts', () => {
       }
     }
     const linked = buildCompositePrompts('gate', '20', ctx, 'es', 'https://hdchart.app/es/composite?a=1&b=2');
-    expect(linked.chart).toMatch(/\n\nConsulta el siguiente enlace .*: https:\/\/hdchart\.app\/es\/composite\?a=1&b=2$/);
+    expect(linked.chart).toMatch(/^En el marco del Diseño Humano, en la carta compuesta de José y María, ¿me explicas en detalle la puerta 20/);
+    expect(linked.chart).toMatch(/\n\nLos datos completos .*: https:\/\/hdchart\.app\/es\/composite\?a=1&b=2$/);
+    expect(linked.chart.length).toBeLessThan(buildCompositePrompts('gate', '20', ctx, 'es').chart.length);
     expect(linked.general).not.toMatch(/hdchart/);
     expect(buildCompositePrompts('channel', '5-15', ctx, 'en').chart).toMatch(/can you explain in detail channel 5-15, which in this composite is a compromise channel \(María has it complete and José only gate 5\)\?$/);
   });

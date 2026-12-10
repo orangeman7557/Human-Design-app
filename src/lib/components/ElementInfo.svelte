@@ -334,7 +334,15 @@
           {#each f.rows as r, ri}
             <span class="fact-row">
               {#if r.pre}<span class="fact-pre" class:fact-shown={shownFact === `${idp}r${fi}-${ri}`} onclick={() => tapFact(`${idp}r${fi}-${ri}`)} role="presentation">{r.pre}{#if r.info}<button class="fact-dot" type="button" aria-label={r.pre} onclick={() => onnavigate?.(r.info.kind, r.info.key)}>i</button>{/if}</span>{/if}
-              <button class="index-chip" class:gold={r.chip.active !== false} type="button" onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
+              <button
+                class="index-chip"
+                class:gold={r.chip.active !== false && !r.chip.paint}
+                class:painted={!!r.chip.paint}
+                style:--full={r.chip.paint?.full}
+                style:--soft={r.chip.paint?.soft}
+                style:--fg={r.chip.paint?.fg}
+                type="button"
+                onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
               {#if r.note}<span class="fact-note">{r.note}</span>{/if}
             </span>
           {/each}
@@ -429,7 +437,7 @@
       {/if}
       {#if info.after}
         {#each info.after as p}
-          <p class="para">{@html renderInline(p)}</p>
+          <p class="para" class:deeper={p === getDrawerText().deeper}>{@html renderInline(p)}</p>
         {/each}
       {/if}
       {#if info.related}
@@ -823,6 +831,11 @@
     line-height: 1.6;
     color: #c4c4ca;
     margin: 0.7rem 0 0;
+  }
+  /* After a list, table or set of chips, the AI nudge gets a blank line's
+     worth of room so it doesn't read as part of it (2026-12-10). */
+  :is(div, ul) + .para.deeper {
+    margin-top: 1.6rem;
   }
   .qnote {
     margin-top: 0.25rem;

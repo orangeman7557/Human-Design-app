@@ -57,7 +57,7 @@
   // share pattern/filter ids.
   const uid = 'cb' + Math.random().toString(36).slice(2, 8);
   const STRIPES = `url(#${uid}-st)`;
-  // The halos breathe (4.5 s, deep), unless the device asks for less motion.
+  // The halos breathe (5.5 s, holding the peak for about a third), unless the device asks for less motion.
   const pulse = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function dimColor(hex, t = 0.72) {
@@ -187,8 +187,11 @@
   const silB = $derived(view === 'b' ? '#1d3a2a' : view === 'a' ? '#121c16' : '#162a1e');
 
   const channelDim = (h) => dimming && !hlChannels.has(h.key);
+  const hlHalf = (h) => dimming && hlChannels.has(h.key);
   const centerDim = (c) => dimming && !hlCenters.has(c);
-  const gateDim = (g) => dimming && !hlGates.has(g) && !hlCenters.has(CENTER_BY_GATE[g]);
+  // Only the gates named stay lit: lighting every gate of a highlighted
+  // centre kept unrelated hanging gates bright on a channel hover.
+  const gateDim = (g) => dimming && !hlGates.has(g);
 </script>
 
 <div class="bodygraph-wrap">
@@ -204,10 +207,10 @@
       </filter>
       <filter id={`${uid}-gold`} x="-60%" y="-60%" width="220%" height="220%">
         <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.35;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.08;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <!-- Glowing channels go through this one, as a single group in user
@@ -215,10 +218,10 @@
            vertical stretches (zero-height or zero-width box) and hid them. -->
       <filter id={`${uid}-goldch`} filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1900">
         <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.35;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.08;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <!-- A split-closing gate glows in the colour of whoever brings it
@@ -227,7 +230,7 @@
         <filter id={`${uid}-glow-${who}`} x="-80%" y="-80%" width="260%" height="260%">
           <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color={col} flood-opacity="1" />
           <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={col} flood-opacity="0.9">
-            {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+            {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.08;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
           </feDropShadow>
         </filter>
       {/each}
@@ -256,14 +259,22 @@
           <line x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke={color} stroke-width="12" stroke-linecap="butt" />
         {/if}
       {/snippet}
+      <!-- Three passes, so a highlighted channel is never painted over: the
+           rest (dimmed while something is highlighted), then the glowing ones,
+           then highlighted channels without a glow on top. Integration
+           channels share their trunk, and a dimmed 10-20 drawn after a
+           highlighted 10-57 used to hide it (bug 2026-12-10). -->
       {#each model.halves as h}
-        {#if !(h.glow && !channelDim(h))}{@render half(h)}{/if}
+        {#if !hlHalf(h) && !(h.glow && !channelDim(h))}{@render half(h)}{/if}
       {/each}
       <g filter={`url(#${uid}-goldch)`}>
         {#each model.halves as h}
           {#if h.glow && !channelDim(h)}{@render half(h)}{/if}
         {/each}
       </g>
+      {#each model.halves as h}
+        {#if hlHalf(h) && !h.glow}{@render half(h)}{/if}
+      {/each}
     </g>
 
     <g>
@@ -273,8 +284,10 @@
         {@const hl = hlCenters.has(m.c)}
         {@const dim = centerDim(m.c)}
         {@const fill = dim ? dimColor(m.fill) : m.fill}
-        {@const stroke = hl ? (m.defined ? GOLD : '#ffffff') : m.glow ? GOLD : m.defined ? 'none' : UNDEF_STROKE}
-        {@const sw = hl ? 6 : m.glow ? 5 : 3}
+        {@const stroke = hl ? (m.defined ? GOLD : '#ffffff') : m.glow ? (dim ? dimColor(GOLD) : GOLD) : m.defined ? 'none' : UNDEF_STROKE}
+        <!-- Centres with a halo also get a clear gold rim (2026-12-10), so the
+             mark doesn't vanish when the halo breathes out. -->
+        {@const sw = hl ? 6 : m.glow ? 8 : 3}
         {@const filter = m.glow && !dim ? `url(#${uid}-gold)` : undefined}
         {#if s.type === 'rect'}
           <rect x={pos.x - s.w / 2} y={pos.y - s.h / 2} width={s.w} height={s.h} rx="11"
@@ -298,9 +311,10 @@
             fill={g.split ? '#ffffff' : '#15151c'}
             stroke={g.split || g.level === 'dim' || !gateDim(g.g) ? ring : dimColor(ring, 0.6)}
             stroke-width="4"
-            filter={g.split ? `url(#${uid}-glow-${view === 'b' ? 'a' : 'b'})` : undefined} />
+            opacity={g.split && gateDim(g.g) ? 0.35 : 1}
+            filter={g.split && !gateDim(g.g) ? `url(#${uid}-glow-${view === 'b' ? 'a' : 'b'})` : undefined} />
           {#if g.color.startsWith('url') && !g.split}
-            <circle cx={g.pos.x} cy={g.pos.y} r="16" fill="none" stroke={STRIPES} stroke-width="4" />
+            <circle cx={g.pos.x} cy={g.pos.y} r="16" fill="none" stroke={STRIPES} stroke-width="4" opacity={gateDim(g.g) ? 0.3 : 1} />
           {/if}
           <text x={g.pos.x} y={g.pos.y} text-anchor="middle" dominant-baseline="central" font-size="17"
             font-weight={g.split ? 700 : 600} font-family="system-ui, sans-serif"

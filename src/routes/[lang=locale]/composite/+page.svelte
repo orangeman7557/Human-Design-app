@@ -10,7 +10,7 @@
   // hovering a chip lights it up on the bodygraph.
   import { onMount, tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { goto } from '$app/navigation';
+  import { goto, replaceState } from '$app/navigation';
   import { page } from '$app/stores';
   import { toBlob } from 'html-to-image';
   import { t } from '$lib/i18n/index.svelte.js';
@@ -139,7 +139,7 @@
       return info ? { info, prompts: buildPrompts(kind, key, chart, lang, null) } : null;
     }
     if (ctx && COMPOSITE_KINDS.has(kind)) {
-      const info = getCompositeInfo(kind, key, ctx, lang);
+      const info = paintFacts(getCompositeInfo(kind, key, ctx, lang));
       return info ? { info, prompts: buildCompositePrompts(kind, key, ctx, lang, shareUrl) } : null;
     }
     // In-text links to reference material (a type, a concept, the I Ching…).
@@ -182,6 +182,7 @@
   /** @type {HTMLElement | null} */
   let revealedEl = null;
   function clearReveal() {
+    if (revealedEl && isTouch()) hover = null;
     revealedEl?.classList.remove('revealed');
     revealedEl = null;
   }
@@ -195,6 +196,9 @@
     clearReveal();
     el.classList.add('revealed');
     revealedEl = el;
+    // The first tap also lights the element on the bodygraph, as a hover
+    // does with a mouse (bug 2026-12-10: nothing happened on touch).
+    if (hlFor[kind]) hover = hlFor[kind](key, side);
   }
   $effect(() => {
     const onDown = (e) => {
@@ -227,17 +231,40 @@
   let hover = $state(null);
   const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
   const NO_HL = { centers: [], gates: [], channels: [] };
+  // What lights up on the bodygraph for each element. A channel: its two
+  // centres, gates and line. A gate: its centre and itself. A centre: itself.
+  const hlFor = {
+    channel: (key) => {
+      const [g1, g2] = String(key).split('-').map(Number);
+      return { centers: [CENTER_BY_GATE[g1], CENTER_BY_GATE[g2]], gates: [g1, g2], channels: [`${g1}-${g2}`] };
+    },
+    gate: (g) => ({ centers: [CENTER_BY_GATE[Number(g)]], gates: [Number(g)], channels: [] }),
+    center: (c) => ({ centers: [c], gates: [], channels: [] }),
+    // Definitions light their islands, like the individual chart: the
+    // composite's on the «Juntas» value, each person's on their chip.
+    compDefinition: () => islands(comp),
+    definition: (_key, side) => islands(side === 'a' ? chartA : side === 'b' ? chartB : null)
+  };
+  function islands(ch) {
+    if (!ch) return null;
+    const pairs = ch.activeChannels ?? ch.channels?.map((c) => c.gates) ?? [];
+    return { centers: [...ch.definedCenters], gates: pairs.flat(), channels: pairs.map((p) => p.join('-')) };
+  }
+  function hoverDefinition(side) {
+    if (isTouch()) return;
+    hover = side ? hlFor.definition(null, side) : hlFor.compDefinition();
+  }
   function hoverChannel(g1, g2) {
     if (isTouch()) return;
-    hover = { centers: [CENTER_BY_GATE[g1], CENTER_BY_GATE[g2]], gates: [g1, g2], channels: [`${g1}-${g2}`] };
+    hover = hlFor.channel(`${g1}-${g2}`);
   }
   function hoverGate(g) {
     if (isTouch()) return;
-    hover = { centers: [], gates: [g], channels: CHANNELS.filter((p) => p.includes(g)).map((p) => p.join('-')) };
+    hover = hlFor.gate(g);
   }
   function hoverCenter(c) {
     if (isTouch()) return;
-    hover = c ? { centers: [c], gates: [], channels: [] } : null;
+    hover = c ? hlFor.center(c) : null;
   }
   const unhover = () => (hover = null);
 
@@ -279,6 +306,45 @@
   function gatePaint(owner) {
     return owner === 'both' ? paint('slant', 'a', 'b') : paint('solid', owner);
   }
+
+  // Gate, channel and centre drawers list related chips (the centre's gates
+  // and channels, a channel's centres and gates, a gate's harmonics…): in a
+  // composite they take the composite's colours, not the individual gold.
+  function chipPaint(kind, key) {
+    if (!comp) return null;
+    let pt = null;
+    if (kind === 'channel') {
+      const c = comp.channels.find((x) => x.gates.join('-') === String(key));
+      if (c) pt = channelPaint(c);
+    } else if (kind === 'gate') {
+      const o = comp.owner(Number(key));
+      if (o !== 'none') pt = gatePaint(o);
+    } else if (kind === 'center') {
+      const st = comp.centerState[key];
+      if (st === 'a' || st === 'b') pt = paint('solid', st);
+      else if (st === 'both') pt = paint('stripes');
+      else if (st === 'together') pt = { full: solid(GOLD_C), soft: solid('#d4a65738'), mono: GOLD_C };
+    }
+    return pt ? { full: pt.full, soft: pt.soft, fg: pt.mono ?? MIXED_FG } : null;
+  }
+  function paintFacts(info) {
+    if (!info) return info;
+    const paintRows = (facts) =>
+      facts.map((f) => ({
+        ...f,
+        rows: f.rows.map((r) => {
+          if (!r.chip || r.chip.active === false) return r;
+          const pt = chipPaint(r.chip.kind, r.chip.key);
+          return pt ? { ...r, chip: { ...r.chip, paint: pt } } : r;
+        })
+      }));
+    return {
+      ...info,
+      ...(info.facts ? { facts: paintRows(info.facts) } : {}),
+      paragraphs: (info.paragraphs ?? []).map((p) => (p?.facts ? { ...p, facts: paintRows(p.facts) } : p))
+    };
+  }
+  const GOLD_C = '#d4a657';
 
   // The general channel and gate drawers list every one of them: those of the
   // composite take the same colours as the chips on the page.
@@ -335,21 +401,45 @@
   // First names only (2026-12-10): saving clears any old surname.
   let fA = $state('');
   let fB = $state('');
+  // The title follows «A + B» while the names change or swap, unless the
+  // title itself was typed in this dialog (author, 2026-12-10).
+  let fSwapped = $state(false);
+  let fNameTouched = $state(false);
   function openNames() {
     if (!record) return;
     fName = record.name;
     fA = record.a.first;
     fB = record.b.first;
+    fSwapped = false;
+    fNameTouched = false;
     namesOpen = true;
+  }
+  const origA = () => (fSwapped ? record.b : record.a).first;
+  const origB = () => (fSwapped ? record.a : record.b).first;
+  function followTitle() {
+    if (!fNameTouched) fName = `${fA.trim() || origA()} + ${fB.trim() || origB()}`;
+  }
+  function swapNames() {
+    [fA, fB] = [fB, fA];
+    fSwapped = !fSwapped;
+    followTitle();
   }
   async function saveNames() {
     if (!record) return;
-    const a = { ...record.a, first: fA.trim() || record.a.first, last: '' };
-    const b = { ...record.b, first: fB.trim() || record.b.first, last: '' };
+    const [pa, pb] = fSwapped ? [record.b, record.a] : [record.a, record.b];
+    const a = { ...pa, first: fA.trim() || pa.first, last: '' };
+    const b = { ...pb, first: fB.trim() || pb.first, last: '' };
     record = { ...record, name: fName.trim() || record.name, a, b };
+    if (fSwapped) {
+      [chartA, chartB] = [chartB, chartA];
+      comp = computeComposite(chartA, chartB);
+    }
     namesOpen = false;
     persistSession();
-    if (savedId) await updateCompositeNames(savedId, { name: record.name, a, b });
+    // A composite opened from a link keeps its address in step, so a reload
+    // shows the edited names and order.
+    if (fromLink) replaceState(buildCompositeUrl($state.snapshot(record), location.origin, lang), {});
+    if (savedId) await updateCompositeNames(savedId, { name: record.name, a, b, swap: fSwapped });
   }
   function persistSession() {
     try {
@@ -548,7 +638,7 @@
   {@const ch = s === 'a' ? chartA : chartB}
   {@const p = s === 'a' ? record.a : record.b}
   <section class="card side-card {s}">
-    <div class="who"><span class="pdot"></span>{p.first}<button type="button" class="pencil sm" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button></div>
+    <div class="who"><span class="pdot"></span><span class="nm" title={p.first}>{p.first}</span><button type="button" class="pencil sm" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button></div>
     {#if p.birth?.timeUnknown}
       <div class="tu" data-tip={tr('chart.timeUnknownNote')}>{@render warnIcon()}{formatBirth(p.birth)}</div>
     {/if}
@@ -562,7 +652,7 @@
   {@const ch = s === 'a' ? chartA : chartB}
   <section class="card centers-card {s}">
     <h2 class="ch2">
-      <button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length} → {comp.definedCenters.length})</button>
+      <button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length}→{comp.definedCenters.length})</button>
     </h2>
     <div class="center-list">
       {#each CENTERS as c}
@@ -578,7 +668,7 @@
         >{LBL.center[c] ?? c}</button>
       {/each}
     </div>
-    <button type="button" class="def-chip" onclick={(e) => tapInfo(e, 'definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
+    <button type="button" class="def-chip" onmouseenter={() => hoverDefinition(s)} onmouseleave={unhover} onclick={(e) => tapInfo(e, 'definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
   </section>
 {/snippet}
 
@@ -586,11 +676,11 @@
   {@const ch = s === 'a' ? chartA : chartB}
   <section class="card acts {s}">
     <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
-    <div class="acts-head"><span class="pdot"></span>{s === 'a' ? na : nb}</div>
     <table>
       <thead>
         <tr>
-          <th></th>
+          <!-- The person's name sits on the headers' line (2026-12-10). -->
+          <th class="name-th"><span class="acts-head" title={s === 'a' ? na : nb}><span class="pdot"></span><span class="nm">{s === 'a' ? na : nb}</span></span></th>
           <th><button type="button" class="side-head" data-tip={tr('chart.tipPersonality')} onclick={(e) => tapInfo(e, 'activationCol', 'personality')}><span class="col-word">{tr('chart.colPersonality')}</span><span class="side-dot personality" aria-label={tr('chart.colPersonality')}></span></button></th>
           <th><button type="button" class="side-head" data-tip={tr('chart.tipDesign')} onclick={(e) => tapInfo(e, 'activationCol', 'design')}><span class="col-word">{tr('chart.colDesign')}</span><span class="side-dot design" aria-label={tr('chart.colDesign')}></span></button></th>
         </tr>
@@ -699,7 +789,7 @@
           </div>
           <div class="row">
             <button type="button" class="k" onclick={(e) => tapInfo(e, 'compDefinition', 'all')}>{tr('composite.compDefinition')}</button>
-            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>{shortDef(comp.definition)}</button>
+            <button type="button" class="v" onmouseenter={() => hoverDefinition(null)} onmouseleave={unhover} onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>{shortDef(comp.definition)}</button>
           </div>
           <div class="row">
             <button type="button" class="k" onclick={(e) => tapInfo(e, 'compTheme', 'all')}>{tr('composite.theme')}</button>
@@ -806,15 +896,16 @@
   <div class="modal" role="dialog" aria-modal="true" aria-label={tr('composite.editNames')} use:focusTrap use:scrollLock>
     <h2 class="mh">{tr('composite.editNames')}</h2>
     <label class="fl" for="cn-name">{tr('composite.chartName')}</label>
-    <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} />
+    <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} oninput={() => (fNameTouched = true)} />
     <div class="pair">
       <div class="pf a">
         <label class="fl" for="cn-a-f"><b>A</b> · {tr('composite.firstName')}</label>
-        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA} />
+        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA} oninput={followTitle} />
       </div>
+      <button type="button" class="swap" onclick={swapNames} aria-label={tr('composite.swap')} title={tr('composite.swap')}>⇄</button>
       <div class="pf b">
         <label class="fl" for="cn-b-f"><b>B</b> · {tr('composite.firstName')}</label>
-        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB} />
+        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB} oninput={followTitle} />
       </div>
     </div>
     <div class="mfoot">
@@ -1067,7 +1158,14 @@
     font-size: 0.85rem;
     font-weight: 500;
     margin: 0.15rem 0 0.3rem;
-    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  /* Long names are cut with «…» wherever they don't fit (2026-12-10). */
+  .nm {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .pdot {
     flex: none;
@@ -1186,8 +1284,9 @@
 
   .toggle {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: min(100%, 300px);
+    /* The names take the room; «Juntas» only what it needs (2026-12-10). */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    width: min(100%, 360px);
     margin: 0.7rem auto 0.4rem;
     background: var(--surface);
     /* Gold rim round the whole pill, so it reads as buttons (2026-12-10). */
@@ -1212,6 +1311,9 @@
   }
   .toggle button + button {
     border-left: 1px solid #d4a65766;
+  }
+  .toggle .tog {
+    padding-inline: 0.75rem;
   }
   .toggle .tog .tl {
     text-transform: uppercase;
@@ -1286,7 +1388,7 @@
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    border: 1px solid #4a4a54;
     background: var(--surface);
     color: var(--text-muted);
     opacity: 0.45;
@@ -1320,7 +1422,7 @@
      not one more centre. */
   .def-chip {
     display: block;
-    margin: 0.55rem 0 0 auto;
+    margin: 0.85rem 0 0 auto;
     font-family: inherit;
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
@@ -1423,13 +1525,17 @@
   }
   .acts.a { border-top-color: var(--comp-a); }
   .acts.b { border-top-color: var(--comp-b); }
+  .name-th {
+    max-width: 0;
+    width: 40%;
+  }
   .acts-head {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     font-size: 0.85rem;
     font-weight: 500;
-    margin-bottom: 0.3rem;
+    min-width: 0;
   }
   table {
     border-collapse: collapse;
@@ -1674,9 +1780,20 @@
   }
   .pair {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.6rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0.5rem;
     margin-top: 0.3rem;
+  }
+  .swap {
+    width: 2.6rem;
+    height: 2.45rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
   }
   .pf.a .fl b { color: var(--comp-a); }
   .pf.b .fl b { color: var(--comp-b); }

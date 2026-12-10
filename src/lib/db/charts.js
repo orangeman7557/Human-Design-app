@@ -632,14 +632,20 @@ export async function findComposite(birthA, birthB) {
 }
 
 /**
- * Update the title and/or the people's names.
+ * Update the title and/or the people's names; `swap` first trades the two
+ * people (who is A and who is B), then applies the names to the new order.
  * @param {number} id
- * @param {{ name?: string, a?: { first: string, last: string }, b?: { first: string, last: string } }} patch
+ * @param {{ name?: string, a?: { first: string, last: string }, b?: { first: string, last: string }, swap?: boolean }} patch
  */
 export async function updateCompositeNames(id, patch) {
-  const k = await db.composites.get(id);
+  let k = await db.composites.get(id);
   if (!k) return;
   const next = {};
+  if (patch.swap) {
+    k = { ...k, a: k.b, b: k.a };
+    next.a = k.a;
+    next.b = k.b;
+  }
   if (typeof patch.name === 'string' && patch.name.trim()) next.name = patch.name.trim();
   for (const side of /** @type {const} */ (['a', 'b'])) {
     const p = patch[side];

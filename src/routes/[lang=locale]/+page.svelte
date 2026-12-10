@@ -1340,10 +1340,16 @@
     </div>
 
     {#if tab === 'comp'}
-      <button type="button" class="comp-create" onclick={() => (createOpen = true)} disabled={savedCharts.length < 2}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-        {tr('composite.create')}
-      </button>
+      <!-- Laid out like a saved row (an invisible handle and actions column),
+           so the button lines up with the cards and is exactly as wide. -->
+      <div class="comp-create-row">
+        <span class="drag" aria-hidden="true" style:visibility="hidden">⠿</span>
+        <button type="button" class="comp-create" onclick={() => (createOpen = true)} disabled={savedCharts.length < 2}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+          {tr('composite.create')}
+        </button>
+        <span class="actions-spacer" aria-hidden="true"></span>
+      </div>
       {#if savedCharts.length < 2}<p class="comp-need">{tr('composite.needTwo')}</p>{/if}
     {/if}
 
@@ -2348,9 +2354,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    /* About two thirds of the old full-width bar, both ways (2026-12-10). */
-    width: 65%;
-    margin: 0.8rem auto 0.4rem;
+    flex: 1;
+    min-width: 0;
     padding: 0.5rem 0.8rem;
     background: var(--accent-soft);
     border: 1px solid var(--accent);
@@ -2360,6 +2365,16 @@
     font-size: 0.88rem;
     font-weight: 500;
     cursor: pointer;
+  }
+  .comp-create-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.8rem 0 0.4rem;
+  }
+  .actions-spacer {
+    flex: none;
+    width: 5.2rem;
   }
   .comp-create:hover:not(:disabled) {
     background: #d4a65738;

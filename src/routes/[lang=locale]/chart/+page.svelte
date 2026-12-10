@@ -2348,7 +2348,7 @@
     align-items: center;
     /* Right-aligned, so it reads as a note on the list, not one more centre. */
     align-self: flex-end;
-    margin-top: 0.5rem;
+    margin-top: 0.85rem;
   }
   /* Fixed slot, so revealing the "i" never shifts the note sideways. */
   .def-dot {
@@ -2555,7 +2555,9 @@
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    /* A notch lighter than --border: at 45 % opacity the open centres' rim
+       nearly vanished (2026-12-10). */
+    border: 1px solid #4a4a54;
     background: var(--surface);
     color: var(--text-muted);
     opacity: 0.45;
@@ -2919,6 +2921,15 @@
     transform: none;
     z-index: 1;
   }
+  /* On desktop the empty "i" slot sits right of the word, so the centred
+     header looked pushed left of its values: nudge it by half the slot
+     (2026-12-10). */
+  @media (min-width: 680px) {
+    .acts-scroll th:nth-child(2) .side-head,
+    .acts-scroll th:nth-child(3) .side-head {
+      transform: translateX(calc((17px + 0.4em) / 2));
+    }
+  }
   @media (max-width: 679px) {
     .side-head .head-i {
       position: absolute;
@@ -3068,12 +3079,6 @@
     tbody td {
       padding-left: 0.42rem;
       padding-right: 0.42rem;
-    }
-    /* Personality's head is wider than its values: let it hang over the
-       planet column's empty head cell on both sides equally, so the values
-       stay centred under it without widening the column. */
-    thead th:nth-child(2) .side-head {
-      margin: 0 -1.2rem;
     }
   }
   .show-more {
