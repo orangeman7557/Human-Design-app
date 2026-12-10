@@ -182,6 +182,7 @@
   /** @type {HTMLElement | null} */
   let revealedEl = null;
   function clearReveal() {
+    if (revealedEl && isTouch()) hover = null;
     revealedEl?.classList.remove('revealed');
     revealedEl = null;
   }
@@ -195,6 +196,9 @@
     clearReveal();
     el.classList.add('revealed');
     revealedEl = el;
+    // The first tap also lights the element on the bodygraph, as a hover
+    // does with a mouse (bug 2026-12-10: nothing happened on touch).
+    if (hlFor[kind]) hover = hlFor[kind](key);
   }
   $effect(() => {
     const onDown = (e) => {
@@ -227,17 +231,27 @@
   let hover = $state(null);
   const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
   const NO_HL = { centers: [], gates: [], channels: [] };
+  // What lights up on the bodygraph for each element. A channel: its two
+  // centres, gates and line. A gate: its centre and itself. A centre: itself.
+  const hlFor = {
+    channel: (key) => {
+      const [g1, g2] = String(key).split('-').map(Number);
+      return { centers: [CENTER_BY_GATE[g1], CENTER_BY_GATE[g2]], gates: [g1, g2], channels: [`${g1}-${g2}`] };
+    },
+    gate: (g) => ({ centers: [CENTER_BY_GATE[Number(g)]], gates: [Number(g)], channels: [] }),
+    center: (c) => ({ centers: [c], gates: [], channels: [] })
+  };
   function hoverChannel(g1, g2) {
     if (isTouch()) return;
-    hover = { centers: [CENTER_BY_GATE[g1], CENTER_BY_GATE[g2]], gates: [g1, g2], channels: [`${g1}-${g2}`] };
+    hover = hlFor.channel(`${g1}-${g2}`);
   }
   function hoverGate(g) {
     if (isTouch()) return;
-    hover = { centers: [], gates: [g], channels: CHANNELS.filter((p) => p.includes(g)).map((p) => p.join('-')) };
+    hover = hlFor.gate(g);
   }
   function hoverCenter(c) {
     if (isTouch()) return;
-    hover = c ? { centers: [c], gates: [], channels: [] } : null;
+    hover = c ? hlFor.center(c) : null;
   }
   const unhover = () => (hover = null);
 
