@@ -350,9 +350,16 @@
   }
   const GOLD_C = '#d4a657';
 
-  // The general channel and gate drawers list every one of them: those of the
-  // composite take the same colours as the chips on the page.
+  // The general channel, gate and centre drawers list every one of them: those
+  // of the composite take the same colours as the chips on the page.
   function paintList(info, kind) {
+    if (comp && kind === 'center' && info?.centerStates) {
+      const centerStates = info.centerStates.map((it) => {
+        const pt = chipPaint('center', it.key);
+        return pt ? { ...it, defined: false, paint: pt } : { ...it, defined: false };
+      });
+      return { ...info, centerStates };
+    }
     if (!comp || !info?.list || (kind !== 'channel' && kind !== 'gate')) return info;
     const list = info.list.map((it) => {
       let pt = null;
