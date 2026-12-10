@@ -614,7 +614,7 @@
   {@const ch = s === 'a' ? chartA : chartB}
   {@const p = s === 'a' ? record.a : record.b}
   <section class="card side-card {s}">
-    <div class="who"><span class="pdot"></span>{p.first}<button type="button" class="pencil sm" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button></div>
+    <div class="who"><span class="pdot"></span><span class="nm" title={p.first}>{p.first}</span><button type="button" class="pencil sm" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button></div>
     {#if p.birth?.timeUnknown}
       <div class="tu" data-tip={tr('chart.timeUnknownNote')}>{@render warnIcon()}{formatBirth(p.birth)}</div>
     {/if}
@@ -652,11 +652,11 @@
   {@const ch = s === 'a' ? chartA : chartB}
   <section class="card acts {s}">
     <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
-    <div class="acts-head"><span class="pdot"></span>{s === 'a' ? na : nb}</div>
     <table>
       <thead>
         <tr>
-          <th></th>
+          <!-- The person's name sits on the headers' line (2026-12-10). -->
+          <th class="name-th"><span class="acts-head" title={s === 'a' ? na : nb}><span class="pdot"></span><span class="nm">{s === 'a' ? na : nb}</span></span></th>
           <th><button type="button" class="side-head" data-tip={tr('chart.tipPersonality')} onclick={(e) => tapInfo(e, 'activationCol', 'personality')}><span class="col-word">{tr('chart.colPersonality')}</span><span class="side-dot personality" aria-label={tr('chart.colPersonality')}></span></button></th>
           <th><button type="button" class="side-head" data-tip={tr('chart.tipDesign')} onclick={(e) => tapInfo(e, 'activationCol', 'design')}><span class="col-word">{tr('chart.colDesign')}</span><span class="side-dot design" aria-label={tr('chart.colDesign')}></span></button></th>
         </tr>
@@ -1133,7 +1133,14 @@
     font-size: 0.85rem;
     font-weight: 500;
     margin: 0.15rem 0 0.3rem;
-    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  /* Long names are cut with «…» wherever they don't fit (2026-12-10). */
+  .nm {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .pdot {
     flex: none;
@@ -1252,8 +1259,9 @@
 
   .toggle {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: min(100%, 300px);
+    /* The names take the room; «Juntas» only what it needs (2026-12-10). */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    width: min(100%, 360px);
     margin: 0.7rem auto 0.4rem;
     background: var(--surface);
     /* Gold rim round the whole pill, so it reads as buttons (2026-12-10). */
@@ -1278,6 +1286,9 @@
   }
   .toggle button + button {
     border-left: 1px solid #d4a65766;
+  }
+  .toggle .tog {
+    padding-inline: 0.75rem;
   }
   .toggle .tog .tl {
     text-transform: uppercase;
@@ -1489,13 +1500,17 @@
   }
   .acts.a { border-top-color: var(--comp-a); }
   .acts.b { border-top-color: var(--comp-b); }
+  .name-th {
+    max-width: 0;
+    width: 40%;
+  }
   .acts-head {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     font-size: 0.85rem;
     font-weight: 500;
-    margin-bottom: 0.3rem;
+    min-width: 0;
   }
   table {
     border-collapse: collapse;
