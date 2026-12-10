@@ -444,7 +444,7 @@ export default {
     tagOpen: 'Undefined',
     learnMore: 'Learn More',
     closingNote:
-      'This report is a first impression of your Human Design. To go deeper, use the “Learn More Using AI” option, where you have a suggested prompt that asks your AI for a full, well-grounded report on your chart. The link at the end carries all your chart data, so there is nothing to add; if you like, you can edit the prompt to focus it on what interests you most.',
+      'This report is a first impression of your Human Design. To go deeper, use the “Learn More Using AI” option, where you have a suggested prompt that asks your AI for a full, well-grounded report on your chart. The link at the end of the prompt carries all your chart data, so there is nothing to add; if you like, you can edit the prompt to focus it on what interests you most.',
     pdfDefined: 'DEFINED',
     pdfOpen: 'UNDEFINED',
     showPrompt: 'View/edit prompt',

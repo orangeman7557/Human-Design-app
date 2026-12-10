@@ -462,7 +462,7 @@ export default {
     tagOpen: 'indefinido',
     learnMore: 'Saber más',
     closingNote:
-      'Este informe es una primera impresión de tu Diseño Humano. Para profundizar más, utiliza la opción de «Saber más usando IA», donde tienes un prompt propuesto que pide a tu IA un informe completo y bien fundamentado de tu carta. El enlace del final lleva todos los datos de tu carta, así que no hace falta añadir nada; si quieres, puedes editar el prompt para centrarlo en lo que más te interese.',
+      'Este informe es una primera impresión de tu Diseño Humano. Para profundizar más, utiliza la opción de «Saber más usando IA», donde tienes un prompt propuesto que pide a tu IA un informe completo y bien fundamentado de tu carta. El enlace al final del prompt lleva todos los datos de tu carta, así que no hace falta añadir nada; si quieres, puedes editar el prompt para centrarlo en lo que más te interese.',
     pdfDefined: 'DEFINIDO',
     pdfOpen: 'INDEFINIDO',
     showPrompt: 'Ver/editar prompt',
