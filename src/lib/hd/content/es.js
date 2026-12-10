@@ -2932,32 +2932,32 @@ export default {
   // reused untouched; only these state lines and the pair's own drawers are
   // new. Impersonal, with the two people's first names as {a} and {b}.
   composite: {
-    gateA: 'En esta compuesta, la puerta {g} la aporta {a}.',
-    gateB: 'En esta compuesta, la puerta {g} la aporta {b}.',
-    gateBoth: 'En esta compuesta, la puerta {g} la tienen las dos: {a} y {b}.',
-    gateNone: 'En esta compuesta, ninguna de las dos tiene la puerta {g}.',
-    gateIn: ' Forma parte del canal {ch}, un canal de [{kind}](compConn:{kindKey}).',
+    gateA: 'En esta carta compuesta, la puerta {g} la aporta {a}.',
+    gateB: 'En esta carta compuesta, la puerta {g} la aporta {b}.',
+    gateBoth: 'En esta carta compuesta, la puerta {g} la tienen las dos: {a} y {b}.',
+    gateNone: 'En esta carta compuesta, ninguna de las dos tiene la puerta {g}.',
+    gateIn: ' Forma parte del canal {ch}, un canal {pre}[{kind}](compConn:{kindKey}).',
     gateInMany: ' Forma parte de los canales {list}.',
     gateHanging: ' No completa ningún canal entre las dos: queda colgante en la relación.',
     channelElectromagnetic:
-      'En esta compuesta es un canal **[electromagnético](compConn:electromagnetic)**: {x} pone la [puerta {gx}](gate:{gx}) y {y} la [puerta {gy}](gate:{gy}). Ninguna lo tiene por separado; existe solo cuando están juntas.',
+      'En esta carta compuesta es un canal **[electromagnético](compConn:electromagnetic)**: {x} pone la [puerta {gx}](gate:{gx}) y {y} la [puerta {gy}](gate:{gy}). Ninguna lo tiene por separado; existe solo cuando están juntas.',
     channelCompanionship:
-      'En esta compuesta es un canal de **[compañía](compConn:companionship)**: {a} y {b} lo tienen completo cada una por su cuenta.',
+      'En esta carta compuesta es un canal de **[compañía](compConn:companionship)**: {a} y {b} lo tienen completo cada una por su cuenta.',
     channelDominance:
-      'En esta compuesta es un canal de **[dominio](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
+      'En esta carta compuesta es un canal de **[dominio](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
     channelCompromise:
-      'En esta compuesta es un canal de **[compromiso](compConn:compromise)**: lo tiene completo {x} y {y} solo tiene la [puerta {g}](gate:{g}).',
+      'En esta carta compuesta es un canal de **[compromiso](compConn:compromise)**: lo tiene completo {x} y {y} solo tiene la [puerta {g}](gate:{g}).',
     channelHalf:
-      'En esta compuesta el canal {a1}-{b1} no se completa: entre las dos solo está la [puerta {on}](gate:{on}).',
-    channelNone: 'En esta compuesta, ninguna de las dos tiene puertas de este canal.',
+      'En esta carta compuesta el canal {a1}-{b1} no se completa: entre las dos solo está la [puerta {on}](gate:{on}).',
+    channelNone: 'En esta carta compuesta, ninguna de las dos tiene puertas de este canal.',
     centerBoth:
-      'En esta compuesta, {a} y {b} tienen el centro definido cada una por su cuenta: aquí las dos tienen una forma propia y constante de funcionar.',
+      'En esta carta compuesta, {a} y {b} tienen el centro definido cada una por su cuenta: aquí las dos tienen una forma propia y constante de funcionar.',
     centerOne:
-      'En esta compuesta, el centro lo define {x} y {y} lo tiene abierto: en la relación, {y} lo vive a través de {x}, que le da una forma estable mientras están juntas.',
+      'En esta carta compuesta, el centro lo define {x} y {y} lo tiene abierto: en la relación, {y} lo vive a través de {x}, que le da una forma estable mientras están juntas.',
     centerTogether:
-      'En esta compuesta, el centro no lo define ninguna de las dos por separado: se define **solo juntas**, gracias a un canal que completan entre las dos. Es algo nuevo que nace de la relación.',
+      'En esta carta compuesta, el centro no lo define ninguna de las dos por separado: se define **solo juntas**, gracias a un canal que completan entre las dos. Es algo nuevo que nace de la relación.',
     centerNone:
-      'En esta compuesta, el centro queda abierto para las dos: es un espacio en el que la relación se abre a los demás y al entorno.',
+      'En esta carta compuesta, el centro queda abierto para las dos: es un espacio en el que la relación se abre a los demás y al entorno.',
     centerDefinedNote: 'Lo que dice el centro definido, en la relación:',
     centerOpenNote: 'Lo que dice el centro abierto, en la relación:',
     // General drawers of the «Juntas» lines (2026-12-10): the title opens the
@@ -3033,7 +3033,7 @@ export default {
     },
     themeNote: 'Los centros abiertos de la compuesta son las ventanas de la pareja: por ahí exploran juntas, aprenden la una de la otra y les influye el entorno. Ningún tema es mejor que otro; describen el ritmo de la relación, no su destino, y cada persona sigue decidiendo con su estrategia y su autoridad.',
     themeIndexHeading: 'Los cinco temas de conexión',
-    themeCurrent: 'En esta compuesta: {defined} centros definidos juntas y {open} abiertos.',
+    themeCurrent: 'En esta carta compuesta: {defined} centros definidos juntas y {open} abiertos.',
     overviewTitle: 'Esta carta compuesta',
     overview: [
       'Una carta compuesta superpone las cartas de dos personas para ver qué forman juntas: qué canales se completan entre las dos, qué centros quedan definidos y qué tipo de dinámica nace de la relación.',
@@ -3082,12 +3082,12 @@ export default {
       gate: { a: ', que aporta {a}', b: ', que aporta {b}', both: ', que tienen las dos', none: ', que no tiene ninguna' },
       gateIn: ' y forma parte del canal {ch} ({kind})',
       channel: {
-        electromagnetic: ', que en esta compuesta es electromagnético ({x} tiene la {gx} y {y} la {gy})',
-        companionship: ', que en esta compuesta es de compañía (las dos lo tienen completo)',
-        dominance: ', que en esta compuesta es de dominio (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
-        compromise: ', que en esta compuesta es de compromiso (lo tiene completo {x} y {y} solo la puerta {g})',
-        half: ', que en esta compuesta no se completa',
-        none: ', que en esta compuesta no está activo'
+        electromagnetic: ', que en esta carta compuesta es electromagnético ({x} tiene la {gx} y {y} la {gy})',
+        companionship: ', que en esta carta compuesta es de compañía (las dos lo tienen completo)',
+        dominance: ', que en esta carta compuesta es de dominio (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
+        compromise: ', que en esta carta compuesta es de compromiso (lo tiene completo {x} y {y} solo la puerta {g})',
+        half: ', que en esta carta compuesta no se completa',
+        none: ', que en esta carta compuesta no está activo'
       },
       center: {
         both: ', que definen las dos por separado',

@@ -65,19 +65,9 @@
   // Each person goes into the composite by first name only (2026-12-10: the
   // surname adds nothing): the first word of the chart's name. Editable later
   // from the composite's pencil, not here (author, 2026-12-10).
-  let firstA = $state('');
-  let firstB = $state('');
-  // Re-run only when the picked chart changes, so typing is never overwritten
-  // and swapping or re-picking a person brings their suggested name back.
-  $effect(() => {
-    firstA = a ? splitName(a.name).first : '';
-  });
-  $effect(() => {
-    firstB = b ? splitName(b.name).first : '';
-  });
   $effect(() => {
     if (nameTouched) return;
-    name = a && b ? `${firstA.trim() || splitName(a.name).first} + ${firstB.trim() || splitName(b.name).first}` : '';
+    name = a && b ? suggestCompositeName(a.name, b.name) : '';
   });
 
   function pick(c) {
@@ -94,7 +84,7 @@
 
   // The charts come from the home's reactive list: IndexedDB can't clone
   // Svelte's state proxies, so the birth is copied out as plain data first.
-  const person = (c, first, type) => ({ first: first.trim() || splitName(c.name).first, last: '', type, birth: $state.snapshot(c.birth) });
+  const person = (c, type) => ({ first: splitName(c.name).first, last: '', type, birth: $state.snapshot(c.birth) });
 
   async function create() {
     if (!a || !b || busy) return;
@@ -112,8 +102,8 @@
       const k = computeComposite(ca, cb);
       const id = await saveComposite({
         name: name.trim() || suggestCompositeName(a.name, b.name),
-        a: person(a, firstA, ca.type),
-        b: person(b, firstB, cb.type),
+        a: person(a, ca.type),
+        b: person(b, cb.type),
         type: k.type,
         theme: k.theme,
         labels: []

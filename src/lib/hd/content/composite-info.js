@@ -50,7 +50,9 @@ function gateLine(g, ctx, C, lang) {
   if (!chans.length) return base + C.gateHanging;
   if (chans.length > 1) return base + fillTpl(C.gateInMany, { list: chans.map((c) => c.gates.join('-')).join(', ') });
   const c = chans[0];
-  return base + fillTpl(C.gateIn, { ch: c.gates.join('-'), kind: connAdj(c.kind, lang), kindKey: c.kind });
+  // Spanish: «un canal electromagnético» but «un canal de compañía».
+  const pre = lang !== 'en' && c.kind !== 'electromagnetic' ? 'de ' : '';
+  return base + fillTpl(C.gateIn, { ch: c.gates.join('-'), pre, kind: connAdj(c.kind, lang), kindKey: c.kind });
 }
 
 /** Adjective for a connection kind, as used inside a sentence. */

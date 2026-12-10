@@ -12,10 +12,10 @@ describe('composite drawers', () => {
   it('keeps the gate essence and swaps the state line', () => {
     const g = getCompositeInfo('gate', '20', ctx, 'es');
     expect(g.after).toHaveLength(3);
-    expect(g.after[1]).toBe('En esta compuesta, la puerta 20 la aporta María. Forma parte de los canales 10-20, 20-34, 20-57.');
+    expect(g.after[1]).toBe('En esta carta compuesta, la puerta 20 la aporta María. Forma parte de los canales 10-20, 20-34, 20-57.');
     expect(g.after[1]).not.toMatch(/tu carta/i);
     const g6 = getCompositeInfo('gate', '6', ctx, 'es');
-    expect(g6.after[1]).toBe('En esta compuesta, la puerta 6 la aporta José. Forma parte del canal 6-59, un canal de [electromagnético](compConn:electromagnetic).');
+    expect(g6.after[1]).toBe('En esta carta compuesta, la puerta 6 la aporta José. Forma parte del canal 6-59, un canal [electromagnético](compConn:electromagnetic).');
   });
 
   it('names who brings each gate of a channel, by connection kind', () => {

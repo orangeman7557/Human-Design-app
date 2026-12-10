@@ -10,7 +10,7 @@
   // hovering a chip lights it up on the bodygraph.
   import { onMount, tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { goto } from '$app/navigation';
+  import { goto, replaceState } from '$app/navigation';
   import { page } from '$app/stores';
   import { toBlob } from 'html-to-image';
   import { t } from '$lib/i18n/index.svelte.js';
@@ -401,21 +401,45 @@
   // First names only (2026-12-10): saving clears any old surname.
   let fA = $state('');
   let fB = $state('');
+  // The title follows «A + B» while the names change or swap, unless the
+  // title itself was typed in this dialog (author, 2026-12-10).
+  let fSwapped = $state(false);
+  let fNameTouched = $state(false);
   function openNames() {
     if (!record) return;
     fName = record.name;
     fA = record.a.first;
     fB = record.b.first;
+    fSwapped = false;
+    fNameTouched = false;
     namesOpen = true;
+  }
+  const origA = () => (fSwapped ? record.b : record.a).first;
+  const origB = () => (fSwapped ? record.a : record.b).first;
+  function followTitle() {
+    if (!fNameTouched) fName = `${fA.trim() || origA()} + ${fB.trim() || origB()}`;
+  }
+  function swapNames() {
+    [fA, fB] = [fB, fA];
+    fSwapped = !fSwapped;
+    followTitle();
   }
   async function saveNames() {
     if (!record) return;
-    const a = { ...record.a, first: fA.trim() || record.a.first, last: '' };
-    const b = { ...record.b, first: fB.trim() || record.b.first, last: '' };
+    const [pa, pb] = fSwapped ? [record.b, record.a] : [record.a, record.b];
+    const a = { ...pa, first: fA.trim() || pa.first, last: '' };
+    const b = { ...pb, first: fB.trim() || pb.first, last: '' };
     record = { ...record, name: fName.trim() || record.name, a, b };
+    if (fSwapped) {
+      [chartA, chartB] = [chartB, chartA];
+      comp = computeComposite(chartA, chartB);
+    }
     namesOpen = false;
     persistSession();
-    if (savedId) await updateCompositeNames(savedId, { name: record.name, a, b });
+    // A composite opened from a link keeps its address in step, so a reload
+    // shows the edited names and order.
+    if (fromLink) replaceState(buildCompositeUrl($state.snapshot(record), location.origin, lang), {});
+    if (savedId) await updateCompositeNames(savedId, { name: record.name, a, b, swap: fSwapped });
   }
   function persistSession() {
     try {
@@ -872,15 +896,16 @@
   <div class="modal" role="dialog" aria-modal="true" aria-label={tr('composite.editNames')} use:focusTrap use:scrollLock>
     <h2 class="mh">{tr('composite.editNames')}</h2>
     <label class="fl" for="cn-name">{tr('composite.chartName')}</label>
-    <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} />
+    <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} oninput={() => (fNameTouched = true)} />
     <div class="pair">
       <div class="pf a">
         <label class="fl" for="cn-a-f"><b>A</b> · {tr('composite.firstName')}</label>
-        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA} />
+        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA} oninput={followTitle} />
       </div>
+      <button type="button" class="swap" onclick={swapNames} aria-label={tr('composite.swap')} title={tr('composite.swap')}>⇄</button>
       <div class="pf b">
         <label class="fl" for="cn-b-f"><b>B</b> · {tr('composite.firstName')}</label>
-        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB} />
+        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB} oninput={followTitle} />
       </div>
     </div>
     <div class="mfoot">
@@ -1755,9 +1780,20 @@
   }
   .pair {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.6rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0.5rem;
     margin-top: 0.3rem;
+  }
+  .swap {
+    width: 2.6rem;
+    height: 2.45rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
   }
   .pf.a .fl b { color: var(--comp-a); }
   .pf.b .fl b { color: var(--comp-b); }
