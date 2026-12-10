@@ -334,7 +334,15 @@
           {#each f.rows as r, ri}
             <span class="fact-row">
               {#if r.pre}<span class="fact-pre" class:fact-shown={shownFact === `${idp}r${fi}-${ri}`} onclick={() => tapFact(`${idp}r${fi}-${ri}`)} role="presentation">{r.pre}{#if r.info}<button class="fact-dot" type="button" aria-label={r.pre} onclick={() => onnavigate?.(r.info.kind, r.info.key)}>i</button>{/if}</span>{/if}
-              <button class="index-chip" class:gold={r.chip.active !== false} type="button" onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
+              <button
+                class="index-chip"
+                class:gold={r.chip.active !== false && !r.chip.paint}
+                class:painted={!!r.chip.paint}
+                style:--full={r.chip.paint?.full}
+                style:--soft={r.chip.paint?.soft}
+                style:--fg={r.chip.paint?.fg}
+                type="button"
+                onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
               {#if r.note}<span class="fact-note">{r.note}</span>{/if}
             </span>
           {/each}

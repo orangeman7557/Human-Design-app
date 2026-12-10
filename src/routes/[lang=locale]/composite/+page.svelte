@@ -139,7 +139,7 @@
       return info ? { info, prompts: buildPrompts(kind, key, chart, lang, null) } : null;
     }
     if (ctx && COMPOSITE_KINDS.has(kind)) {
-      const info = getCompositeInfo(kind, key, ctx, lang);
+      const info = paintFacts(getCompositeInfo(kind, key, ctx, lang));
       return info ? { info, prompts: buildCompositePrompts(kind, key, ctx, lang, shareUrl) } : null;
     }
     // In-text links to reference material (a type, a concept, the I Ching…).
@@ -306,6 +306,45 @@
   function gatePaint(owner) {
     return owner === 'both' ? paint('slant', 'a', 'b') : paint('solid', owner);
   }
+
+  // Gate, channel and centre drawers list related chips (the centre's gates
+  // and channels, a channel's centres and gates, a gate's harmonics…): in a
+  // composite they take the composite's colours, not the individual gold.
+  function chipPaint(kind, key) {
+    if (!comp) return null;
+    let pt = null;
+    if (kind === 'channel') {
+      const c = comp.channels.find((x) => x.gates.join('-') === String(key));
+      if (c) pt = channelPaint(c);
+    } else if (kind === 'gate') {
+      const o = comp.owner(Number(key));
+      if (o !== 'none') pt = gatePaint(o);
+    } else if (kind === 'center') {
+      const st = comp.centerState[key];
+      if (st === 'a' || st === 'b') pt = paint('solid', st);
+      else if (st === 'both') pt = paint('stripes');
+      else if (st === 'together') pt = { full: solid(GOLD_C), soft: solid('#d4a65738'), mono: GOLD_C };
+    }
+    return pt ? { full: pt.full, soft: pt.soft, fg: pt.mono ?? MIXED_FG } : null;
+  }
+  function paintFacts(info) {
+    if (!info) return info;
+    const paintRows = (facts) =>
+      facts.map((f) => ({
+        ...f,
+        rows: f.rows.map((r) => {
+          if (!r.chip || r.chip.active === false) return r;
+          const pt = chipPaint(r.chip.kind, r.chip.key);
+          return pt ? { ...r, chip: { ...r.chip, paint: pt } } : r;
+        })
+      }));
+    return {
+      ...info,
+      ...(info.facts ? { facts: paintRows(info.facts) } : {}),
+      paragraphs: (info.paragraphs ?? []).map((p) => (p?.facts ? { ...p, facts: paintRows(p.facts) } : p))
+    };
+  }
+  const GOLD_C = '#d4a657';
 
   // The general channel and gate drawers list every one of them: those of the
   // composite take the same colours as the chips on the page.
