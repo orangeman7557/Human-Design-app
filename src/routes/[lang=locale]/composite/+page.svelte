@@ -144,7 +144,7 @@
     }
     // In-text links to reference material (a type, a concept, the I Ching…).
     const info =
-      kind === 'concept' ? getConceptInfo(key, null, lang)
+      kind === 'concept' ? paintList(getConceptInfo(key, null, lang), key)
       : kind === 'profile' ? (String(key).includes('/') ? getProfileInfo(key, lang) : getElementInfo('profile', key, lang))
       : kind === 'planet' ? getPlanetInfo(key, null, lang)
       : kind === 'cross' ? getCrossInfoByKey(key, lang)
@@ -253,14 +253,20 @@
   const SOFT = { a: '#6fa3e638', b: '#6ec48a38' };
   const FULL = { a: BLUE, b: GREEN };
   const solid = (c) => `linear-gradient(${c}, ${c})`;
+  // Channels split upright (back from oblique, 2026-12-10); a gate both
+  // people have is half and half on the slant.
   function paint(kind, x, y, pct = 50) {
     const mk = (set) => {
       if (kind === 'solid') return solid(set[x]);
       if (kind === 'stripes') return stripes(set.a, set.b);
-      return `linear-gradient(110deg, ${set[x]} ${pct}%, ${set[y]} ${pct}%)`;
+      const deg = kind === 'slant' ? 110 : 90;
+      return `linear-gradient(${deg}deg, ${set[x]} ${pct}%, ${set[y]} ${pct}%)`;
     };
     return { full: mk(FULL), soft: mk(SOFT), mono: kind === 'solid' ? FULL[x] : null };
   }
+  // Two-colour chips: a muted light text, so they don't outshine the
+  // one-colour ones (2026-12-10).
+  const MIXED_FG = '#bfc0c8';
   function channelPaint(c) {
     if (c.kind === 'companionship') return paint('stripes');
     if (c.kind === 'electromagnetic') return paint('split', c.owners[0], c.owners[1]);
@@ -271,7 +277,25 @@
     return c.owners[0] === 'both' ? paint('split', other, c.holder, 25) : paint('split', c.holder, other, 75);
   }
   function gatePaint(owner) {
-    return owner === 'both' ? paint('stripes') : paint('solid', owner);
+    return owner === 'both' ? paint('slant', 'a', 'b') : paint('solid', owner);
+  }
+
+  // The general channel and gate drawers list every one of them: those of the
+  // composite take the same colours as the chips on the page.
+  function paintList(info, kind) {
+    if (!comp || !info?.list || (kind !== 'channel' && kind !== 'gate')) return info;
+    const list = info.list.map((it) => {
+      let pt = null;
+      if (kind === 'channel') {
+        const c = comp.channels.find((x) => x.gates.join('-') === it.key);
+        if (c) pt = channelPaint(c);
+      } else {
+        const o = comp.owner(Number(it.key));
+        if (o !== 'none') pt = gatePaint(o);
+      }
+      return pt ? { ...it, active: false, paint: { full: pt.full, soft: pt.soft, fg: pt.mono ?? MIXED_FG } } : { ...it, active: false };
+    });
+    return { ...info, list };
   }
 
   const byKind = $derived(
@@ -701,7 +725,7 @@
       <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'channel')}>{tr('chart.completeChannels')} ({comp.channels.length})</button></h2>
       {#each CONN_ORDER as k}
         <div class="conn-row">
-          <button type="button" class="conn-name" onclick={(e) => tapInfo(e, 'compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
+          <button type="button" class="conn-name" data-tip={tr('composite.connTip.' + k)} onclick={(e) => tapInfo(e, 'compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
           <div class="chips">
             {#if byKind[k].length === 0}
               <span class="none">{tr('chart.noneM').toLocaleLowerCase(lang)}</span>
@@ -715,7 +739,7 @@
                 class:hl={hover?.channels.includes(c.gates.join('-'))}
                 style:--full={pt.full}
                 style:--soft={pt.soft}
-                style:--fg={pt.mono ?? 'var(--text)'}
+                style:--fg={pt.mono ?? MIXED_FG}
                 onmouseenter={() => hoverChannel(c.gates[0], c.gates[1])}
                 onmouseleave={unhover}
                 onclick={(e) => tapInfo(e, 'channel', c.gates.join('-'))}
@@ -739,7 +763,7 @@
             class:hl={hover?.gates.includes(g)}
             style:--full={pt.full}
             style:--soft={pt.soft}
-            style:--fg={pt.mono ?? 'var(--text)'}
+            style:--fg={pt.mono ?? MIXED_FG}
             onmouseenter={() => hoverGate(g)}
             onmouseleave={unhover}
             onclick={(e) => tapInfo(e, 'gate', g)}
@@ -1310,7 +1334,11 @@
     display: grid;
     grid-template-columns: 11.5rem 1fr;
     gap: 0.6rem;
-    align-items: center;
+    /* Baseline: with many chips the subtitle stays level with the first row
+       instead of floating to the middle; align-content still centres a
+       one-line row in its minimum height. */
+    align-items: baseline;
+    align-content: center;
     min-height: 2.6rem;
     padding: 0.35rem 0;
     border-top: 1px solid var(--border);
@@ -1325,6 +1353,7 @@
     border-top: none;
   }
   .conn-name {
+    position: relative;
     background: none;
     border: none;
     padding: 0;
@@ -1423,7 +1452,8 @@
   }
   /* Instant tooltip, like the individual chart's column headers. */
   @media (hover: hover) {
-    .side-head[data-tip]:hover::after {
+    .side-head[data-tip]:hover::after,
+    .conn-name[data-tip]:hover::after {
       content: attr(data-tip);
       position: absolute;
       top: calc(100% + 7px);
@@ -1600,25 +1630,36 @@
     color: #0b0b0d;
     font-weight: 500;
   }
-  /* The touch "i" mark (see tapInfo). Global: the class is set from script. */
-  :global(.revealed) {
-    position: relative;
-  }
+  /* The touch "i" mark (see tapInfo). Global: the class is set from script.
+     The individual chart's look (grey rim, dark fill, light letter). On text
+     it follows the words, raised; on chips it sits on the top-right corner. */
   :global(.revealed)::after {
     content: 'i';
-    position: absolute;
-    top: -7px;
-    right: -7px;
-    z-index: 3;
-    width: 16px;
-    height: 16px;
+    display: inline-block;
+    box-sizing: border-box;
+    width: 17px;
+    height: 17px;
+    margin-left: 5px;
+    vertical-align: 0.3em;
     border-radius: 50%;
-    background: var(--accent);
-    color: #1a1408;
-    font: italic 700 11px/16px Georgia, serif;
+    border: 1px solid #4a4a54;
+    background: var(--surface-2);
+    color: var(--text);
+    font: italic 400 11px/15px Georgia, 'Times New Roman', serif;
     text-align: center;
     letter-spacing: 0;
     text-transform: none;
     pointer-events: none;
+    flex: none;
+  }
+  :global(:is(.cchip, .chchip, .gchip, .def-chip, .act-btn).revealed) {
+    position: relative;
+  }
+  :global(:is(.cchip, .chchip, .gchip, .def-chip, .act-btn).revealed)::after {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    z-index: 3;
+    margin: 0;
   }
 </style>

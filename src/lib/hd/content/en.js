@@ -291,14 +291,14 @@ const overrides = {
     },
     connIndexHeading: 'The Four Kinds of Connection',
     connNotes: {
-      electromagnetic: 'each has one gate: attraction and friction',
+      electromagnetic: 'each brings one gate: attraction and friction',
       companionship: 'both have it whole: affinity',
       dominance: 'one has it whole, the other nothing: learns from it',
       compromise: 'one has it whole, the other one gate: gives way'
     },
     conn: {
       electromagnetic: [
-        'An electromagnetic channel forms when each person has one of its two gates: neither has it alone, and it completes when they come together.',
+        'Every channel joins two gates. It is electromagnetic when **each person brings one of the two**: one has one gate, the other has the other, and neither has the channel on their own. Only together does it complete.',
         'It is the **spark** of the relationship: the attraction, the sense that something happens together that does not happen apart. It can also cause friction, because each pole pulls its own way.'
       ],
       companionship: [

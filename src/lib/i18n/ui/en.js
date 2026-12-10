@@ -117,6 +117,12 @@ export default {
       dominance: 'Dominance',
       compromise: 'Compromise'
     },
+    connTip: {
+      electromagnetic: 'Each person brings one gate',
+      companionship: 'Both people have it complete',
+      dominance: 'One person has it complete; the other, neither gate',
+      compromise: 'One person has it complete; the other, just one gate'
+    },
     editNames: 'Edit Names',
     chartName: 'Chart Name',
     firstName: 'First Name',

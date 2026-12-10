@@ -496,7 +496,15 @@
           <div class="index-rows">
             {#each info.list as item}
               <div class="cstate">
-                <button class="index-chip" class:gold={item.active} type="button" onclick={() => onnavigate?.(item.kind, item.key)}>{item.label}</button>
+                <button
+                  class="index-chip"
+                  class:gold={item.active}
+                  class:painted={!!item.paint}
+                  style:--full={item.paint?.full}
+                  style:--soft={item.paint?.soft}
+                  style:--fg={item.paint?.fg}
+                  type="button"
+                  onclick={() => onnavigate?.(item.kind, item.key)}>{item.label}</button>
                 <span class="fact-note">{item.note}</span>
               </div>
             {/each}
@@ -1070,6 +1078,12 @@
     color: var(--accent);
     border-color: var(--accent);
     background: var(--accent-soft);
+  }
+  /* Composite colours (the page passes the paint), same layers as its chips. */
+  .index-chip.painted {
+    border-color: transparent;
+    background: var(--soft) padding-box, linear-gradient(var(--surface), var(--surface)) padding-box, var(--full) border-box;
+    color: var(--fg);
   }
   /* The nine-centre list + the "[chip] name" full index. A two-column grid so
      the notes line up under each other (like the authority/strategy table)

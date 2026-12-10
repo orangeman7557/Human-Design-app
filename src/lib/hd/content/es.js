@@ -3047,14 +3047,14 @@ export default {
     },
     connIndexHeading: 'Los cuatro tipos de conexión',
     connNotes: {
-      electromagnetic: 'cada una tiene una puerta: atracción y roce',
+      electromagnetic: 'cada una aporta una puerta: atracción y roce',
       companionship: 'las dos lo tienen completo: afinidad',
       dominance: 'una lo tiene entero, la otra nada: aprende de ella',
       compromise: 'una lo tiene entero, la otra media parte: cede'
     },
     conn: {
       electromagnetic: [
-        'Un canal electromagnético se forma cuando cada persona tiene una de las dos puertas: ninguna lo tiene por separado, y al juntarse se completa.',
+        'Todo canal une dos puertas. Es electromagnético cuando **cada persona aporta una de las dos**: una tiene una puerta, la otra tiene la otra, y ninguna tiene el canal por su cuenta. Solo al estar juntas se completa.',
         'Es la **chispa** de la relación: la atracción, la sensación de que juntas pasa algo que solas no pasa. También puede ser fuente de roce, porque las dos polaridades tiran cada una hacia su lado.'
       ],
       companionship: [

@@ -126,6 +126,12 @@ export default {
       dominance: 'Dominio',
       compromise: 'Compromiso'
     },
+    connTip: {
+      electromagnetic: 'Cada persona aporta una puerta',
+      companionship: 'Las dos personas lo tienen completo',
+      dominance: 'Una persona lo tiene completo; la otra, ninguna de las puertas',
+      compromise: 'Una persona lo tiene completo; la otra, una sola puerta'
+    },
     editNames: 'Editar nombres',
     chartName: 'Nombre de la carta',
     firstName: 'Nombre',
