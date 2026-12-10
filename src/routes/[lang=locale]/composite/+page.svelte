@@ -1300,7 +1300,7 @@
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    border: 1px solid #4a4a54;
     background: var(--surface);
     color: var(--text-muted);
     opacity: 0.45;
@@ -1334,7 +1334,7 @@
      not one more centre. */
   .def-chip {
     display: block;
-    margin: 0.55rem 0 0 auto;
+    margin: 0.85rem 0 0 auto;
     font-family: inherit;
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;

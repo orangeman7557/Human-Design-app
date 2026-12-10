@@ -262,7 +262,7 @@
       </filter>
       <filter id="island-glow" x="-30%" y="-30%" width="160%" height="160%">
         <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#ffffff" flood-opacity="0.9">
-          {#if pulse}<animate attributeName="flood-opacity" values="0.9;0.08;0.9" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="0.9;0.9;0.08;0.9" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <!-- Channels glow as ONE group, in user space: a box-relative region on
@@ -270,13 +270,13 @@
            trunk has a zero-height box) and made them vanish. -->
       <filter id="island-glow-ch" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1900">
         <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#ffffff" flood-opacity="0.9">
-          {#if pulse}<animate attributeName="flood-opacity" values="0.9;0.08;0.9" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="0.9;0.9;0.08;0.9" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <filter id="bridge-glow" x="-80%" y="-80%" width="260%" height="260%">
         <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#d4a657" flood-opacity="1" />
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#d4a657" flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="0.95;0.1;0.95" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="0.95;0.95;0.1;0.95" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
     </defs>

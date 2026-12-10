@@ -2348,7 +2348,7 @@
     align-items: center;
     /* Right-aligned, so it reads as a note on the list, not one more centre. */
     align-self: flex-end;
-    margin-top: 0.5rem;
+    margin-top: 0.85rem;
   }
   /* Fixed slot, so revealing the "i" never shifts the note sideways. */
   .def-dot {
@@ -2555,7 +2555,9 @@
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    /* A notch lighter than --border: at 45 % opacity the open centres' rim
+       nearly vanished (2026-12-10). */
+    border: 1px solid #4a4a54;
     background: var(--surface);
     color: var(--text-muted);
     opacity: 0.45;

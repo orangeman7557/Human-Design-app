@@ -63,7 +63,8 @@
   });
 
   // Each person goes into the composite by first name only (2026-12-10: the
-  // surname adds nothing). Suggested from the chart's name, editable.
+  // surname adds nothing): the first word of the chart's name. Editable later
+  // from the composite's pencil, not here (author, 2026-12-10).
   let firstA = $state('');
   let firstB = $state('');
   // Re-run only when the picked chart changes, so typing is never overwritten
@@ -228,16 +229,6 @@
     {/each}
   </ul>
 
-  <div class="names">
-    <div class="pf pa">
-      <label class="name-l" for="comp-first-a"><b>A</b> · {t('composite.firstName')}</label>
-      <input id="comp-first-a" class="name-in" type="text" maxlength="40" bind:value={firstA} disabled={!a} />
-    </div>
-    <div class="pf pb">
-      <label class="name-l" for="comp-first-b"><b>B</b> · {t('composite.firstName')}</label>
-      <input id="comp-first-b" class="name-in" type="text" maxlength="40" bind:value={firstB} disabled={!b} />
-    </div>
-  </div>
   <label class="name-l" for="comp-name">{t('composite.nameLabel')}</label>
   <input id="comp-name" class="name-in" type="text" maxlength="60" bind:value={name} oninput={() => (nameTouched = true)} />
 
@@ -360,22 +351,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .names {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem;
-  }
-  .pf {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .pf .name-in { min-width: 0; }
-  .pa .name-l b { color: var(--comp-a); }
-  .pb .name-l b { color: var(--comp-b); }
-  .pa .name-in:focus { border-color: var(--comp-a); }
-  .pb .name-in:focus { border-color: var(--comp-b); }
-  .name-in:disabled { opacity: 0.45; }
   .tag-btn {
     flex: none;
     display: grid;

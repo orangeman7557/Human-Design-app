@@ -57,7 +57,7 @@
   // share pattern/filter ids.
   const uid = 'cb' + Math.random().toString(36).slice(2, 8);
   const STRIPES = `url(#${uid}-st)`;
-  // The halos breathe (4.5 s, deep), unless the device asks for less motion.
+  // The halos breathe (5.5 s, holding the peak for about a third), unless the device asks for less motion.
   const pulse = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function dimColor(hex, t = 0.72) {
@@ -207,10 +207,10 @@
       </filter>
       <filter id={`${uid}-gold`} x="-60%" y="-60%" width="220%" height="220%">
         <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.35;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.08;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <!-- Glowing channels go through this one, as a single group in user
@@ -218,10 +218,10 @@
            vertical stretches (zero-height or zero-width box) and hid them. -->
       <filter id={`${uid}-goldch`} filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1900">
         <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.35;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.08;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
       <!-- A split-closing gate glows in the colour of whoever brings it
@@ -230,7 +230,7 @@
         <filter id={`${uid}-glow-${who}`} x="-80%" y="-80%" width="260%" height="260%">
           <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color={col} flood-opacity="1" />
           <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={col} flood-opacity="0.9">
-            {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+            {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.08;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
           </feDropShadow>
         </filter>
       {/each}
