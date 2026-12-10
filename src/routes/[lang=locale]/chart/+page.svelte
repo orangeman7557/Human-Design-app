@@ -2921,6 +2921,15 @@
     transform: none;
     z-index: 1;
   }
+  /* On desktop the empty "i" slot sits right of the word, so the centred
+     header looked pushed left of its values: nudge it by half the slot
+     (2026-12-10). */
+  @media (min-width: 680px) {
+    .acts-scroll th:nth-child(2) .side-head,
+    .acts-scroll th:nth-child(3) .side-head {
+      transform: translateX(calc((17px + 0.4em) / 2));
+    }
+  }
   @media (max-width: 679px) {
     .side-head .head-i {
       position: absolute;
@@ -3070,12 +3079,6 @@
     tbody td {
       padding-left: 0.42rem;
       padding-right: 0.42rem;
-    }
-    /* Personality's head is wider than its values: let it hang over the
-       planet column's empty head cell on both sides equally, so the values
-       stay centred under it without widening the column. */
-    thead th:nth-child(2) .side-head {
-      margin: 0 -1.2rem;
     }
   }
   .show-more {

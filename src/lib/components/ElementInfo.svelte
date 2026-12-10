@@ -437,7 +437,7 @@
       {/if}
       {#if info.after}
         {#each info.after as p}
-          <p class="para">{@html renderInline(p)}</p>
+          <p class="para" class:deeper={p === getDrawerText().deeper}>{@html renderInline(p)}</p>
         {/each}
       {/if}
       {#if info.related}
@@ -831,6 +831,11 @@
     line-height: 1.6;
     color: #c4c4ca;
     margin: 0.7rem 0 0;
+  }
+  /* After a list, table or set of chips, the AI nudge gets a blank line's
+     worth of room so it doesn't read as part of it (2026-12-10). */
+  :is(div, ul) + .para.deeper {
+    margin-top: 1.6rem;
   }
   .qnote {
     margin-top: 0.25rem;
