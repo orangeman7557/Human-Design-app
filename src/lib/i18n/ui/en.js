@@ -56,7 +56,7 @@ export default {
     clear: 'Clear place',
     confirmed: 'Place confirmed',
     searching: 'Searching…',
-    searchError: 'Could not search. Check your connection and try again.',
+    searchError: 'The place search is not responding right now (or you are offline). Please try again in a moment.',
     noResults: 'No results',
     suggestions: 'City suggestions'
   },
@@ -464,7 +464,7 @@ export default {
     p2: 'So that an automatic browser clean-up does not delete your saved charts (some browsers, such as Safari on iPhone and iPad, clear the storage of sites that have not been visited for a few days), the app also keeps a backup of those charts in a **first-party technical cookie**. That cookie also lives in your browser, contains only the data of your saved charts, and is not used to identify or track you.',
     p3: 'You can delete it all whenever you like: remove each saved chart from within the app, or clear this site’s data (including cookies) in your browser settings. Doing so removes everything, backup included.',
     h2: 'What Leaves Your Device (and When)',
-    l1: '**City search.** When you type your place of birth, the text you type is sent to [Photon](https://photon.komoot.io/) (a komoot service built on OpenStreetMap) to offer you suggestions. Only that text is sent; it is not accompanied by your date or time of birth.',
+    l1: '**City search.** When you type your place of birth, the text you type is sent to the [Open-Meteo](https://open-meteo.com/) geocoder (data from [GeoNames](https://www.geonames.org/), CC BY 4.0) and, if it does not respond or cannot find the place, to [Photon](https://photon.komoot.io/) (a komoot service; data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) to offer you suggestions. Only that text is sent; it is not accompanied by your date or time of birth.',
     l2: '**Bug report form.** If you choose to use it, whatever you write (and, optionally, your name and email) is sent together with technical details about your browser, via the [Web3Forms](https://web3forms.com/) service, so that we can read your message. This only happens if you submit it.',
     l3: '**Taking your chart to an AI.** If you use the option to explore your chart with an AI, the app opens the AI service you choose with a text of your chart already prepared. From that point on, your data is governed by that service’s privacy policy, not by this one.',
     lShare: '**Sharing your chart.** The share link carries your birth details (date, time and place) and the chart’s name, if it has one: that is how the other person can see your chart without anything being stored on a server. Anyone who gets the link can see those details, and so can the services it passes through (such as the messaging app you send it with). Share it only with people you choose. A **composite chart** link carries the birth details and first names of **both people**: share it only if both are happy with that.',

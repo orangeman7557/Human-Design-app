@@ -1,4 +1,11 @@
-// Place-of-birth autocomplete, backed by Photon (https://photon.komoot.io/).
+// Place-of-birth autocomplete. Since 2026-12-10 the primary source is
+// Open-Meteo's geocoding API (GeoNames data): prefix matching, names in the UI
+// language, population-ranked, ~0.2 s. Photon (below) stays as the fallback
+// when Open-Meteo errors, is slow, or finds nothing (OSM has more hamlets).
+// Prompted by a Photon slowdown (30 s+ per query) that left the field on
+// "Searching…"/"No results" in production.
+//
+// Photon (https://photon.komoot.io/), the original source:
 //
 // We started on Nominatim's `/search`, but it is built for full-form
 // geocoding, not autocomplete: short prefixes ("madr", "stuttg") rank by
@@ -14,6 +21,14 @@
 import { buildPlaceLabel } from './place.js';
 
 const ENDPOINT = 'https://photon.komoot.io/api/';
+const OM_ENDPOINT = 'https://geocoding-api.open-meteo.com/v1/search';
+// Past these, a source counts as down and the next one is tried (or the field
+// says the search is not responding, instead of waiting forever).
+const OM_TIMEOUT_MS = 4000;
+const PHOTON_TIMEOUT_MS = 7000;
+// GeoNames feature codes for populated places we drop: historical, abandoned,
+// destroyed (PPLH, PPLQ, PPLW) — not places anyone is born in today's terms.
+const OM_SKIP_CODES = new Set(['PPLH', 'PPLQ', 'PPLW']);
 
 // A Spain centroid used ONLY when resolving a named major-Spanish-city lookup
 // (the prefix rescue below) — not on the primary query. Photon buries some
@@ -146,6 +161,101 @@ const PLACE_TAGS = ['city', 'town', 'village', 'hamlet', 'municipality'];
  * @returns {Promise<Place[]>}
  */
 export async function searchPlaces(query, signal, lang) {
+  let omFailed = false;
+  try {
+    const om = await withTimeout(signal, OM_TIMEOUT_MS, (s) => searchOpenMeteo(query, s, lang));
+    if (om.length) return om;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    omFailed = true;
+    console.warn('Open-Meteo geocoding failed, trying Photon', err);
+  }
+  try {
+    return await withTimeout(signal, PHOTON_TIMEOUT_MS, (s) => searchPhoton(query, s, lang));
+  } catch (err) {
+    // Open-Meteo answered (with nothing) and only the fallback failed: that is
+    // an honest "no results". Both down → let the caller say so.
+    if (!omFailed && !signal?.aborted) return [];
+    throw err;
+  }
+}
+
+/**
+ * Run `fn` with a signal that aborts on the caller's signal OR after `ms`.
+ * A timeout surfaces as an Error (not an AbortError), so callers treat it as
+ * a failure rather than a cancelled request.
+ * @template T
+ * @param {AbortSignal | undefined} outer
+ * @param {number} ms
+ * @param {(s: AbortSignal) => Promise<T>} fn
+ * @returns {Promise<T>}
+ */
+async function withTimeout(outer, ms, fn) {
+  const ctl = new AbortController();
+  const onAbort = () => ctl.abort();
+  outer?.addEventListener('abort', onAbort);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctl.abort();
+  }, ms);
+  try {
+    return await fn(ctl.signal);
+  } catch (err) {
+    if (timedOut) throw new Error(`Geocoder timed out after ${ms} ms`);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    outer?.removeEventListener('abort', onAbort);
+  }
+}
+
+/**
+ * Open-Meteo geocoding (GeoNames, CC BY 4.0). Prefix-matches from 3 letters,
+ * accent-insensitive, localized names, results already ordered by relevance
+ * and population — so no rescues are needed here.
+ * @param {string} query
+ * @param {AbortSignal} signal
+ * @param {string} [lang]
+ * @returns {Promise<Place[]>}
+ */
+async function searchOpenMeteo(query, signal, lang) {
+  const params = new URLSearchParams({ name: query, count: '12', language: lang || 'en', format: 'json' });
+  const res = await fetch(`${OM_ENDPOINT}?${params}`, { signal });
+  if (!res.ok) throw new Error(`Open-Meteo returned HTTP ${res.status}`);
+  /** @type {{ results?: any[] }} */
+  const json = await res.json();
+  const seen = new Set();
+  const out = [];
+  for (const r of json.results ?? []) {
+    const code = String(r.feature_code ?? '');
+    if (!code.startsWith('PPL') || OM_SKIP_CODES.has(code)) continue;
+    if (!Number.isFinite(r.latitude) || !Number.isFinite(r.longitude)) continue;
+    const label = buildPlaceLabel(r.name, shortRegion(r.admin1), r.country);
+    if (!label || seen.has(label)) continue;
+    seen.add(label);
+    out.push({ label, latitude: r.latitude, longitude: r.longitude });
+    if (out.length === 6) break;
+  }
+  return out;
+}
+
+// GeoNames' localized region names carry their formal prefix ("Comunidad
+// Autónoma de Madrid", "Departamento de Amazonas"): trim it so the label reads
+// like the rest of the app (and a region equal to the city then drops out:
+// "Madrid, Comunidad Autónoma de Madrid, España" → "Madrid, España").
+const REGION_PREFIX = /^(comunidad aut[oó]noma( de la| del| de)?|principado de|regi[oó]n de|estado de|departamento( de| del)?|provincia( de| del)?)\s+/i;
+/** @param {string | undefined} name */
+const shortRegion = (name) => (name ? name.replace(REGION_PREFIX, '') : name);
+
+/**
+ * The Photon path (fallback), with its Spanish rescues.
+ * @param {string} query
+ * @param {AbortSignal} [signal]
+ * @param {string} [lang]
+ * @returns {Promise<Place[]>}
+ */
+async function searchPhoton(query, signal, lang) {
   const places = await rawSearch(query, signal, PHOTON_LANGS.has(lang) ? lang : undefined);
 
   // Spanish rescues: named lookups that Photon won't surface on its own, flagged
