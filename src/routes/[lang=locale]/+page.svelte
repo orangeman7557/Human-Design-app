@@ -1929,6 +1929,9 @@
     letter-spacing: 0.06em;
     color: var(--text-muted);
     margin: 0;
+    /* One line always: the search field gives up the room (2026-12-10). */
+    white-space: nowrap;
+    flex: none;
   }
   .io-btn {
     position: relative;
