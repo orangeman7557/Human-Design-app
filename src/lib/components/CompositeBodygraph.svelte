@@ -285,7 +285,9 @@
         {@const dim = centerDim(m.c)}
         {@const fill = dim ? dimColor(m.fill) : m.fill}
         {@const stroke = hl ? (m.defined ? GOLD : '#ffffff') : m.glow ? (dim ? dimColor(GOLD) : GOLD) : m.defined ? 'none' : UNDEF_STROKE}
-        {@const sw = hl ? 6 : m.glow ? 5 : 3}
+        <!-- Centres with a halo also get a clear gold rim (2026-12-10), so the
+             mark doesn't vanish when the halo breathes out. -->
+        {@const sw = hl ? 6 : m.glow ? 8 : 3}
         {@const filter = m.glow && !dim ? `url(#${uid}-gold)` : undefined}
         {#if s.type === 'rect'}
           <rect x={pos.x - s.w / 2} y={pos.y - s.h / 2} width={s.w} height={s.h} rx="11"

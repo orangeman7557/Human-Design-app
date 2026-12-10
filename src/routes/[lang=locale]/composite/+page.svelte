@@ -198,7 +198,7 @@
     revealedEl = el;
     // The first tap also lights the element on the bodygraph, as a hover
     // does with a mouse (bug 2026-12-10: nothing happened on touch).
-    if (hlFor[kind]) hover = hlFor[kind](key);
+    if (hlFor[kind]) hover = hlFor[kind](key, side);
   }
   $effect(() => {
     const onDown = (e) => {
@@ -239,8 +239,21 @@
       return { centers: [CENTER_BY_GATE[g1], CENTER_BY_GATE[g2]], gates: [g1, g2], channels: [`${g1}-${g2}`] };
     },
     gate: (g) => ({ centers: [CENTER_BY_GATE[Number(g)]], gates: [Number(g)], channels: [] }),
-    center: (c) => ({ centers: [c], gates: [], channels: [] })
+    center: (c) => ({ centers: [c], gates: [], channels: [] }),
+    // Definitions light their islands, like the individual chart: the
+    // composite's on the «Juntas» value, each person's on their chip.
+    compDefinition: () => islands(comp),
+    definition: (_key, side) => islands(side === 'a' ? chartA : side === 'b' ? chartB : null)
   };
+  function islands(ch) {
+    if (!ch) return null;
+    const pairs = ch.activeChannels ?? ch.channels?.map((c) => c.gates) ?? [];
+    return { centers: [...ch.definedCenters], gates: pairs.flat(), channels: pairs.map((p) => p.join('-')) };
+  }
+  function hoverDefinition(side) {
+    if (isTouch()) return;
+    hover = side ? hlFor.definition(null, side) : hlFor.compDefinition();
+  }
   function hoverChannel(g1, g2) {
     if (isTouch()) return;
     hover = hlFor.channel(`${g1}-${g2}`);
@@ -576,7 +589,7 @@
   {@const ch = s === 'a' ? chartA : chartB}
   <section class="card centers-card {s}">
     <h2 class="ch2">
-      <button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length} → {comp.definedCenters.length})</button>
+      <button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'center')}>{tr('composite.centers')} ({ch.definedCenters.length}→{comp.definedCenters.length})</button>
     </h2>
     <div class="center-list">
       {#each CENTERS as c}
@@ -592,7 +605,7 @@
         >{LBL.center[c] ?? c}</button>
       {/each}
     </div>
-    <button type="button" class="def-chip" onclick={(e) => tapInfo(e, 'definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
+    <button type="button" class="def-chip" onmouseenter={() => hoverDefinition(s)} onmouseleave={unhover} onclick={(e) => tapInfo(e, 'definition', ch.definition, s)}>{LBL.definition[ch.definition] ?? ch.definition}</button>
   </section>
 {/snippet}
 
@@ -713,7 +726,7 @@
           </div>
           <div class="row">
             <button type="button" class="k" onclick={(e) => tapInfo(e, 'compDefinition', 'all')}>{tr('composite.compDefinition')}</button>
-            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>{shortDef(comp.definition)}</button>
+            <button type="button" class="v" onmouseenter={() => hoverDefinition(null)} onmouseleave={unhover} onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>{shortDef(comp.definition)}</button>
           </div>
           <div class="row">
             <button type="button" class="k" onclick={(e) => tapInfo(e, 'compTheme', 'all')}>{tr('composite.theme')}</button>
