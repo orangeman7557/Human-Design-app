@@ -448,6 +448,8 @@ export default {
       'This report is a first impression of your Human Design. To go deeper, use the “Learn More Using AI” option, where you have a suggested prompt that asks your AI for a full, well-grounded report on your chart. The link at the end of the prompt carries all your chart data, so there is nothing to add; if you like, you can edit the prompt to focus it on what interests you most.',
     pdfDefined: 'DEFINED',
     pdfOpen: 'UNDEFINED',
+    pdfLinkTitle: 'YOUR CHART ON HDCHART.APP',
+    pdfLinkBody: 'Open this link to come back to your interactive chart. You can also use it to share your chart with your AI: it carries all your chart data.',
     showPrompt: 'View/edit prompt',
     hidePrompt: 'Hide Prompt'
   },

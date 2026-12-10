@@ -241,6 +241,20 @@
     </nav>
 
     <div class="body" bind:this={bodyEl} role="presentation" onclick={navFromEvent} onkeydown={onContentKeydown}>
+      {#if chart?.meta?.birth?.timeUnknown}
+        <!-- Same note (and gold triangle) the chart page shows under the birth
+             line, so an unknown time is flagged before any personal claim. -->
+        <p class="time-notice">
+          <svg class="warn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"
+            ><path d="M8 1.5 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path
+              d="M8 6v3.6"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            /><circle cx="8" cy="11.6" r="0.9" fill="currentColor" /></svg
+          >{t('chart.timeUnknownNote')}
+        </p>
+      {/if}
       {#each sections as s}
         <section id={`report-${s.id}`}>
           <h3>{s.title}</h3>
@@ -481,6 +495,25 @@
   }
   .close:hover {
     color: var(--text);
+  }
+  .time-notice {
+    margin: 0 0 1.2rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--accent-soft);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  /* Not the ⚠ character: iOS draws it as a yellow emoji (same as the chart page). */
+  .warn-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.35em;
+    vertical-align: -0.12em;
+    color: var(--accent);
   }
   .toc {
     display: flex;
