@@ -48,6 +48,11 @@
   let searchError = $state(false);
   // Keyboard-highlighted result (-1 = none); ArrowUp/Down move it, Enter picks it.
   let activeIndex = $state(-1);
+  // Query whose search fully finished (fallback included): "no results" is only
+  // shown for it, never while typing, debouncing or waiting on a newer search.
+  let searchedFor = $state('');
+  // Bumped on every keystroke so a late answer for an older query is dropped.
+  let seq = 0;
 
   /** @type {AbortController | null} */
   let inflight = null;
@@ -71,6 +76,7 @@
     activeIndex = -1;
 
     if (debounce) clearTimeout(debounce);
+    const mine = ++seq;
 
     const trimmed = query.trim();
 
@@ -78,6 +84,7 @@
       if (inflight) inflight.abort();
       loading = false;
       results = EGG_PLACES;
+      searchedFor = trimmed;
       return;
     }
 
@@ -88,23 +95,27 @@
       return;
     }
 
+    // "Searching…" from the first keystroke, through the debounce, until this
+    // query's search settles.
+    loading = true;
     debounce = setTimeout(async () => {
       if (inflight) inflight.abort();
-      inflight = new AbortController();
-      loading = true;
+      const ctrl = new AbortController();
+      inflight = ctrl;
       try {
-        results = await searchPlaces(trimmed, inflight.signal, lang);
+        const found = await searchPlaces(trimmed, ctrl.signal, lang);
+        if (mine !== seq) return;
+        results = found;
         searchError = false;
         activeIndex = -1;
       } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          console.error('Place search failed', err);
-          results = [];
-          searchError = true;
-        }
-      } finally {
-        loading = false;
+        if (mine !== seq || (err && err.name === 'AbortError')) return;
+        console.error('Place search failed', err);
+        results = [];
+        searchError = true;
       }
+      searchedFor = trimmed;
+      loading = false;
     }, 300);
   }
 
@@ -153,6 +164,9 @@
   // Clear button (shown while editing): wipe the field and any confirmed
   // place, then keep focus so the user can type a fresh search.
   function clear() {
+    seq++;
+    if (debounce) clearTimeout(debounce);
+    loading = false;
     query = '';
     value = null;
     results = [];
@@ -215,12 +229,12 @@
     </svg>
   {/if}
 
-  <span class="hint" class:warn={!loading && (searchError || (query.length >= 3 && results.length === 0 && !value))}>
+  <span class="hint" class:warn={!loading && (searchError || (searchedFor === query.trim() && query.trim().length >= 3 && results.length === 0 && !value))}>
     {#if loading}
       {tr('city.searching')}
     {:else if searchError}
       {tr('city.searchError')}
-    {:else if !value && query.length >= 3 && results.length === 0}
+    {:else if !value && searchedFor === query.trim() && query.trim().length >= 3 && results.length === 0}
       {tr('city.noResults')}
     {:else}
       &nbsp;
