@@ -306,9 +306,9 @@ export default {
     infoOf: 'Info: {name}',
     moreCross: 'More about this incarnation cross',
     // Split around the info-dot glyph, which is rendered as the icon itself.
-    infoHintA: 'Tap any element of the chart, then tap ',
-    infoHintB: ' for more information.',
-    infoHintC: 'New to Human Design? Open the \u2630 menu at the top right and choose \u201cInitial Report\u201d \u2014 it is a good place to start.'
+    startHint:
+      'New to Human Design? Start with [your initial report](section:start). And whenever you want to go deeper, [take your chart to your AI](section:handoff) and ask it anything.',
+    startHintNever: "Don't show again"
   },
 
   storage: {
@@ -444,7 +444,7 @@ export default {
     tagOpen: 'Undefined',
     learnMore: 'Learn More',
     closingNote:
-      'This report is a first impression. To go deeper into whatever interests you most, take your chart to your AI: the prompt already carries your essential data; complete it with whatever you want to explore.',
+      'This report is a first impression of your Human Design. To go deeper, use the “Learn More Using AI” option, where you have a suggested prompt that asks your AI for a full, well-grounded report on your chart. The link at the end carries all your chart data, so there is nothing to add; if you like, you can edit the prompt to focus it on what interests you most.',
     pdfDefined: 'DEFINED',
     pdfOpen: 'UNDEFINED',
     showPrompt: 'View/edit prompt',
