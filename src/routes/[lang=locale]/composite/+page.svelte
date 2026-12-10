@@ -489,8 +489,17 @@
     sharing = true;
     actionError = null;
     track('share');
+    // The image is always the «Juntas» view with every planet listed
+    // (2026-12-10); the screen goes back to what it showed afterwards.
+    const viewBefore = view;
+    const shownBefore = showAllPlanets;
+    view = 'together';
+    showAllPlanets = true;
+    clearReveal();
     try {
       await tick();
+      // Let the bodygraph's halos settle in the new view before cloning.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const blob = await Promise.race([
         toBlob(captureEl, {
           backgroundColor: '#0b0b0d',
@@ -510,6 +519,8 @@
     } catch (e) {
       actionError = tr('chart.errDownload', { msg: e instanceof Error ? e.message : String(e) });
     } finally {
+      view = viewBefore;
+      showAllPlanets = shownBefore;
       sharing = false;
     }
   }
@@ -588,8 +599,8 @@
         {#each planetsShown as pl}
           <tr>
             <td class="planet"><button type="button" class="pl-btn" title={LBL.planet?.[pl] ?? pl} onclick={(e) => tapInfo(e, 'planet', pl)}><span class="psym">{PLANET_SYMBOLS[pl]}</span><span class="pname">{LBL.planet?.[pl] ?? pl}</span></button></td>
-            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.personality[pl].gate)} onclick={(e) => tapInfo(e, 'gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}.{ch.personality[pl].line}</button></td>
-            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.design[pl].gate)} onclick={(e) => tapInfo(e, 'gate', ch.design[pl].gate)}>{ch.design[pl].gate}.{ch.design[pl].line}</button></td>
+            <td><span class="act" class:hl={hover?.gates.includes(ch.personality[pl].gate)}><button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}</button>.<button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'profile', String(ch.personality[pl].line))}>{ch.personality[pl].line}</button></span></td>
+            <td><span class="act" class:hl={hover?.gates.includes(ch.design[pl].gate)}><button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'gate', ch.design[pl].gate)}>{ch.design[pl].gate}</button>.<button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'profile', String(ch.design[pl].line))}>{ch.design[pl].line}</button></span></td>
           </tr>
         {/each}
       </tbody>
@@ -601,7 +612,8 @@
   </section>
 {/snippet}
 
-<main bind:this={captureEl}>
+<main bind:this={captureEl} class:capturing={sharing}>
+  <div class="export-brand" aria-hidden="true">HDchart.app</div>
   <header>
     <button class="back" onclick={back} aria-label={tr('chart.back')}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
@@ -1510,20 +1522,49 @@
   }
   .side-dot.personality { background: #ffffff; }
   .side-dot.design { background: #e84672; }
+  /* Gate and line are two buttons (each opens its own drawer), lit
+     separately under the pointer; the hover highlight rings the pair. */
+  .act {
+    display: inline-block;
+    padding: 0.05rem 0.35rem;
+    margin: 0 -0.35rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+  }
+  .act.hl {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
   .act-btn {
     background: none;
     border: none;
-    padding: 0.1rem 0.2rem;
-    margin: 0 -0.2rem;
-    border-radius: 5px;
-    color: var(--text);
+    padding: 0;
+    color: inherit;
     font: inherit;
     cursor: pointer;
   }
-  .act-btn:hover,
-  .act-btn.hl {
-    background: var(--accent-soft);
+  .act-btn:hover {
     color: var(--accent);
+  }
+  /* Personality and Design centred in their columns; on a phone the whole
+     box centres too, the planet column keeping its names left-aligned. */
+  .acts th:nth-child(2),
+  .acts th:nth-child(3),
+  .acts td:nth-child(2),
+  .acts td:nth-child(3) {
+    text-align: center;
+    padding-left: 0.6rem;
+  }
+  @media (max-width: 679px) {
+    .acts .ch2,
+    .acts .acts-head {
+      text-align: center;
+      justify-content: center;
+    }
+    .acts table {
+      margin: 0 auto;
+    }
   }
   .show-more {
     display: block;
@@ -1549,6 +1590,39 @@
   }
   .foot-link {
     color: inherit;
+  }
+
+  /* PNG export, as on the individual chart: the site name on top and the
+     title centred. The chrome is hidden in the live DOM too, so the clone
+     doesn't keep the width the buttons took. */
+  .export-brand {
+    display: none;
+  }
+  main.capturing .export-brand {
+    display: block;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+  main.capturing header .back,
+  main.capturing header .menu-wrap,
+  main.capturing .pencil {
+    display: none;
+  }
+  main.capturing header {
+    justify-content: center;
+  }
+  main.capturing h1 {
+    flex: none;
+  }
+  main.capturing .show-more {
+    display: none;
+  }
+  main.capturing {
+    padding-bottom: 1.25rem;
   }
 
   .scrim {

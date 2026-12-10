@@ -621,6 +621,16 @@
   }
 
   async function captureBlob({ summaryOnly = false } = {}) {
+    // The PNG carries every planet, as if "Mostrar más" were open (2026-12-10).
+    const shownBefore = showAllPlanets;
+    showAllPlanets = true;
+    try {
+      return await captureBlobInner(summaryOnly);
+    } finally {
+      showAllPlanets = shownBefore;
+    }
+  }
+  async function captureBlobInner(summaryOnly) {
     // Wait for the .capturing class (set via `sharing`) to reach the DOM
     // before cloning, so the export-only centring is picked up.
     await tick();
@@ -2137,6 +2147,8 @@
      the title left of centre (bug found 2026-07-06). */
   main.capturing .back,
   main.capturing .menu-wrap,
+  main.capturing .pencil,
+  main.capturing .show-more,
   main.capturing .info-hint {
     display: none;
   }
