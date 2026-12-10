@@ -1,6 +1,6 @@
 {
   "name": "human-design-chart-app",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "Source-available PWA for calculating, saving, and consulting Human Design charts. Free for any noncommercial use.",
   "license": "SEE LICENSE IN LICENSE",
   "private": false,
