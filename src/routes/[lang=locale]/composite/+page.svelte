@@ -1139,13 +1139,15 @@
     border-radius: var(--radius);
     padding: 0.45rem 0.6rem;
   }
+  /* Less room above the titles (author, 2026-12-10). */
   .wide.card {
-    padding: 0.8rem 0.9rem;
+    padding: 0.55rem 0.9rem 0.8rem;
   }
   .side-card,
   .centers-card {
     height: 100%;
     border-top-width: 2px;
+    padding-top: 0.3rem;
   }
   .side-card.a,
   .centers-card.a { border-top-color: var(--comp-a); }
@@ -1521,7 +1523,7 @@
   }
   .acts {
     border-top-width: 2px;
-    padding: 0.8rem 0.9rem;
+    padding: 0.55rem 0.9rem 0.8rem;
   }
   .acts.a { border-top-color: var(--comp-a); }
   .acts.b { border-top-color: var(--comp-b); }
