@@ -38,7 +38,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [x] **HD-2a** ✔ · S · Se resolvió corrigiendo los desfases anteriores a 1970 de forma invisible (`localToUtc` en `timezone.js`) en vez de mostrar la zona y el desfase y dejar corregirlos. Quedan sin corregir Luxemburgo, Mónaco y zonas de África/Caribe. Las reglas de las cinco zonas se cotejaron una a una con el fichero `backzone` oficial de la base tz (2026-11-13): coinciden todas. — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **UX-3** · S · **Objetivos táctiles** a 44 px sin cambiar el dibujo, empezando por la «i» (17×17), «¿Qué es el Diseño Humano?», «Hora desconocida» y el pie. (nota: no todos llegan a 44 px; las «i» quedan en 30–44) — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **UX-1** · M · **Números de puerta** legibles en móvil (~6 px; contraste 2,5:1 sobre rojo, 1,3:1 sobre la Raíz): número claro con halo en centros oscuros o fuente de 8–9 px. (nota: contraste corregido en ámbar y rojo, tamaño de 17 a 19; siguen siendo pequeños) — hecho 2026-11-13, validado por el autor 2026-12-09
-- [x] **MKT-1** · S · *(lo hace el autor)* Alta en **Search Console y Bing Webmaster**, enviar sitemap, pedir indexación de `/en` y `/es`. — hecho por el autor 2026-12-09 (Search Console aún decía «No se ha podido obtener» el sitemap el mismo día: normal en una propiedad nueva; revisar en unos días)
+- [x] **MKT-1** · S · *(lo hace el autor)* Alta en **Search Console y Bing Webmaster**, enviar sitemap, pedir indexación de `/en` y `/es`. — hecho por el autor 2026-12-09; sitemaps comprobados como correctos en Search Console y Bing por el autor el 2026-12-10
 - [x] **MKT-3** ✔ · S · En español, **título/H1/descripción con «Diseño Humano»** (hoy dicen «Human Design»). (el H1 se queda en «Human Design Chart», nombre de la app: decisión del autor 2026-12-09) — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **COD-9** ✔ · S–M · **Adelgazar la documentación de trabajo** (TASKS 1.206 líneas, BACKLOG 1.979): versión vigente corta + archivo; CLAUDE.md al día (no menciona `/api/stat`, `/stats`, `lib/analytics.js`) y sin mandar leerlo todo cada sesión. — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **PRO-1** · S · Cerrar la decisión de Play Store (ver arriba). (Play Store aparcada) — hecho 2026-11-13, validado por el autor 2026-12-09
@@ -46,7 +46,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 ## 2. Siguiente
 
 **Rigor HD**
-- [x] **HD-D** · S · Detalle de la definición: qué centros forman cada grupo y qué puertas cerrarían la partición. (panel reordenado: grupos como «Grupo 1:» + chips, explicación del puente, «Puertas puente» en gris, frase de cierre «no es una carencia» —nueva también en triple y cuádruple— y las cinco definiciones; en escritorio el texto «Definición split» abre el panel) — hecho 2026-12-09, pendiente de validación del autor
+- [x] **HD-D** · S · Detalle de la definición: qué centros forman cada grupo y qué puertas cerrarían la partición. (panel reordenado: grupos como «Grupo 1:» + chips, explicación del puente, «Puertas puente» en gris, frase de cierre «no es una carencia» —nueva también en triple y cuádruple— y las cinco definiciones; en escritorio el texto «Definición split» abre el panel) — hecho 2026-12-09, validado por el autor (1.5.8)
 - [ ] **HD-3** · S–M · Aviso de «sensible a la hora»: recalcular a ±5 min y marcar lo que cambia (22,6 % de las cartas cambia alguna puerta o línea).
 - [ ] **HD-4** ✔ · S · Horas ambiguas o inexistentes por cambio de hora: preguntar en vez de elegir en silencio.
 - [ ] **HD-6** · S · Sustituir `tz-lookup` (2020) por una versión mantenida + test de ciudades fronterizas.
@@ -58,7 +58,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **UX-5** · M · Carta para novatos: frase en llano arriba, «En tu carta: definido/indefinido» al abrir un centro, encabezados claros en Activaciones.
 - [ ] **UX-6** · S · Cabecera compacta fija (volver + ☰) y confirmación de guardado que no tape el título.
 - [ ] **UX-8** · S · Ciudades en el idioma de la ruta y sin duplicar ciudad/provincia. — hecha 2026-11-13 la deduplicación ciudad/provincia; queda pedir a Photon el idioma de la ruta
-- [x] **UX-4** ⚠ · S · Nombre accesible de la «i» («Información: Garganta») y marca en la chip del tipo propio. *(Abrir el drawer al primer toque discrepa de la decisión de la 1.5.5.)* — hecha 2026-11-13 la parte de accesibilidad (nombre accesible «Información: X»); 2026-12-09: ✓ en la chip del tipo propio, sin frase debajo (decisión del autor), pendiente de validación del autor
+- [x] **UX-4** ⚠ · S · Nombre accesible de la «i» («Información: Garganta») y marca en la chip del tipo propio. *(Abrir el drawer al primer toque discrepa de la decisión de la 1.5.5.)* — hecha 2026-11-13 la parte de accesibilidad (nombre accesible «Información: X»); 2026-12-09: ✓ en la chip del tipo propio, sin frase debajo (decisión del autor), validado por el autor (1.5.8)
 - [ ] **UX-7** · S · Errores del formulario en línea, no con la burbuja nativa.
 - [x] **UX-9** · S · No pintar «aún no hay cartas» hasta que responda la base de datos. — hecho 2026-11-13, validado por el autor 2026-12-09
 - [x] **UX-10** · S · Regla global de movimiento reducido; auditar `outline: none`. — hecho 2026-11-13, validado por el autor 2026-12-09
@@ -81,7 +81,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **COD-5** · S · Contadores anónimos de error en la analítica propia.
 - [ ] **COD-3** ✔ · S · Avisar cuando la copia en cookie se llena (~11 KB); medir el techo real.
 - [x] **COD-2** · S · Una única `validateBirth()` para importar, enlace, bóveda y formulario. — hecho 2026-11-13, validado por el autor 2026-12-09
-- [x] **PRO-7** · S · Frase en la política sobre los datos que viajan en el enlace compartido. *(Aceptado a propósito el 2026-07-22; reabierto por el autor el 2026-12-09.)* — hecho 2026-12-09 (punto «Compartir tu carta» en /privacy, es y en), pendiente de validación del autor
+- [x] **PRO-7** · S · Frase en la política sobre los datos que viajan en el enlace compartido. *(Aceptado a propósito el 2026-07-22; reabierto por el autor el 2026-12-09.)* — hecho 2026-12-09 (punto «Compartir tu carta» en /privacy, es y en), validado por el autor (1.5.8)
 
 ## 3. Más adelante — solo con ganas o con datos que lo pidan
 
@@ -89,7 +89,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **Fase 9 — Tránsitos** · M · Único motivo real para volver a la app.
 - [x] **Fase 8 — Carta compuesta**, versión mínima · M–L. — hecha y en producción como 1.6.0 el 2026-12-10
   - Idea para probar (autor, 2026-12-10, aún sin hacer): en escritorio, poner los subtipos de canales de la compuesta (electromagnéticos, compañía, dominio, compromiso) en columnas en vez de en filas, para aprovechar mejor el espacio.
-  - [x] (autor, 2026-12-10) En el diálogo «Crear carta compuesta», el desplegable del filtro (embudo) se cierra al pinchar fuera o en otro sitio (y con Escape, antes que el diálogo). — hecho en staging el 2026-12-10
+  - [x] (autor, 2026-12-10) En el diálogo «Crear carta compuesta», el desplegable del filtro (embudo) se cierra al pinchar fuera o en otro sitio (y con Escape, antes que el diálogo). — hecho y en producción en la 1.6.1 (2026-12-10)
 - [ ] **HD-2b** · M · Lo que queda de HD-2: corregir de verdad las zonas pre-1970 aún sin corregir (Luxemburgo, Mónaco, África/Caribe) con tabla de excepciones o tiempo medio local. Las reglas se pueden tomar del fichero `backzone` oficial de la base tz, como se hizo para cotejar las cinco zonas ya corregidas.
 - [ ] **COD-4** ✔ · L · Trocear los ficheros gigantes (carta 2.785 líneas, home 2.296) de forma oportunista, al tocar cada zona.
 - [ ] **COD-T** · M · Cinco tests de más red (ver `codigo.md`).
