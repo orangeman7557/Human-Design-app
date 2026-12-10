@@ -28,8 +28,3 @@ import { t, getLocale } from './index.svelte.js';
 export function routeT() {
   return (key, params) => t(key, params, page.params?.lang ?? getLocale());
 }
-
-/** The current route's language code (module locale when there is no segment). */
-export function routeLocale() {
-  return page.params?.lang ?? getLocale();
-}
