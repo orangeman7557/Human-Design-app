@@ -191,7 +191,7 @@
 
 {#if open && chart}
   <div class="scrim" onclick={onclose} role="presentation" transition:fade={{ duration: 150 }}></div>
-  <aside class="report" role="dialog" aria-modal="true" aria-label={t('reportUi.eyebrow')} use:focusTrap use:scrollLock transition:fly={{ y: 30, duration: 220 }}>
+  <div class="report" role="dialog" aria-modal="true" aria-label={t('reportUi.eyebrow')} use:focusTrap use:scrollLock transition:fly={{ y: 30, duration: 220 }}>
     <header>
       <div>
         <div class="eyebrow">{t('reportUi.eyebrow')}</div>
@@ -373,7 +373,7 @@
         {/if}
       </section>
     </div>
-  </aside>
+  </div>
 {/if}
 
 <style>
