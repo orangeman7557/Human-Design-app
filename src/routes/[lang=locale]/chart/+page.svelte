@@ -291,6 +291,10 @@
   // Desktop: one mouseover per card decides whether the pointer sits on an
   // inner element (data-inner-key → show only its specific "i") or on the card
   // body (show only the card's concept "i") — never both at once.
+  // Hover only previews the "i" (the cards carry `svelte-ignore
+  // a11y_mouse_events_have_key_events` for that reason): there is nothing to
+  // mirror on focus. Keyboard access to these drawers is a known gap, logged in
+  // BACKLOG § "Deuda conocida" (accesibilidad sin teclado).
   function cardOver(e, id) {
     if (isTouch()) return;
     const inner = e.target.closest('[data-inner-key]');
@@ -1252,6 +1256,7 @@
       <!-- Bodygraph label + concept "i". Absolute over the head on desktop;
            on mobile it rides the graph's empty top-left corner (see the
            media query) so it doesn't push the graph down. -->
+      <!-- svelte-ignore a11y_mouse_events_have_key_events -->
       <div
         class="bg-title-zone"
         role="presentation"
@@ -1270,7 +1275,9 @@
           </span>
         </span>
       </div>
+      <!-- svelte-ignore a11y_mouse_events_have_key_events -->
       <div class="overlay left">
+        <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="card type-card"
           role="presentation"
@@ -1305,6 +1312,7 @@
           </div>
           {@render dayAlsoLine('type')}
         </div>
+        <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="card"
           role="presentation"
@@ -1328,6 +1336,7 @@
               data-info-cat="strategy" data-info-kind="strategy" data-info-key={chart.strategy}
             ><InfoDot active={infoIsOpen('strategy', chart.strategy)} label={tr('chart.moreStrategy')} /></span>{/if}</span>
         </div>
+        <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="card"
           role="presentation"
@@ -1357,6 +1366,7 @@
              Authority because they close that chain — type → strategy →
              authority → "how do I know I'm getting it right?". -->
         {#if signalNames}
+          <!-- svelte-ignore a11y_mouse_events_have_key_events -->
           <div
             class="card"
             role="presentation"
@@ -1391,6 +1401,7 @@
               ><InfoDot active={infoIsOpen('signal', chart.type)} label={tr('chart.moreSignals')} /></span>{/if}</span>
           </div>
         {/if}
+        <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="card"
           role="presentation"
@@ -1419,6 +1430,7 @@
              (right-aligned) so the long angle name keeps the full width to
              itself; each gate opens its own drawer. -->
         {#if chart.cross}
+          <!-- svelte-ignore a11y_mouse_events_have_key_events -->
           <div
             class="card cross-card"
             role="presentation"
@@ -1459,7 +1471,9 @@
         {/if}
       </div>
 
+      <!-- svelte-ignore a11y_mouse_events_have_key_events -->
       <div class="overlay right">
+        <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="card"
           role="presentation"
@@ -1547,6 +1561,7 @@
 
     <div class="cols">
       <section>
+        <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="info-zone"
           role="presentation"
@@ -1596,6 +1611,7 @@
       </section>
 
       <section>
+        <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="info-zone"
           role="presentation"
@@ -1651,6 +1667,7 @@
     </div>
 
     <section class="activations">
+      <!-- svelte-ignore a11y_mouse_events_have_key_events -->
       <div
         class="info-zone"
         role="presentation"
@@ -2603,9 +2620,6 @@
   .cols .chip.focus {
     box-shadow: 0 0 0 1.5px var(--accent);
   }
-  .cols .chip.soft.focus {
-    box-shadow: 0 0 0 1.5px var(--text-muted);
-  }
   .cols .chip.dimmed {
     opacity: 0.18;
   }
@@ -2834,10 +2848,6 @@
     .cols {
       grid-template-columns: 1fr;
     }
-  }
-  .chip.soft {
-    opacity: 0.8;
-    color: var(--text);
   }
 
   .act {

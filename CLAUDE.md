@@ -45,9 +45,10 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 │   ├── plan-mejora.md       ← lista de trabajo viva (revisión global nov 2026)
 │   ├── revision-2026-11/    ← los seis informes de la revisión (código, HD, UX, textos, marketing, producto)
 │   ├── archivo/             ← histórico congelado de TASKS y BACKLOG hasta 2026-11 (grep)
-│   ├── fase-m-multilingue.md · informe-inicial.md · referencias del bodygraph
-├── package.json · svelte.config.js · vite.config.js · vitest.config.js · wrangler.jsonc
-├── static/              ← manifest.webmanifest, favicon.svg + iconos PNG + og-image.png, robots.txt, sitemap.xml
+│   ├── fase-m-multilingue.md · fase-8-carta-compuesta.md · informe-inicial.md · referencias del bodygraph
+│   ├── mockups/fase-8/      ← capturas del mockup de la carta compuesta
+├── package.json · svelte.config.js · vite.config.js (alias de los opcionales de jsPDF) · vitest.config.js · wrangler.jsonc
+├── static/              ← manifest.webmanifest, favicon.svg + iconos PNG + og-image.png, sitemap.xml, _headers
 └── src/
     ├── app.html · app.css ← shell HTML · tokens CSS globales (:root)
     ├── service-worker.js ← precache del shell + offline básico (Fase L)
@@ -60,12 +61,15 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
     │   ├── api/         ← endpoints del Worker (sin idioma): /api/backup (bóveda-cookie), /api/love (contador),
     │   │                  /api/stat (escritura de analítica propia, KV) y /api/stats (lectura; solo en hosts staging)
     │   ├── stats/       ← panel de uso (`+page.svelte`); solo responde en staging, en producción muestra «no disponible»
+    │   ├── robots.txt/  ← robots dinámico: producción invita a los crawlers, staging los bloquea
     │   └── [lang=locale]/   ← TODAS las páginas cuelgan del idioma (/en/…, /es/…)
     │       ├── +layout.js · +page.js ← activa el locale · la home se prerenderiza por idioma (SEO)
     │       ├── +page.svelte ← pantalla 1: formulario de nacimiento
     │       ├── privacy/     ← política de privacidad (prerenderizada, Fase L)
-    │       └── chart/
-    │           └── +page.js · +page.svelte ← datos de sessionStorage (SPA puro) · pantalla 2: bodygraph + resumen
+    │       ├── chart/
+    │       │   └── +page.js · +page.svelte ← datos de sessionStorage (SPA puro) · pantalla 2: bodygraph + resumen
+    │       └── composite/
+    │           └── +page.js · +page.svelte ← carta compuesta de dos cartas guardadas (Fase 8)
     └── lib/
         ├── i18n/          ← motor multiidioma (Fase M; ver docs/fase-m-multilingue.md)
         │   ├── locales.js · index.svelte.js ← FUENTE ÚNICA de idiomas (la usa el Worker) · locale activo + t(clave, params, locale?)
@@ -77,25 +81,31 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
         │   ├── ephemeris.js           ← cálculo astronómico (Julian Day, longitudes planetarias)
         │   ├── gates.js               ← longitud eclíptica → puerta HD + línea (1-6)
         │   ├── chart.js               ← orquestador principal: birth data → objeto chart completo
+        │   ├── birth.js               ← validación única de los datos de nacimiento (COD-2)
+        │   ├── composite.js           ← carta compuesta: unión de puertas, tipo, definición, tema de conexión, clases de canal (Fase 8)
+        │   ├── composite-link.js · composite-json.js ← enlace compartible de la compuesta · su JSON para IA (lo embebe el Worker)
         │   ├── bodygraph-geometry.js  ← coordenadas SVG: centros, formas, posiciones de las 64 puertas
         │   ├── prompts.js             ← genera los prompts para la IA del usuario (handoff, Fase 6)
         │   ├── report.js              ← ensambla el informe inicial desde el chart (Fase 7)
         │   ├── report-pdf.js          ← maqueta el informe en PDF con jsPDF (import diferido)
+        │   ├── pdf-optional-stub.js   ← sustituto de html2canvas/canvg/DOMPurify (opcionales de jsPDF que no se usan; alias en vite.config.js)
         │   ├── share-link.js          ← codifica/decodifica el enlace compartible (`/chart?…`, claves terse, validación)
         │   ├── profile-json.js        ← perfil calculado como JSON/texto legible por IA (lo embebe el Worker en el enlace compartido)
         │   ├── day-range.js           ← modo hora desconocida: las 48 cartas posibles del día y lo estable/variable (HD-1)
-        │   └── content/               ← textos propios por idioma (es.js base; en.js = deep-merge sobre es) + accesores (index.js): conceptos, tipos, centros, 64 puertas, informe
+        │   └── content/               ← textos propios por idioma (es.js base; en.js = deep-merge sobre es) + accesores (index.js): conceptos, tipos, centros, 64 puertas, informe;
+        │                                 composite-info.js (drawers y prompts de la compuesta) y labels*.js (etiquetas por defecto)
         ├── geo/
-        │   ├── geocoder.js · place.js ← Open-Meteo + Photon de reserva (typeahead, debounce, abort, dedup) · etiqueta "ciudad, país"
+        │   ├── geocoder.js · place.js ← Open-Meteo (4 s) + Photon de reserva (7 s), sin rescates propios desde la 1.6.3 · etiqueta "ciudad, país"
         │   └── timezone.js   ← timezone por coordenadas; `localToUtc` corrige además desfases anteriores a 1970 (HD-2)
         ├── db/
-        │   ├── charts.js     ← persistencia local (IndexedDB vía Dexie)
+        │   ├── charts.js     ← persistencia local (IndexedDB vía Dexie): cartas, compuestas y etiquetas
         │   └── backup.js     ← formato de la bóveda-cookie (lista guardada comprimida, cookie-safe)
         ├── ai/handoff.js     ← deep-links a IAs + preferencia (sin API)
         ├── pwa/install.svelte.js ← captura beforeinstallprompt / detecta iOS ("instalar como app")
         ├── markup.js         ← renderInline: **negrita**/*cursiva*/[enlaces] → HTML (compartido)
-        └── components/        ← Svelte: Bodygraph (SVG), CityAutocomplete, DateField, Dialog, ElementInfo ("i" + handoff IA),
-                                  InitialReport (overlay del informe), InfoDot, About, ReportBug, StorageInfo, WhatIsHD, LangSwitch;
+        └── components/        ← Svelte: Bodygraph y CompositeBodygraph (SVG), CompositeCreate (diálogo de crear compuesta),
+                                  LabelManager, CityAutocomplete, DateField, Dialog (+ dialog.svelte.js), ElementInfo ("i" + handoff IA),
+                                  InitialReport (overlay del informe), InfoDot, PencilIcon, About, ReportBug, StorageInfo, WhatIsHD, LangSwitch;
                                   acciones compartidas: focus-trap, scroll-lock, select-on-focus
 ```
 
@@ -139,7 +149,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 
 ## 6. Estado actual del proyecto
 
-Versión en producción: **1.6.2** (2026-12-10). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
+Versión en producción: **1.6.3** (2026-12-10). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
 
 ### Completado
 - **Fases 0-2 (may-jun 2026):** infraestructura (Cloudflare Workers, PWA), cálculo astronómico validado, autocompletado de ciudad + zona horaria (Photon), bodygraph SVG preciso y persistencia local (Dexie).
@@ -153,6 +163,7 @@ Versión en producción: **1.6.2** (2026-12-10). La crónica completa de cada fa
 - **1.6.0 (2026-12-10) — Fase 8, carta compuesta:** dos cartas guardadas → compuesta con vistas A / Juntas / B, tipo, definición y tema de conexión de la pareja, canales electromagnéticos, de compañía, dominio y compromiso, drawers y prompts propios, enlace compartible con JSON para IA. Especificación en `docs/fase-8-carta-compuesta.md`.
 - **1.6.1 (2026-12-10):** ajustes de la compuesta: el filtro de «Crear carta compuesta» se cierra al pinchar fuera, los chips no se desplazan al pasar el ratón y la «i» táctil ya no mueve nada.
 - **1.6.2 (2026-12-10):** aviso de bienvenida nuevo (informe inicial + llevar la carta a la IA), prompt de informe completo para la IA, chips del drawer de centros coloreados en la compuesta, buscador de lugares con Open-Meteo y Photon de reserva (aviso de servicio caído, «Sigo buscando…») y consultas al buscador en `/stats`.
+- **1.6.3 (2026-12-10) — limpieza tras el chequeo de salud del código:** dependencias al día dentro de sus rangos (Kit 2.70, Svelte 5.60), cero avisos de Svelte en el build, fuera el rescate de exónimos y ciudades españolas de Photon (Open-Meteo ya los resuelve), los opcionales de jsPDF que no se usan dejan de empaquetarse y precachearse (~375 kB), textos y funciones sin uso borrados, ramas y worktrees fusionados limpiados. Lo que quedó para después está en `BACKLOG.md` § «Deuda conocida».
 - **Revisión global y plan de mejora (nov 2026):** seis informes en `docs/revision-2026-11/` y lista de trabajo en `docs/plan-mejora.md`. Hecho el 2026-11-13 y validado por el autor el 2026-12-09: COD-1 (enlace con fecha imposible ya no da 500), MKT-3 (título y descripción en español con «Diseño Humano»; el H1 sigue siendo el nombre de la app), HD-2a (desfases pre-1970 corregidos de forma invisible), HD-1 (la hora desconocida se guarda y se avisa en carta, enlace e informe), UX-3 (objetivos táctiles mayores), UX-1 (números de puerta legibles), COD-9 (esta reorganización de la documentación), COD-2 (validación única de datos), UX-9, UX-10 y PRO-1 (Play Store aparcada).
 
 ### Pendiente
@@ -164,6 +175,8 @@ Versión en producción: **1.6.2** (2026-12-10). La crónica completa de cada fa
 ### Deuda técnica conocida
 - El geocoder usa las instancias públicas de **Open-Meteo** (gratis para uso no comercial, 10.000 consultas/día **por IP**) y **Photon** de reserva; válido para bajo tráfico. `/stats` muestra las consultas del día.
 - Algunos comentarios de código aún en español (legado de fases 0/1.1) — se migran al inglés cuando se toca el archivo.
+- **Del chequeo de salud del 2026-12-10 (detalle en BACKLOG § «Deuda conocida»):** duplicación entre la carta y la compuesta (menú ☰, exportar PNG, compartir, pila de drawers); ficheros enormes (carta ~3.100 líneas, home ~2.700, compuesta ~1.900, ElementInfo ~1.500); los dos packs de contenido viajan juntos (~163 kB gzip, el único aviso que queda en el build); sin tests el geocoder, los prompts, los JSON para IA y `hooks.server.js`; y `npm audit` aún marca SvelteKit 2 (avisos que no nos afectan; se cierran al pasar a Kit 3).
+- **Avisos de Svelte en el build: cero desde la 1.6.3** (solo queda el de Vite por el tamaño del bloque de contenido, ver arriba). Los `svelte-ignore` que quedan llevan su motivo al lado; un aviso nuevo es una señal, no ruido.
 - `toBlob()` (html-to-image, exportar PNG/PDF) ya lleva un timeout de 30 s que convierte un cuelgue en error visible (2026-07-22); en navegadores reales funciona.
 - Lo revisado y **aceptado a propósito** en la batería de testeo previa al 1.4 (guardado duplicado, datos personales en la query del enlace compartido, comillas rectas, lector masculino en español…) está en BACKLOG § "QA review before 1.4" — leerlo antes de "descubrirlo" otra vez.
 

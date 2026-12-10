@@ -11,7 +11,6 @@ import { CENTER_BY_GATE, CHANNELS, GATES_BY_CENTER, CENTER_GATE_ORDER, CENTERS, 
 import { getLocale, DEFAULT_LOCALE } from '$lib/i18n/index.svelte.js';
 
 const LANGS = { es, en };
-export const DEFAULT_LANG = DEFAULT_LOCALE;
 // Re-exported so report.js / prompts.js default their `lang` to the active
 // locale from one place (they already import from here).
 export { getLocale };
@@ -279,11 +278,6 @@ function centerFacts(center, lang = getLocale(), chart = null) {
       })
     }
   ];
-}
-
-/** Whether an element has explanatory content (drives the info "i"). */
-export function hasElementInfo(kind, key, lang = getLocale()) {
-  return getElementInfo(kind, key, lang) != null;
 }
 
 /**
@@ -674,7 +668,7 @@ export function getDisplayLabels(lang = getLocale()) {
 }
 
 /** I Ching hexagram name for a gate (gate N ↔ hexagram N), or null. */
-export function getIchingName(gate, lang = getLocale()) {
+function getIchingName(gate, lang = getLocale()) {
   return pack(lang).iching?.[Number(gate)] ?? null;
 }
 

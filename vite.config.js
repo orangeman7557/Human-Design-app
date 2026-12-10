@@ -17,9 +17,15 @@ const fsAllow =
     ? { fs: { allow: [root, mainCheckoutModules] } }
     : {};
 
+// jsPDF's optional dependencies, never used by the report (see the stub).
+const pdfOptionalStub = fileURLToPath(new URL('./src/lib/hd/pdf-optional-stub.js', import.meta.url));
+
 export default defineConfig({
   plugins: [sveltekit()],
   server: fsAllow,
+  resolve: {
+    alias: [{ find: /^(html2canvas|canvg|dompurify)$/, replacement: pdfOptionalStub }]
+  },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version)
   }

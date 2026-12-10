@@ -76,9 +76,9 @@
   let pending = 0;
   let flushTimer;
   let labelTimer;
-  let heartEl;
-  let partyHost;
-  let numEl;
+  let heartEl = $state();
+  let partyHost = $state();
+  let numEl = $state();
 
   const reducedMotion =
     typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;

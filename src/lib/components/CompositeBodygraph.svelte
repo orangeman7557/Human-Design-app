@@ -290,11 +290,13 @@
         {@const sw = hl ? 6 : m.glow ? 8 : 3}
         {@const filter = m.glow && !dim ? `url(#${uid}-gold)` : undefined}
         {#if s.type === 'rect'}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <rect x={pos.x - s.w / 2} y={pos.y - s.h / 2} width={s.w} height={s.h} rx="11"
             {fill} {stroke} stroke-width={sw} {filter} class="center-shape"
             onmouseenter={() => onCenterHover?.(m.c)} onmouseleave={() => onCenterHover?.(null)}
             onclick={(e) => onCenterClick?.(e, m.c)} />
         {:else}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <path d={roundedPolyPath(m.c)} {fill} {stroke} stroke-width={sw} stroke-linejoin="round" {filter} class="center-shape"
             onmouseenter={() => onCenterHover?.(m.c)} onmouseleave={() => onCenterHover?.(null)}
             onclick={(e) => onCenterClick?.(e, m.c)} />
@@ -327,9 +329,14 @@
       {/each}
     </g>
 
+    <!-- Pointer shortcuts: the centres and the chart's gates also have buttons
+         in the lists beside the graph, so these SVG hit areas (and the centre
+         shapes above) stay out of the tab order: 64 gates would swamp it.
+         Hence the svelte-ignores. -->
     {#if onGateClick}
       <g>
         {#each model.gates as g}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
           <circle cx={g.pos.x} cy={g.pos.y} r="15" fill="transparent" class="gate-hit" role="button"
             aria-label={`Gate ${g.g}`}
             onclick={(e) => { e.stopPropagation(); onGateClick(e, g.g); }} />

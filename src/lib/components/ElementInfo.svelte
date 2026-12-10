@@ -356,13 +356,14 @@
 
 {#if open && info}
   <div class="scrim" onclick={onclose} role="presentation" transition:fly={{ duration: 150, opacity: 0 }}></div>
-  <aside
+  <div
     class="panel"
     class:resizing
     class:dragging
     role="dialog"
     aria-modal="true"
     aria-label={info.title}
+    tabindex="-1"
     style:width={wide ? `${panelWidth}px` : null}
     style:transform={dragY ? `translateY(${dragY}px)` : null}
     onpointerdown={dragDown}
@@ -629,7 +630,7 @@
     {#if showPrompt}
       <textarea class="pbox" bind:this={promptEl} bind:value={editedPrompt}></textarea>
     {/if}
-  </aside>
+  </div>
 {/if}
 
 <style>

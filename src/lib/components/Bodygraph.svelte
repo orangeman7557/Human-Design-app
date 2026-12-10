@@ -133,8 +133,10 @@
   }
 
   // ── Activation lookup ──────────────────────────────────────────────────────
-  const persGates = new Set(Object.values(chart.personality).map((a) => a.gate));
-  const desGates  = new Set(Object.values(chart.design).map((a) => a.gate));
+  // Derived, not plain consts, so the drawing follows `chart` if the prop
+  // changes without a remount.
+  const persGates = $derived(new Set(Object.values(chart.personality).map((a) => a.gate)));
+  const desGates  = $derived(new Set(Object.values(chart.design).map((a) => a.gate)));
 
   /** @param {number} gate */
   function gateState(gate) {
@@ -162,7 +164,7 @@
   }
 
   // ── Channel halves (pre-computed) ──────────────────────────────────────────
-  const channelHalves = CHANNELS.map(([g1, g2]) => {
+  const channelHalves = $derived(CHANNELS.map(([g1, g2]) => {
     const s1 = gateState(g1);
     const s2 = gateState(g2);
     const c1 = halfColor(s1);
@@ -182,7 +184,7 @@
       x2: p2.x, y2: p2.y,
       c1, c2, both1, both2, g1, g2, s1, s2,
     };
-  });
+  }));
 
   // "Both" halves: white stripes painted over the red base so the half
   // reads as Personality+Design instead of pure Design. Ratio ~30% white
@@ -190,7 +192,7 @@
   const STRIPE_DASH = '10 22';
 
   // ── Gate render entries (one per gate, all 64) ─────────────────────────────
-  const definedCenterSet = new Set(chart.definedCenters);
+  const definedCenterSet = $derived(new Set(chart.definedCenters));
 
   // Inactive gate numbers on a defined centre, picked per fill by WCAG
   // contrast (the dark purple only reaches 4.5:1 on yellow/green; on amber it
@@ -213,7 +215,7 @@
     root: GATE_TEXT_ON_BROWN
   };
 
-  const gateEntries = Object.entries(GATE_POSITIONS).map(([gateStr, pos]) => {
+  const gateEntries = $derived(Object.entries(GATE_POSITIONS).map(([gateStr, pos]) => {
     const gate = Number(gateStr);
     const state = gateState(gate);
     return {
@@ -221,7 +223,7 @@
       active: state !== 'inactive',
       inDefinedCenter: definedCenterSet.has(CENTER_BY_GATE[gate]),
     };
-  });
+  }));
 </script>
 
 <div class="bodygraph-wrap">
@@ -376,6 +378,7 @@
         {@const cf        = glow && isHl && defined ? 'url(#island-glow)' : undefined}
 
         {#if s.type === 'rect'}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <rect
             x={pos.x - s.w / 2} y={pos.y - s.h / 2}
             width={s.w} height={s.h} rx="11"
@@ -386,6 +389,7 @@
             onclick={(e) => onCenterClick?.(e, center)}
           />
         {:else}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <path
             d={roundedPolyPath(center)}
             {fill} {stroke} stroke-width={sw} stroke-linejoin="round" filter={cf}
@@ -442,9 +446,14 @@
          tapping a gate opens its drawer while the rest of the centre still
          opens the centre's. Painted last so it wins over the centre shape
          underneath. Only rendered when a handler is wired. -->
+    <!-- Pointer shortcuts: the centres and the chart's gates also have buttons
+         in the lists beside the graph, so these SVG hit areas (and the centre
+         shapes above) stay out of the tab order: 64 gates would swamp it.
+         Hence the svelte-ignores. -->
     {#if onGateClick}
       <g>
         {#each gateEntries as g}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
           <circle
             cx={g.pos.x} cy={g.pos.y} r="15"
             fill="transparent"

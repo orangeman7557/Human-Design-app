@@ -31,105 +31,15 @@ const PHOTON_TIMEOUT_MS = 7000;
 // destroyed (PPLH, PPLQ, PPLW) — not places anyone is born in today's terms.
 const OM_SKIP_CODES = new Set(['PPLH', 'PPLQ', 'PPLW']);
 
-// A Spain centroid used ONLY when resolving a named major-Spanish-city lookup
-// (the prefix rescue below) — not on the primary query. Photon buries some
-// provincial capitals even under their full name ("León" surfaces León, Mexico
-// first), and this nudge brings the Spanish one into the result set so the
-// rescue can pick it. It is not a blanket Spain bias: the primary search stays
-// unbiased, so a foreign city still outranks a same-prefix Spanish hamlet.
-const ES_LOOKUP_BIAS = { lat: 40, lon: -3.5 };
-
 // Settlement prominence, low = more prominent. A big city buried under hamlets
 // of the same prefix (Málaga vs Malaguilla/Malagón) rises once its type outranks
 // theirs. Spanish big cities are often tagged `municipality`, so it sits high.
 const SETTLEMENT_RANK = { city: 0, municipality: 1, town: 2, village: 3, hamlet: 4 };
 
-// Major Spanish cities (provincial capitals + the biggest towns). Photon's
-// typeahead buries them under same-prefix hamlets — "mala" never surfaces Málaga
-// at any depth or bias — so for the Spanish UI, when the input is a prefix of one
-// of these, we look it up by name and float it to the top. Same reliable trick as
-// the exonym rescue; the list is small and only the prefix has to match.
-const MAJOR_ES_CITIES = [
-  'Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Zaragoza', 'Málaga', 'Murcia',
-  'Palma', 'Bilbao', 'Alicante', 'Córdoba', 'Valladolid', 'Vigo', 'Gijón',
-  'Granada', 'Elche', 'Oviedo', 'Badalona', 'Cartagena', 'Terrassa', 'Sabadell',
-  'Móstoles', 'Pamplona', 'Almería', 'Santander', 'Burgos', 'Albacete',
-  'Salamanca', 'Huelva', 'Logroño', 'Badajoz', 'León', 'Tarragona', 'Cádiz',
-  'Lleida', 'Marbella', 'Jaén', 'Ourense', 'Girona', 'Cáceres', 'Toledo',
-  'Cuenca', 'Ávila', 'Segovia', 'Soria', 'Zamora', 'Palencia', 'Lugo',
-  'Pontevedra', 'Guadalajara', 'Ciudad Real', 'Teruel', 'Huesca', 'Castellón',
-  'Melilla', 'Ceuta', 'San Sebastián', 'Vitoria', 'A Coruña', 'Las Palmas',
-  'Santa Cruz de Tenerife', 'Jerez de la Frontera', 'Santiago de Compostela'
-];
-
 // Photon accepts de/en/fr/it (and default); it rejects lang=es with HTTP 400
 // (see the header note). So we only forward languages Photon supports; Spanish
 // falls through to the default, which returns local-language names.
 const PHOTON_LANGS = new Set(['de', 'en', 'fr', 'it']);
-
-// Spanish exonyms. Because Photon rejects `lang=es`, the Spanish path uses its
-// default index, which matches only local/official names — so a Spanish exonym
-// for a foreign city ("Nueva York", "Londres", "Múnich") matches nothing: the
-// city's OSM name is "New York" / "London" / "München". English is spared this,
-// since Photon accepts `lang=en` and indexes English names. So for the Spanish
-// UI we map the well-known exonyms to their English name and run a second lookup
-// with `lang=en` (which resolves them correctly), surfacing those results first.
-// Only unambiguous famous cities are listed — names that also belong to a real
-// Spanish-speaking town (Colonia, Florencia, Ginebra, Atenas…) are left out so
-// we never bury the place the user actually means.
-const ES_EXONYMS = {
-  'nueva york': 'New York',
-  'nueva orleans': 'New Orleans',
-  'filadelfia': 'Philadelphia',
-  'londres': 'London',
-  'edimburgo': 'Edinburgh',
-  'munich': 'Munich',
-  'hamburgo': 'Hamburg',
-  'francfort': 'Frankfurt',
-  'frankfurt': 'Frankfurt',
-  'nuremberg': 'Nuremberg',
-  'aquisgran': 'Aachen',
-  'milan': 'Milan',
-  'napoles': 'Naples',
-  'turin': 'Turin',
-  'venecia': 'Venice',
-  'genova': 'Genoa',
-  'basilea': 'Basel',
-  'viena': 'Vienna',
-  'praga': 'Prague',
-  'varsovia': 'Warsaw',
-  'cracovia': 'Krakow',
-  'bucarest': 'Bucharest',
-  'belgrado': 'Belgrade',
-  'moscu': 'Moscow',
-  'san petersburgo': 'Saint Petersburg',
-  'lisboa': 'Lisbon',
-  'oporto': 'Porto',
-  'burdeos': 'Bordeaux',
-  'marsella': 'Marseille',
-  'niza': 'Nice',
-  'estrasburgo': 'Strasbourg',
-  'brujas': 'Bruges',
-  'amberes': 'Antwerp',
-  'bruselas': 'Brussels',
-  'la haya': 'The Hague',
-  'roterdam': 'Rotterdam',
-  'estocolmo': 'Stockholm',
-  'copenhague': 'Copenhagen',
-  'gotemburgo': 'Gothenburg',
-  'estambul': 'Istanbul',
-  'esmirna': 'Izmir',
-  'damasco': 'Damascus',
-  'jerusalen': 'Jerusalem',
-  'el cairo': 'Cairo',
-  'pekin': 'Beijing',
-  'tokio': 'Tokyo',
-  'seul': 'Seoul',
-  'bombay': 'Mumbai',
-  'calcuta': 'Kolkata',
-  'nueva delhi': 'New Delhi',
-  'ciudad del cabo': 'Cape Town'
-};
 
 /** Lowercase and strip diacritics so "Múnich" and "munich" hit the same key. */
 const normalize = (s) =>
@@ -252,7 +162,9 @@ const REGION_PREFIX = /^(comunidad aut[oó]noma( de la| del| de)?|principado de|
 const shortRegion = (name) => (name ? name.replace(REGION_PREFIX, '') : name);
 
 /**
- * The Photon path (fallback), with its Spanish rescues.
+ * The Photon path (fallback). Until 1.6.3 it also carried Spanish rescues
+ * (exonyms like «Nueva York», major-city prefixes like «mala» → Málaga), dropped
+ * once Open-Meteo, which resolves those in Spanish on its own, became primary.
  * @param {string} query
  * @param {AbortSignal} [signal]
  * @param {string} [lang]
@@ -260,54 +172,18 @@ const shortRegion = (name) => (name ? name.replace(REGION_PREFIX, '') : name);
  */
 async function searchPhoton(query, signal, lang) {
   const places = await rawSearch(query, signal, PHOTON_LANGS.has(lang) ? lang : undefined);
-
-  // Spanish rescues: named lookups that Photon won't surface on its own, flagged
-  // `_priority` so ranking floats them to the top. Only well-known cities and
-  // exonyms are rescued — no blanket Spain bias, so a foreign city (Berlin) still
-  // outranks a same-prefix Spanish hamlet (Berlanga) via the settlement rank.
-  if (lang === 'es') {
-    const nq = normalize(query);
-    const endonym = ES_EXONYMS[nq];
-    if (endonym) {
-      // Exonym: the whole query is a known exonym → look the city up by its
-      // English name (which Photon resolves) so "Nueva York" offers New York, USA.
-      const extra = await rawSearch(endonym, signal, 'en');
-      for (const p of extra) p._priority = true;
-      places.unshift(...extra);
-    } else if (nq.length >= 3) {
-      // Major-city prefix: the input is the start of a big Spanish city Photon
-      // won't surface on its own ("mala" → Málaga). Look each match up by name and
-      // float its own ES hit to the top. Capped so a broad prefix ("san") makes at
-      // most a few extra requests.
-      const matches = MAJOR_ES_CITIES.filter((c) => normalize(c).startsWith(nq)).slice(0, 3);
-      const hits = [];
-      for (const city of matches) {
-        const extra = await rawSearch(city, signal, undefined, ES_LOOKUP_BIAS);
-        const hit =
-          extra.find((p) => p._countryCode === 'es' && normalize(p._name) === normalize(city)) ??
-          extra.find((p) => p._countryCode === 'es');
-        if (hit) {
-          hit._priority = true;
-          hits.push(hit);
-        }
-      }
-      places.unshift(...hits);
-    }
-  }
-
   return dedupeAndRank(places, normalize(query)).slice(0, 6);
 }
 
 /**
  * One Photon lookup → filtered `Place[]` carrying the hidden ranking fields
- * (`_value`, `_countryCode`), before dedup/rank/slice. Kept separate so callers
- * can merge several lookups (e.g. the exonym rescue) and rank the union once.
+ * (`_name`, `_value`), before dedup/rank/slice.
  *
  * @param {string} query
  * @param {AbortSignal} [signal]
  * @param {string} [photonLang] - already validated against PHOTON_LANGS.
  */
-async function rawSearch(query, signal, photonLang, bias = null) {
+async function rawSearch(query, signal, photonLang) {
   const params = new URLSearchParams({
     q: query,
     // Over-fetch (more than we show) so client-side dedup and re-rank have
@@ -317,11 +193,6 @@ async function rawSearch(query, signal, photonLang, bias = null) {
   // Ask Photon for names in the UI language when it supports it (English etc.),
   // so results read "Madrid, Spain" rather than "Madrid, España".
   if (photonLang) params.set('lang', photonLang);
-  // Optional location bias — only the major-city rescue passes one (see ES_LOOKUP_BIAS).
-  if (bias) {
-    params.set('lat', String(bias.lat));
-    params.set('lon', String(bias.lon));
-  }
   // Multiple `osm_tag` values are OR-combined, so this keeps only settlements.
   for (const tag of PLACE_TAGS) params.append('osm_tag', `place:${tag}`);
 
@@ -341,8 +212,8 @@ async function rawSearch(query, signal, photonLang, bias = null) {
 /**
  * Photon returns a GeoJSON FeatureCollection; each feature carries its
  * address parts on `properties` and coordinates on `geometry`. We normalize
- * to our internal shape and keep `_value`/`_countryCode` as hidden ranking
- * signals (stripped before returning to callers).
+ * to our internal shape and keep `_name`/`_value` as hidden ranking signals
+ * (stripped before returning to callers).
  */
 function toPlace(feature) {
   const props = feature.properties ?? {};
@@ -360,8 +231,7 @@ function toPlace(feature) {
     latitude: lat,
     longitude: lon,
     _name: placeName ?? '',
-    _value: props.osm_value || props.type,
-    _countryCode: (props.countrycode ?? props.country_code ?? '').toLowerCase()
+    _value: props.osm_value || props.type
   };
 }
 
@@ -383,9 +253,6 @@ function toPlace(feature) {
  */
 function dedupeAndRank(places, normQuery = '') {
   const score = (p) => {
-    // Rescued hits (exonym or major-city prefix) are the city the user meant —
-    // always first, ahead of every other signal. Constant keeps their own order.
-    if (p._priority) return -100;
     let s = 0;
     if (!PLACE_TAGS.includes(p._value)) s += 10;
     // Accent-insensitive exact-name match: "malaga" and "málaga" both land here,
