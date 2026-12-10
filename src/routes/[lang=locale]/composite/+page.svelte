@@ -1149,6 +1149,15 @@
     border-top-width: 2px;
     padding-top: 0.3rem;
   }
+  /* Phones: a little tighter still above those titles (author, 2026-12-10). */
+  @media (max-width: 679px) {
+    .wide.card {
+      padding-top: 0.4rem;
+    }
+    .centers-card {
+      padding-top: 0.2rem;
+    }
+  }
   .side-card.a,
   .centers-card.a { border-top-color: var(--comp-a); }
   .side-card.b,
