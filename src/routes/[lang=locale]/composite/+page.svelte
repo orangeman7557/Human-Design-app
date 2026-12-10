@@ -843,6 +843,7 @@
               <button
                 type="button"
                 class="chchip"
+                data-label={c.gates.join('-')}
                 class:mono={!!pt.mono}
                 class:hl={hover?.channels.includes(c.gates.join('-'))}
                 style:--full={pt.full}
@@ -867,6 +868,7 @@
           <button
             type="button"
             class="gchip"
+            data-label={g}
             class:mono={!!pt.mono}
             class:hl={hover?.gates.includes(g)}
             style:--full={pt.full}
@@ -1248,7 +1250,9 @@
   }
   .strip-title {
     display: block;
-    width: 100%;
+    /* As wide as its words, centred, so the touch "i" lands beside them. */
+    width: fit-content;
+    margin: 0 auto;
     background: none;
     border: none;
     color: var(--text);
@@ -1485,6 +1489,7 @@
   }
   .conn-name {
     position: relative;
+    justify-self: start;
     background: none;
     border: none;
     padding: 0;
@@ -1522,6 +1527,17 @@
     font: inherit;
     font-size: 0.8rem;
     cursor: pointer;
+  }
+  /* A hidden bold copy of the label sets the chip's width, so turning bold on
+     hover doesn't widen it and push the chips after it along. */
+  .chchip::before,
+  .gchip::before {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
   }
   .chchip:hover,
   .chchip.hl,
@@ -1854,35 +1870,45 @@
     font-weight: 500;
   }
   /* The touch "i" mark (see tapInfo). Global: the class is set from script.
-     The individual chart's look (grey rim, dark fill, light letter). On text
-     it follows the words, raised; on chips it sits on the top-right corner. */
+     The individual chart's look (grey rim, dark fill, light letter). It never
+     takes room, so showing it moves nothing (author, 2026-12-10): on text it
+     floats just past the words, raised; on chips it sits on the top-right
+     corner. */
+  :global(.revealed) {
+    position: relative;
+  }
   :global(.revealed)::after {
     content: 'i';
-    display: inline-block;
+    position: absolute;
+    top: calc(50% - 14px);
+    left: 100%;
+    z-index: 3;
     box-sizing: border-box;
     width: 17px;
     height: 17px;
-    margin-left: 5px;
-    vertical-align: 0.3em;
+    margin-left: 4px;
     border-radius: 50%;
     border: 1px solid #4a4a54;
     background: var(--surface-2);
     color: var(--text);
     font: italic 400 11px/15px Georgia, 'Times New Roman', serif;
+    font-weight: 400;
     text-align: center;
     letter-spacing: 0;
     text-transform: none;
     pointer-events: none;
-    flex: none;
   }
-  :global(:is(.cchip, .chchip, .gchip, .def-chip, .act-btn).revealed) {
-    position: relative;
+  /* The «Juntas» values sit against the card's right edge: the mark goes on
+     their left, in the gap before them, instead of off the card. */
+  :global(.row .v.revealed)::after {
+    left: auto;
+    right: 100%;
+    margin: 0 4px 0 0;
   }
   :global(:is(.cchip, .chchip, .gchip, .def-chip, .act-btn).revealed)::after {
-    position: absolute;
     top: -9px;
+    left: auto;
     right: -9px;
-    z-index: 3;
     margin: 0;
   }
 </style>

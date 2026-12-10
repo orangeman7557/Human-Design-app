@@ -89,6 +89,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **Fase 9 — Tránsitos** · M · Único motivo real para volver a la app.
 - [x] **Fase 8 — Carta compuesta**, versión mínima · M–L. — hecha y en producción como 1.6.0 el 2026-12-10
   - Idea para probar (autor, 2026-12-10, aún sin hacer): en escritorio, poner los subtipos de canales de la compuesta (electromagnéticos, compañía, dominio, compromiso) en columnas en vez de en filas, para aprovechar mejor el espacio.
+  - [x] (autor, 2026-12-10) En el diálogo «Crear carta compuesta», el desplegable del filtro (embudo) se cierra al pinchar fuera o en otro sitio (y con Escape, antes que el diálogo). — hecho en staging el 2026-12-10
 - [ ] **HD-2b** · M · Lo que queda de HD-2: corregir de verdad las zonas pre-1970 aún sin corregir (Luxemburgo, Mónaco, África/Caribe) con tabla de excepciones o tiempo medio local. Las reglas se pueden tomar del fichero `backzone` oficial de la base tz, como se hizo para cotejar las cinco zonas ya corregidas.
 - [ ] **COD-4** ✔ · L · Trocear los ficheros gigantes (carta 2.785 líneas, home 2.296) de forma oportunista, al tocar cada zona.
 - [ ] **COD-T** · M · Cinco tests de más red (ver `codigo.md`).

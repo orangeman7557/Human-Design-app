@@ -139,7 +139,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 
 ## 6. Estado actual del proyecto
 
-Versión en producción: **1.6.0** (2026-12-10). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
+Versión en producción: **1.6.1** (2026-12-10). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
 
 ### Completado
 - **Fases 0-2 (may-jun 2026):** infraestructura (Cloudflare Workers, PWA), cálculo astronómico validado, autocompletado de ciudad + zona horaria (Photon), bodygraph SVG preciso y persistencia local (Dexie).
@@ -151,6 +151,7 @@ Versión en producción: **1.6.0** (2026-12-10). La crónica completa de cada fa
 - **1.5.7 (2026-11-12):** menú ☰ de acciones de la carta (informe, compartir, guardar, imagen, instalar y enlaces del pie).
 - **1.5.8 (2026-12-09):** primeras piezas del plan de mejora validadas (ver abajo), panel de definición con grupos y puertas puente (HD-D), ✓ en la chip del tipo (UX-4), frase del enlace compartido en la privacidad (PRO-7) y aviso ⚠ dorado en las notas de hora desconocida.
 - **1.6.0 (2026-12-10) — Fase 8, carta compuesta:** dos cartas guardadas → compuesta con vistas A / Juntas / B, tipo, definición y tema de conexión de la pareja, canales electromagnéticos, de compañía, dominio y compromiso, drawers y prompts propios, enlace compartible con JSON para IA. Especificación en `docs/fase-8-carta-compuesta.md`.
+- **1.6.1 (2026-12-10):** ajustes de la compuesta: el filtro de «Crear carta compuesta» se cierra al pinchar fuera, los chips no se desplazan al pasar el ratón y la «i» táctil ya no mueve nada.
 - **Revisión global y plan de mejora (nov 2026):** seis informes en `docs/revision-2026-11/` y lista de trabajo en `docs/plan-mejora.md`. Hecho el 2026-11-13 y validado por el autor el 2026-12-09: COD-1 (enlace con fecha imposible ya no da 500), MKT-3 (título y descripción en español con «Diseño Humano»; el H1 sigue siendo el nombre de la app), HD-2a (desfases pre-1970 corregidos de forma invisible), HD-1 (la hora desconocida se guarda y se avisa en carta, enlace e informe), UX-3 (objetivos táctiles mayores), UX-1 (números de puerta legibles), COD-9 (esta reorganización de la documentación), COD-2 (validación única de datos), UX-9, UX-10 y PRO-1 (Play Store aparcada).
 
 ### Pendiente

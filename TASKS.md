@@ -10,7 +10,7 @@ Estado actual del proyecto de un vistazo. Es corto a propósito: se lee entero a
 
 ## Estado
 
-- **En producción:** versión **1.6.0** (carta compuesta, 2026-12-10) en `https://hdchart.app/`. Tests: 104 casos en 13 ficheros (`npm test`).
+- **En producción:** versión **1.6.1** (ajustes de la carta compuesta, 2026-12-10) en `https://hdchart.app/`. Tests: 104 casos en 13 ficheros (`npm test`).
 - **En curso:** la **revisión global y plan de mejora (nov 2026)**. Piezas hechas el 2026-11-13 y **validadas por el autor el 2026-12-09**: COD-1, MKT-3, HD-2a, HD-1, UX-3, UX-1, COD-9, COD-2, UX-9, UX-10 y PRO-1 (más un ⚠ dorado en las notas de aviso de hora desconocida). Hechas el 2026-12-09 y pendientes de validación: HD-D (puertas puente en el panel de definición), UX-4 (✓ en la chip del tipo) y PRO-7 (frase del enlace compartido en la privacidad); MKT-1 (alta en buscadores) la hizo el autor. Fase 10 descartada por ahora. Siguen el resto de piezas de `docs/plan-mejora.md`. Informes de la revisión en `docs/revision-2026-11/`.
 - **Pendiente de la Fase 8:** repaso del inglés de la compuesta (TXT-EN) y probar en escritorio los subtipos de canales en columnas (anotados en `docs/plan-mejora.md`).
 - **Decisión reciente:** **Fase P (Play Store) aparcada** por el autor el 2026-11-13 (cuenta personal nueva = 12 testers durante 14 días, nombre legal público, actualización anual); se retoma solo si hay 12 voluntarios.
@@ -35,6 +35,7 @@ Estado actual del proyecto de un vistazo. Es corto a propósito: se lee entero a
 - **Versión 1.5.7** (2026-11-12): menú ☰ de acciones de la carta.
 - **Versión 1.5.8** (2026-12-09): primeras piezas del plan de mejora (enlace con fecha imposible, hora desconocida con aviso ⚠ y «también posible ese día», desfases pre-1970, zonas táctiles, números de puerta, título en español, validación única), puertas puente en el panel de definición (HD-D), ✓ en la chip del tipo (UX-4) y frase del enlace compartido en la privacidad (PRO-7).
 - **Fase 8 — Carta compuesta, versión 1.6.0** (2026-12-10): cálculo de la compuesta, guardado (Dexie, exportar/importar, bóveda-cookie), home con pestañas, bodygraph compuesto con vistas A / Juntas / B, página `/composite` con drawers propios (es/en), enlace compartible con JSON para IA, PNG; validada por el autor tras varias tandas de ajustes (9-10 dic). Especificación en `docs/fase-8-carta-compuesta.md`.
+- **Versión 1.6.1** (2026-12-10): ajustes de la compuesta: el filtro del diálogo «Crear carta compuesta» se cierra al pinchar fuera; los chips de canales y puertas ya no empujan a los siguientes al pasar el ratón; la «i» del primer toque en el móvil ya no mueve títulos ni subtítulos.
 - **Revisión global** (2026-11-13): seis informes en `docs/revision-2026-11/` y plan de mejora; primeras piezas hechas (ver «En curso»).
 
 ## Pendiente de validación en dispositivo físico

@@ -118,11 +118,19 @@
   }
 
   function onkeydown(e) {
-    if (e.key === 'Escape' && !dialog.active) onClose();
+    if (e.key !== 'Escape' || dialog.active) return;
+    if (filterOpen) filterOpen = false;
+    else onClose();
+  }
+
+  // Any press outside the funnel and its menu closes the menu; the press still
+  // reaches whatever was under it (a row, the name field…), unlike a scrim.
+  function onpointerdown(e) {
+    if (filterOpen && !(e.target instanceof Element && e.target.closest('.filter-wrap'))) filterOpen = false;
   }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} {onpointerdown} />
 
 <div class="scrim" onclick={onClose} role="presentation" transition:fade={{ duration: 120 }}></div>
 <div
