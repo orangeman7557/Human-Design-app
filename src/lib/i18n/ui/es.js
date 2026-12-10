@@ -64,6 +64,7 @@ export default {
     clear: 'Borrar lugar',
     confirmed: 'Lugar confirmado',
     searching: 'Buscando…',
+    searchingSlow: 'Buscando todavía…',
     searchError: 'El buscador de lugares no responde ahora mismo (o no hay conexión). Inténtalo de nuevo en un rato.',
     noResults: 'Sin resultados',
     suggestions: 'Sugerencias de ciudad'

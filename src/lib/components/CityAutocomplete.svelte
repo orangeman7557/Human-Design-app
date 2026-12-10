@@ -53,6 +53,16 @@
   let searchedFor = $state('');
   // Bumped on every keystroke so a late answer for an older query is dropped.
   let seq = 0;
+  // After 3 s of searching (usually the slow fallback), say it is still at it.
+  let slow = $state(false);
+  $effect(() => {
+    if (!loading) {
+      slow = false;
+      return;
+    }
+    const id = setTimeout(() => (slow = true), 3000);
+    return () => clearTimeout(id);
+  });
 
   /** @type {AbortController | null} */
   let inflight = null;
@@ -231,7 +241,7 @@
 
   <span class="hint" class:warn={!loading && (searchError || (searchedFor === query.trim() && query.trim().length >= 3 && results.length === 0 && !value))}>
     {#if loading}
-      {tr('city.searching')}
+      <span class:pulse={slow}>{tr(slow ? 'city.searchingSlow' : 'city.searching')}</span>
     {:else if searchError}
       {tr('city.searchError')}
     {:else if !value && searchedFor === query.trim() && query.trim().length >= 3 && results.length === 0}
@@ -360,5 +370,18 @@
   .results li button.active {
     background: var(--surface);
     color: var(--accent);
+  }
+  .pulse {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      animation: none;
+    }
   }
 </style>

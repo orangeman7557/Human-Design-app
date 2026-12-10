@@ -56,6 +56,7 @@ export default {
     clear: 'Clear place',
     confirmed: 'Place confirmed',
     searching: 'Searching…',
+    searchingSlow: 'Still searching…',
     searchError: 'The place search is not responding right now (or you are offline). Please try again in a moment.',
     noResults: 'No results',
     suggestions: 'City suggestions'
