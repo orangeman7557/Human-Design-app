@@ -21,6 +21,7 @@
   import { cityCountry } from '$lib/geo/place.js';
   import { getElementInfo, getProfileInfo, getGateInfo, getChannelInfo, getConceptInfo, getPlanetInfo, getSignalInfo, getSignalNames, getCrossInfo, getCrossInfoByKey, getCrossName, formatCrossGates, getActivationWeight, getDisplayLabels } from '$lib/hd/content/index.js';
   import { t } from '$lib/i18n/index.svelte.js';
+  import { renderInline } from '$lib/markup.js';
   import { buildPrompts } from '$lib/hd/prompts.js';
   import { buildShareUrl, decodeBirth, hasShareParams } from '$lib/hd/share-link.js';
   import { track } from '$lib/analytics.js';
@@ -213,28 +214,34 @@
     return !!infoOrigin && infoOrigin.kind === kind && infoOrigin.key === key;
   }
 
-  // Open from a chip/title: a fresh stack.
-  // One-off "the elements are clickable" hint (see the markup). Shown until
-  // the user dismisses it or opens any drawer — at that point they've found
-  // the mechanic and the line has done its job.
-  const INFO_HINT_KEY = 'hd:info-hint-seen';
-  const INFO_HINT_VIEWS = 'hd:info-hint-views';
-  const INFO_HINT_MAX_VIEWS = 5;
-  let showInfoHint = $state(false);
-  function dismissInfoHint() {
-    if (!showInfoHint) return;
-    showInfoHint = false;
+  // Newcomer hint pointing to the initial report and the AI prompt (author,
+  // 2026-12-10). The ✕ hides it for this visit only; it comes back on every
+  // chart until the user picks «No volver a mostrar» or opens the report. A new
+  // key, so people who closed the old "tap the i" hint see this one too.
+  const START_HINT_KEY = 'hd:start-hint-done';
+  let showStartHint = $state(false);
+  function retireStartHint() {
+    showStartHint = false;
     try {
-      localStorage.setItem(INFO_HINT_KEY, '1');
+      localStorage.setItem(START_HINT_KEY, '1');
     } catch {
       // Private mode / storage disabled: the hint just shows again next time.
     }
+  }
+  // Its links: `start` opens the report at the top, `handoff` at its AI prompt.
+  function onStartHintClick(e) {
+    const link = e.target.closest?.('[data-link]');
+    if (!link) return;
+    e.preventDefault();
+    openReport(link.dataset.link === 'section:handoff' ? 'handoff' : null);
+  }
+  function onStartHintKeydown(e) {
+    if (e.key === 'Enter' || e.key === ' ') onStartHintClick(e);
   }
 
   function openInfoFor(category, kind, key) {
     const entry = buildEntry(category, kind, key);
     if (entry) infoStack = [entry];
-    dismissInfoHint();
   }
   // Follow an in-text link: push onto the current stack (or open fresh).
   function navigateInfo(kind, key) {
@@ -940,8 +947,12 @@
     closeMenu(true);
     fn();
   }
-  function openReport() {
+  /** @type {string | null} */
+  let reportStartAt = $state(null);
+  function openReport(startAt = null) {
+    reportStartAt = typeof startAt === 'string' ? startAt : null;
     reportOpen = true;
+    retireStartHint();
     track('report');
     retireReportBadge();
   }
@@ -966,16 +977,9 @@
 
   onMount(async () => {
     try {
-      // The hint retires either when the user dismisses it (the ✕, or opening
-      // any drawer) or on its own after a few visits: by the fifth chart the
-      // mechanic has been seen enough, and a permanent notice becomes furniture.
-      const seen = localStorage.getItem(INFO_HINT_KEY) === '1';
-      const views = Number(localStorage.getItem(INFO_HINT_VIEWS) ?? 0) + 1;
-      localStorage.setItem(INFO_HINT_VIEWS, String(views));
-      showInfoHint = !seen && views <= INFO_HINT_MAX_VIEWS;
-      if (views > INFO_HINT_MAX_VIEWS) localStorage.setItem(INFO_HINT_KEY, '1');
+      showStartHint = localStorage.getItem(START_HINT_KEY) !== '1';
     } catch {
-      showInfoHint = false;
+      showStartHint = false;
     }
     try {
       const seen = localStorage.getItem(REPORT_BADGE_KEY) === '1';
@@ -1022,7 +1026,10 @@
       }
       // A shared "report" link (…&r=1) asks us to land with the initial report
       // already open.
-      if (params.get('r') === '1') reportOpen = true;
+      if (params.get('r') === '1') {
+        reportOpen = true;
+        retireStartHint();
+      }
       // A link elsewhere (e.g. the "Manifestor" word in the About modal on the
       // home page) can ask us to open an element drawer on arrival.
       const openInfo = sessionStorage.getItem('hd:openInfo');
@@ -1222,18 +1229,17 @@
       </p>
     {/if}
 
-    <!-- Every element on this page has an explanation behind an "i". On
-         desktop you find it by moving the pointer around, so the hint is
-         MOBILE-ONLY (hidden by CSS below): on touch there is no hover to
-         stumble into, and nothing suggests the drawers exist. Shown once —
-         dismissed on close, or the first time a drawer is actually opened. -->
-    {#if showInfoHint}
+    <!-- Newcomer hint (author, 2026-12-10): where to start (the initial report)
+         and how to go further (its AI prompt). On every width; see
+         START_HINT_KEY for when it stops showing. -->
+    {#if showStartHint}
       <div class="info-hint">
-        <p>
-          {tr('chart.infoHintA')}<span class="dot" aria-hidden="true">i</span>{tr('chart.infoHintB')}
-          <span class="hint-more">{tr('chart.infoHintC')}</span>
-        </p>
-        <button type="button" onclick={dismissInfoHint} aria-label={tr('bug.close')}>✕</button>
+        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+        <p onclick={onStartHintClick} onkeydown={onStartHintKeydown}>{#each tr('chart.startHint').split('\n') as line, i}{#if i > 0}{' '}{/if}<span class="hint-line">{@html renderInline(line)}</span>{/each}</p>
+        <div class="hint-foot">
+          <button type="button" class="hint-never" onclick={retireStartHint}>{tr('chart.startHintNever')}</button>
+        </div>
+        <button type="button" class="hint-close" onclick={() => (showStartHint = false)} aria-label={tr('bug.close')}>✕</button>
       </div>
     {/if}
 
@@ -1730,6 +1736,7 @@
   open={reportOpen}
   {chart}
   {shareUrl}
+  startAt={reportStartAt}
   onnavigate={(kind, key) => openInfoFor(CATEGORY_BY_KIND[kind] ?? '', kind, key)}
   ondownloadpdf={downloadReportPdf}
   onshare={shareReportLink}
@@ -2055,14 +2062,12 @@
      MOBILE ONLY (see the media query): on desktop the "i" appears under the
      pointer on its own. Hidden from the PNG/PDF export like the rest of the
      interactive chrome (see .capturing below). */
+  /* The ✕ in the top-right corner, «No volver a mostrar» as a link in the
+     bottom-right one (author, 2026-12-10). */
   .info-hint {
-    display: none;
-    /* Centred, so the ✕ sits on the middle of the box however many lines the
-       text wraps to — not pinned to the first one. */
-    align-items: center;
-    gap: 0.6rem;
+    position: relative;
     margin: -0.6rem 0 1.4rem;
-    padding: 0.6rem 0.7rem;
+    padding: 0.6rem 2rem 0.5rem 0.7rem;
     border: 1px solid var(--accent-soft);
     border-left: 3px solid var(--accent);
     border-radius: var(--radius);
@@ -2070,56 +2075,57 @@
   }
   .info-hint p {
     margin: 0;
-    flex: 1;
     font-size: 0.75rem;
     line-height: 1.5;
     color: var(--text-muted);
   }
-  /* The "i" is shown as the glyph the user has to look for, not spelled out —
-     same circle as InfoDot, but inert (the real one lives on each element). */
-  .hint-more {
-    display: block;
-    margin-top: 0.3rem;
+  /* One sentence per line on desktop; run on as a paragraph on phones. */
+  @media (min-width: 681px) {
+    .hint-line {
+      display: block;
+    }
   }
-  .info-hint .dot {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 14px;
-    height: 14px;
-    margin: 0 0.1rem;
-    /* middle keeps the circle centred on the x-height whatever the line box;
-       the old -2px nudge left it sitting below the text. */
-    vertical-align: middle;
-    position: relative;
-    top: -1px;
-    border-radius: 50%;
-    border: 1px solid #4a4a54;
-    background: var(--surface-2);
+  .info-hint p :global(.ilink) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .info-hint p :global(.ilink:hover),
+  .info-hint p :global(.ilink:focus-visible) {
     color: var(--text);
-    font-family: Georgia, 'Times New Roman', serif;
-    font-style: italic;
-    font-size: 9px;
-    line-height: 1;
   }
-  .info-hint button {
-    flex: none;
-    align-self: center;
+  .hint-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-right: -1.3rem;
+  }
+  .info-hint .hint-never {
+    margin-top: 0.25rem;
+    padding: 0;
     background: none;
     border: none;
-    padding: 0 0.1rem;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.72rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .info-hint .hint-never:hover {
+    color: var(--text);
+  }
+  .info-hint .hint-close {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.45rem;
+    background: none;
+    border: none;
+    padding: 0.2rem;
     color: var(--accent);
     font-size: 0.85rem;
     cursor: pointer;
     line-height: 1;
-  }
-  /* Shown on narrow screens AND on any device without hover (touch): on desktop
-     the "i" is discovered by hovering, but a touch tablet wider than 680px (iPad)
-     has no hover, so it needs the hint just as much as a phone does. */
-  @media (max-width: 680px), (hover: none) {
-    .info-hint {
-      display: flex;
-    }
   }
 
   /* Discreet site attribution, shown only in the downloaded PNG (the PDF cover

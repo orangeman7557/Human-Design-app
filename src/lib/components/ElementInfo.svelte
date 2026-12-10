@@ -426,7 +426,11 @@
             <div class="cstate">
               <button
                 class="index-chip"
-                class:gold={it.defined}
+                class:gold={it.defined && !it.paint}
+                class:painted={!!it.paint}
+                style:--full={it.paint?.full}
+                style:--soft={it.paint?.soft}
+                style:--fg={it.paint?.fg}
                 type="button"
                 onclick={() => onnavigate?.(it.kind, it.key)}
               >{it.label}</button>

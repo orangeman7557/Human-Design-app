@@ -3233,12 +3233,14 @@ export default {
     profileHeading: 'Perfil {profile}',
     profileIntro:
       'Tu perfil {profile} combina dos líneas: la {a}, consciente, y la {b}, inconsciente. Cada una aporta su matiz, y juntas describen tu forma de aprender, relacionarte y desplegar tu propósito.',
+    // The handoff asks for a full, sectioned report (author, 2026-12-10); the
+    // chart's data goes last, after the request, so the AI reads it as its input.
     closingPrompt:
-      'Según el Diseño Humano soy un {type}, con perfil {profile}, autoridad {authority}, estrategia "{strategy}" y {definition}; tengo definidos los centros: {centers}. Me gustaría saber más sobre...',
+      'Según el Diseño Humano, quiero un informe detallado y extenso de mi carta (datos al final), organizado en apartados: una introducción breve al Diseño Humano (qué es, de dónde viene y para qué sirve); tipo y estrategia; autoridad interior; perfil; definición; centros definidos e indefinidos; canales y puertas activas; cruz de encarnación; y una síntesis final con recomendaciones prácticas para el día a día. En cada apartado, explica qué significa en general y cómo se aplica a mi carta en concreto, y fundamenta cada afirmación en los datos de la carta y en los principios del Diseño Humano. Si algo es interpretación tuya o no está claro, dilo.\n\nRedáctalo como un documento extenso, con un título por apartado y sin resumir. Si puedes crear documentos, hazlo en uno; si no cabe en una sola respuesta, continúa en las siguientes.\n\nEstos son los datos de mi carta: soy un {type}, con perfil {profile}, autoridad {authority}, estrategia "{strategy}" y {definition}; tengo definidos los centros: {centers}.',
     // Used when a shareable link is available: the data lives at the link, so
     // the prompt doesn't spell it out (aug 2026).
     closingPromptLink:
-      'Según el Diseño Humano, me gustaría saber más sobre mi carta. Consulta el siguiente enlace para ver los datos completos de mi carta: {url}\n\nEn concreto, me gustaría profundizar en...',
+      'Según el Diseño Humano, quiero un informe detallado y extenso de mi carta (enlace al final), organizado en apartados: una introducción breve al Diseño Humano (qué es, de dónde viene y para qué sirve); tipo y estrategia; autoridad interior; perfil; definición; centros definidos e indefinidos; canales y puertas activas; cruz de encarnación; y una síntesis final con recomendaciones prácticas para el día a día. En cada apartado, explica qué significa en general y cómo se aplica a mi carta en concreto, y fundamenta cada afirmación en los datos de la carta y en los principios del Diseño Humano. Si algo es interpretación tuya o no está claro, dilo.\n\nRedáctalo como un documento extenso, con un título por apartado y sin resumir. Si puedes crear documentos, hazlo en uno; si no cabe en una sola respuesta, continúa en las siguientes.\n\nConsulta el siguiente enlace para ver los datos completos de mi carta: {url}',
     noCenters: 'ninguno',
     // Unknown birth time: a section opening Part B, and a first-person line that
     // leads the closing prompt.

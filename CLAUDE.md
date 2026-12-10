@@ -15,7 +15,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 
 **Para quién:** personas interesadas en Human Design que quieren calcular y consultar su carta sin depender de servicios externos de pago. La app está orientada al uso personal y no comercial (ver licencia).
 
-**Problema que resuelve:** las herramientas de referencia (MyBodyGraph, iHD) son de pago o requieren cuenta. Esta app es gratuita para uso no comercial y mantiene los datos exclusivamente en el dispositivo del usuario. Es **instalable** como PWA (iconos + service worker + enlace "instalar como app", Fase L jul 2026) y funciona **offline en modo básico**: el shell y los assets se cachean y el cálculo es 100% local; solo la búsqueda de ciudades (Photon) necesita red.
+**Problema que resuelve:** las herramientas de referencia (MyBodyGraph, iHD) son de pago o requieren cuenta. Esta app es gratuita para uso no comercial y mantiene los datos exclusivamente en el dispositivo del usuario. Es **instalable** como PWA (iconos + service worker + enlace "instalar como app", Fase L jul 2026) y funciona **offline en modo básico**: el shell y los assets se cachean y el cálculo es 100% local; solo la búsqueda de ciudades (Open-Meteo, con Photon de reserva) necesita red.
 
 **Licencia:** PolyForm Noncommercial 1.0.0 — source-available, libre para uso no comercial. El autor es el único titular de copyright. Cualquier contribución externa requiere CLA antes del merge.
 
@@ -26,7 +26,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 - **UI:** SvelteKit 2 con Svelte 5 (runes `$state`, `$props`, `$derived`), SPA puro (`ssr: false` en `+layout.js`), Vite 5. JavaScript sin TypeScript (JSDoc).
 - **Deploy:** Cloudflare Workers vía `@sveltejs/adapter-cloudflare` + Wrangler 4. Node ≥ 22 (`.nvmrc` + `engines.node`).
 - **Astronomía:** `astronomy-engine` (MIT), ±1 arcmin: suficiente para puertas y líneas. **Fechas/zonas:** `luxon` + `tz-lookup` (coords → IANA, sin API).
-- **Geocodificación:** **Photon** (komoot, OpenStreetMap): typeahead por prefijo, endpoint público sin autenticación.
+- **Geocodificación:** **Open-Meteo** (datos GeoNames, CC BY 4.0) como principal, con tiempo límite de 4 s, y **Photon** (komoot, OpenStreetMap) de reserva (7 s), desde la 1.6.2. Ambos públicos y sin autenticación; las llamadas salen del navegador de cada usuario.
 
 **URLs:** live `https://hdchart.app/` (también en el origen antiguo `human-design-chart-app.orangeman7557.workers.dev`) · repo `https://github.com/orangeman7557/human-design-chart-app`
 
@@ -86,7 +86,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
         │   ├── day-range.js           ← modo hora desconocida: las 48 cartas posibles del día y lo estable/variable (HD-1)
         │   └── content/               ← textos propios por idioma (es.js base; en.js = deep-merge sobre es) + accesores (index.js): conceptos, tipos, centros, 64 puertas, informe
         ├── geo/
-        │   ├── geocoder.js · place.js ← Photon (typeahead, debounce, abort, dedup) · etiqueta "ciudad, país"
+        │   ├── geocoder.js · place.js ← Open-Meteo + Photon de reserva (typeahead, debounce, abort, dedup) · etiqueta "ciudad, país"
         │   └── timezone.js   ← timezone por coordenadas; `localToUtc` corrige además desfases anteriores a 1970 (HD-2)
         ├── db/
         │   ├── charts.js     ← persistencia local (IndexedDB vía Dexie)
@@ -139,7 +139,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 
 ## 6. Estado actual del proyecto
 
-Versión en producción: **1.6.1** (2026-12-10). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
+Versión en producción: **1.6.2** (2026-12-10). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
 
 ### Completado
 - **Fases 0-2 (may-jun 2026):** infraestructura (Cloudflare Workers, PWA), cálculo astronómico validado, autocompletado de ciudad + zona horaria (Photon), bodygraph SVG preciso y persistencia local (Dexie).
@@ -152,6 +152,7 @@ Versión en producción: **1.6.1** (2026-12-10). La crónica completa de cada fa
 - **1.5.8 (2026-12-09):** primeras piezas del plan de mejora validadas (ver abajo), panel de definición con grupos y puertas puente (HD-D), ✓ en la chip del tipo (UX-4), frase del enlace compartido en la privacidad (PRO-7) y aviso ⚠ dorado en las notas de hora desconocida.
 - **1.6.0 (2026-12-10) — Fase 8, carta compuesta:** dos cartas guardadas → compuesta con vistas A / Juntas / B, tipo, definición y tema de conexión de la pareja, canales electromagnéticos, de compañía, dominio y compromiso, drawers y prompts propios, enlace compartible con JSON para IA. Especificación en `docs/fase-8-carta-compuesta.md`.
 - **1.6.1 (2026-12-10):** ajustes de la compuesta: el filtro de «Crear carta compuesta» se cierra al pinchar fuera, los chips no se desplazan al pasar el ratón y la «i» táctil ya no mueve nada.
+- **1.6.2 (2026-12-10):** aviso de bienvenida nuevo (informe inicial + llevar la carta a la IA), prompt de informe completo para la IA, chips del drawer de centros coloreados en la compuesta, buscador de lugares con Open-Meteo y Photon de reserva (aviso de servicio caído, «Sigo buscando…») y consultas al buscador en `/stats`.
 - **Revisión global y plan de mejora (nov 2026):** seis informes en `docs/revision-2026-11/` y lista de trabajo en `docs/plan-mejora.md`. Hecho el 2026-11-13 y validado por el autor el 2026-12-09: COD-1 (enlace con fecha imposible ya no da 500), MKT-3 (título y descripción en español con «Diseño Humano»; el H1 sigue siendo el nombre de la app), HD-2a (desfases pre-1970 corregidos de forma invisible), HD-1 (la hora desconocida se guarda y se avisa en carta, enlace e informe), UX-3 (objetivos táctiles mayores), UX-1 (números de puerta legibles), COD-9 (esta reorganización de la documentación), COD-2 (validación única de datos), UX-9, UX-10 y PRO-1 (Play Store aparcada).
 
 ### Pendiente
@@ -161,7 +162,7 @@ Versión en producción: **1.6.1** (2026-12-10). La crónica completa de cada fa
 - **Validación en dispositivo físico:** iPhone real (bóveda-cookie, restauración, scroll iOS) y enlace «instalar como app» en Chrome Android.
 
 ### Deuda técnica conocida
-- El geocoder usa la instancia pública de **Photon** (komoot); válido para bajo tráfico, a revisar (mirror propio) si crece.
+- El geocoder usa las instancias públicas de **Open-Meteo** (gratis para uso no comercial, 10.000 consultas/día **por IP**) y **Photon** de reserva; válido para bajo tráfico. `/stats` muestra las consultas del día.
 - Algunos comentarios de código aún en español (legado de fases 0/1.1) — se migran al inglés cuando se toca el archivo.
 - `toBlob()` (html-to-image, exportar PNG/PDF) ya lleva un timeout de 30 s que convierte un cuelgue en error visible (2026-07-22); en navegadores reales funciona.
 - Lo revisado y **aceptado a propósito** en la batería de testeo previa al 1.4 (guardado duplicado, datos personales en la query del enlace compartido, comillas rectas, lector masculino en español…) está en BACKLOG § "QA review before 1.4" — leerlo antes de "descubrirlo" otra vez.

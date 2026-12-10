@@ -64,7 +64,8 @@ export default {
     clear: 'Borrar lugar',
     confirmed: 'Lugar confirmado',
     searching: 'Buscando…',
-    searchError: 'No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.',
+    searchingSlow: 'Sigo buscando…',
+    searchError: 'El buscador de lugares no responde ahora mismo (o no hay conexión). Inténtalo de nuevo en un rato.',
     noResults: 'Sin resultados',
     suggestions: 'Sugerencias de ciudad'
   },
@@ -327,9 +328,11 @@ export default {
     infoOf: 'Información: {name}',
     moreCross: 'Más información sobre esta cruz de encarnación',
     // Split around the info-dot glyph, which is rendered as the icon itself.
-    infoHintA: 'Toca cualquier elemento de la carta y pulsa en ',
-    infoHintB: ' para obtener más información.',
-    infoHintC: 'Si no conoces aún el Diseño Humano, abre el menú ☰ de arriba a la derecha y elige «Informe inicial»: es un buen lugar para empezar.'
+    // [label](section:…) links: `start` opens the initial report, `handoff`
+    // opens it at its closing AI prompt (author, 2026-12-10).
+    startHint:
+      '¿El Diseño Humano es nuevo para ti? Empieza leyendo [tu informe inicial](section:start).\nY cuando quieras profundizar más, [lleva tu carta a tu IA](section:handoff) y pregúntale lo que quieras.',
+    startHintNever: 'No volver a mostrar'
   },
 
   storage: {
@@ -460,7 +463,7 @@ export default {
     tagOpen: 'indefinido',
     learnMore: 'Saber más',
     closingNote:
-      'Este informe es una primera impresión. Para profundizar en lo que más te interese, lleva tu carta a tu IA: el prompt ya lleva tus datos esenciales; complétalo con lo que quieras explorar.',
+      'Este informe es una primera impresión de tu Diseño Humano. Para profundizar más, utiliza la opción de «Saber más usando IA», donde tienes un prompt propuesto que pide a tu IA un informe completo y bien fundamentado de tu carta. El enlace al final del prompt lleva todos los datos de tu carta, así que no hace falta añadir nada; si quieres, puedes editar el prompt para centrarlo en lo que más te interese.',
     pdfDefined: 'DEFINIDO',
     pdfOpen: 'INDEFINIDO',
     showPrompt: 'Ver/editar prompt',
@@ -481,7 +484,7 @@ export default {
     p2: 'Para que una limpieza automática del navegador no borre tus cartas guardadas (algunos navegadores, como Safari en iPhone o iPad, vacían el almacenamiento de las webs que llevan días sin visitarse), la app guarda además una copia de seguridad de esas cartas en una **cookie técnica propia**. Esa cookie vive también en tu navegador, contiene únicamente los datos de tus cartas guardadas y no se usa para identificarte ni para seguirte.',
     p3: 'Puedes borrarlos cuando quieras: elimina cada carta guardada desde la propia app, o borra los datos del sitio (incluidas las cookies) en los ajustes de tu navegador. Al hacerlo desaparecen por completo, copia de seguridad incluida.',
     h2: 'Lo que sale de tu dispositivo (y cuándo)',
-    l1: '**Buscador de ciudad.** Cuando escribes el lugar de nacimiento, el texto que tecleas se envía a [Photon](https://photon.komoot.io/) (un servicio de komoot sobre OpenStreetMap) para ofrecerte sugerencias. Solo viaja ese texto; no se acompaña de tu fecha ni tu hora.',
+    l1: '**Buscador de ciudad.** Cuando escribes el lugar de nacimiento, el texto que tecleas se envía al buscador de [Open-Meteo](https://open-meteo.com/) (datos de [GeoNames](https://www.geonames.org/), licencia CC BY 4.0) y, si no responde o no encuentra el lugar, a [Photon](https://photon.komoot.io/) (un servicio de komoot; datos © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright)) para ofrecerte sugerencias. Solo viaja ese texto; no se acompaña de tu fecha ni tu hora.',
     l2: '**Formulario para reportar fallos.** Si decides usarlo, se envía lo que escribas (y, opcionalmente, tu nombre y email) junto con datos técnicos de tu navegador, a través del servicio [Web3Forms](https://web3forms.com/), para que podamos leer tu mensaje. Esto solo ocurre si tú lo envías.',
     l3: '**Llevar tu carta a una IA.** Si usas la opción de consultar tu carta con una IA, la app abre el servicio de IA que elijas con un texto de tu carta ya preparado. A partir de ahí tus datos se rigen por la política de privacidad de ese servicio, no por esta.',
     lShare: '**Compartir tu carta.** El enlace para compartir lleva dentro tus datos de nacimiento (fecha, hora y lugar) y el nombre de la carta, si lo tiene: así la otra persona puede ver la carta sin que nada se guarde en un servidor. Quien reciba el enlace puede ver esos datos, y también los servicios por los que pase (por ejemplo, la app de mensajería con la que lo envíes). Compártelo solo con quien quieras. El enlace de una **carta compuesta** lleva los datos de nacimiento y el nombre de **las dos personas**: compártelo solo si a las dos les parece bien.',

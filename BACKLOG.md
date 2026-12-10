@@ -29,7 +29,7 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 ## Deuda conocida
 
 - Algunos ficheros viejos conservan comentarios en español (fases 0/1.1); se traducen al tocarlos.
-- El geocoder usa la instancia pública de **Photon**; válido con poco tráfico. Plan B si cae o crece: PRO-5 del plan de mejora (entrada manual o segundo proveedor / mirror propio).
+- El geocoder usa Open-Meteo (principal) y Photon (reserva) desde la 1.6.2, ambos públicos; válido con poco tráfico. Si crece o caen los dos: entrada manual de coordenadas o mirror propio.
 - Ficheros muy grandes (carta ~2.800 líneas, home ~2.300): trocear de forma oportunista (COD-4 del plan).
 - Higiene de repo, sin verificar (comprobar antes de actuar): `bodygraph-geometry.js.bak` y `docs/bodygraph-reference-coordinates-backup.txt` versionados; `.wrangler/state/*.sqlite` versionado y `.wrangler/` fuera de `.gitignore`. Histórico: «Audit 2026-06-15», «To evaluate — repo hygiene».
 - Limpieza de código sin verificar: `await` sobre funciones síncronas en `chart.js`; parámetro `activeChannels` sin uso en `computeAuthority`; JSDoc colgante de `Bodygraph.svelte` (falta un `@typedef Chart`); duplicación `TYPE_LABELS`/`TYPES`/`TYPE_ABBR` entre home y carta; comentario obsoleto en `+layout.js` («adapter-static»). Histórico: «To evaluate — clean code».

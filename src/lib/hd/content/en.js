@@ -458,12 +458,13 @@ const overrides = {
     profileHeading: 'Profile {profile}',
     profileIntro:
       'Your {profile} profile combines two lines: the {a}, conscious, and the {b}, unconscious. Each adds its own nuance, and together they describe your way of learning, relating and unfolding your purpose.',
+    // A full, sectioned report (author, 2026-12-10); the data goes last.
     closingPrompt:
-      'According to Human Design I am a {type}, with a {profile} profile, {authority} authority, the "{strategy}" strategy and {definition}; my defined centers are: {centers}. I would like to know more about...',
+      'According to Human Design, I would like a detailed, in-depth report on my chart (data at the end), organized into sections: a brief introduction to Human Design (what it is, where it comes from and what it is for); Type and Strategy; Inner Authority; Profile; Definition; defined and undefined Centers; active Channels and Gates; Incarnation Cross; and a closing summary with practical advice for everyday life. In each section, explain what it means in general and how it applies to my chart specifically, and ground every statement in the chart\'s data and in Human Design principles. If something is your own interpretation or is unclear, say so.\n\nWrite it as a long document, with a heading for each section and without summarizing. If you can create documents, put it in one; if it does not fit in a single reply, continue in the next ones.\n\nThis is my chart: I am a {type}, with a {profile} profile, {authority} authority, the "{strategy}" strategy and {definition}; my defined centers are: {centers}.',
     // Used when a shareable link is available: the data lives at the link, so
     // the prompt doesn't spell it out (aug 2026).
     closingPromptLink:
-      'According to Human Design, I would like to know more about my chart. Please open the following link to see my full chart data: {url}\n\nIn particular, I would like to go deeper into...',
+      'According to Human Design, I would like a detailed, in-depth report on my chart (link at the end), organized into sections: a brief introduction to Human Design (what it is, where it comes from and what it is for); Type and Strategy; Inner Authority; Profile; Definition; defined and undefined Centers; active Channels and Gates; Incarnation Cross; and a closing summary with practical advice for everyday life. In each section, explain what it means in general and how it applies to my chart specifically, and ground every statement in the chart\'s data and in Human Design principles. If something is your own interpretation or is unclear, say so.\n\nWrite it as a long document, with a heading for each section and without summarizing. If you can create documents, put it in one; if it does not fit in a single reply, continue in the next ones.\n\nPlease open the following link to see my full chart data: {url}',
     noCenters: 'none',
     birthTimeTitle: 'Your Birth Time',
     birthTimeBody:

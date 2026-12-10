@@ -1,6 +1,6 @@
 <!-- Privacy policy (Phase L, step 6; translated Phase M). Plain-language,
      GDPR-aware, tailored to what the app actually does: local-first
-     calculation, and the few external touchpoints (Photon geocoder, Web3Forms
+     calculation, and the few external touchpoints (Open-Meteo + Photon geocoders, Web3Forms
      bug form, AI handoff, Cloudflare hosting). Prerendered — see +page.js.
      All wording lives in the i18n catalogs (ui/<lang>.js → `privacy`), so a new
      language is a text-only change. -->

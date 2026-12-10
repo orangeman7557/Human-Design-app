@@ -19,13 +19,14 @@
    *   open?: boolean,
    *   chart?: any,
    *   shareUrl?: string | null,
+   *   startAt?: string | null,
    *   onclose: () => void,
    *   onnavigate?: (kind: string, key: string) => void,
    *   ondownloadpdf?: (data: { sections: any[] }) => Promise<void> | void,
    *   onshare?: () => void
    * }}
    */
-  let { open = false, chart = null, shareUrl = null, onclose, onnavigate, ondownloadpdf, onshare } = $props();
+  let { open = false, chart = null, shareUrl = null, startAt = null, onclose, onnavigate, ondownloadpdf, onshare } = $props();
 
   const sections = $derived(open && chart ? buildReport(chart) : []);
   const prompt = $derived(open && chart ? buildReportPrompt(chart, undefined, shareUrl) : '');
@@ -97,6 +98,14 @@
       promptEl.style.height = 'auto';
       promptEl.style.height = promptEl.scrollHeight + 'px';
     }
+  });
+
+  // Opened at a given section (the chart's newcomer hint links straight to the
+  // closing AI prompt): jump there once the sections are in the DOM.
+  $effect(() => {
+    if (!open || !startAt || !bodyEl || !sections.length) return;
+    const id = startAt;
+    untrack(() => requestAnimationFrame(() => bodyEl?.querySelector(`#report-${id}`)?.scrollIntoView({ block: 'start' })));
   });
 
   function onkeydown(e) {
@@ -671,7 +680,9 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 1.2rem;
+    /* Clear air between the «Saber más» note and the AI block (author,
+       2026-12-10): they read as one paragraph otherwise. */
+    margin-top: 2.8rem;
   }
   .ia-label,
   .ia-angle {
