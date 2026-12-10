@@ -87,7 +87,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 
 - [ ] **MKT-5** · M · Páginas de referencia **recortadas**: tipos, autoridades, perfiles y centros (~33 por idioma); puertas solo si cada página compone esencia + centro + canales + enlaces. Medir 8–12 semanas antes de seguir.
 - [ ] **Fase 9 — Tránsitos** · M · Único motivo real para volver a la app.
-- [ ] **Fase 8 — Carta compuesta**, versión mínima · M–L.
+- [x] **Fase 8 — Carta compuesta**, versión mínima · M–L. — hecha y en producción como 1.6.0 el 2026-12-10
   - Idea para probar (autor, 2026-12-10, aún sin hacer): en escritorio, poner los subtipos de canales de la compuesta (electromagnéticos, compañía, dominio, compromiso) en columnas en vez de en filas, para aprovechar mejor el espacio.
 - [ ] **HD-2b** · M · Lo que queda de HD-2: corregir de verdad las zonas pre-1970 aún sin corregir (Luxemburgo, Mónaco, África/Caribe) con tabla de excepciones o tiempo medio local. Las reglas se pueden tomar del fichero `backzone` oficial de la base tz, como se hizo para cotejar las cinco zonas ya corregidas.
 - [ ] **COD-4** ✔ · L · Trocear los ficheros gigantes (carta 2.785 líneas, home 2.296) de forma oportunista, al tocar cada zona.

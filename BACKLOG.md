@@ -6,7 +6,7 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 
 ## Fases futuras
 
-- **Fase 8 — Carta compuesta.** Overlay visual de dos cartas guardadas; después, dinámicas de pareja (canales electromagnéticos, dominancia, compromiso, compañía). Versión mínima en el plan de mejora (bloque 3). Histórico: «Features already identified for future phases».
+- **Fase 8 — Carta compuesta.** Hecha en la 1.6.0 (2026-12-10); ver `docs/fase-8-carta-compuesta.md`. Pendientes: TXT-EN y subtipos de canales en columnas (plan de mejora). Histórico: «Features already identified for future phases».
 - **Fase 9 — Tránsitos.** Vista de tránsitos sobre una carta guardada. La versión barata es la **«Puerta del día»** (puerta y línea del Sol de hoy con la esencia y el drawer que ya existen; una llamada más a la efeméride): el único motivo recurrente para reabrir la app. Histórico: «Functional gap analysis 2026-07-06», ítem 5.
 - **Fase 10 — Guardado en línea.** Sincronización opcional en la nube (local-only sigue siendo el default). El plan de mejora propone **descartarla** (cuentas, RGPD, mantenimiento); a falta de confirmación del autor. Histórico: «Features already identified for future phases».
 - **Fase 11 — Distribución y marketing.** Plan completo más abajo (sección conservada íntegra).
