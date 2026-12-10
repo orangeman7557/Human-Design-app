@@ -74,6 +74,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 **Marketing**
 - [ ] **MKT-2** · S–M · 300–400 palabras visibles en la home + 4–5 preguntas frecuentes.
 - [ ] **MKT-P** · S · Nuevo mensaje de la home (sin registro, sin correo, datos en el dispositivo, enlace para IA).
+- [ ] **UX-11** · S · (autor, 2026-12-10) En el móvil, el modal «¿Qué es el Diseño Humano?» de la home queda demasiado pegado arriba y abajo y choca con la barra de navegación del teléfono: darle más margen vertical (respetando `env(safe-area-inset-*)`). Hacerlo cuando se toque la home con MKT-2 / MKT-P.
 - [ ] **MKT-7** · S · Página que explique el enlace legible por IA, con carta de ejemplo.
 
 **Código y robustez**
