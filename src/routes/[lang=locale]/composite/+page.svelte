@@ -201,11 +201,15 @@
     if (hlFor[kind]) hover = hlFor[kind](key, side);
   }
   $effect(() => {
-    const onDown = (e) => {
+    // On click, not pointerdown: a scroll starts with a pointerdown too, and
+    // dropped the mark and the highlight as soon as the page moved (bug
+    // 2026-12-10). A scroll fires no click, so the mark stays, as on the
+    // individual chart, until a tap somewhere else.
+    const onTap = (e) => {
       if (revealedEl && !revealedEl.contains(e.target)) clearReveal();
     };
-    document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    document.addEventListener('click', onTap, true);
+    return () => document.removeEventListener('click', onTap, true);
   });
   function navigateInfo(kind, key) {
     const r = resolve(kind, String(key), null);
