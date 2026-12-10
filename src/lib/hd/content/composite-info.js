@@ -55,7 +55,7 @@ function gateLine(g, ctx, C, lang) {
 
 /** Adjective for a connection kind, as used inside a sentence. */
 function connAdj(kind, lang) {
-  const es = { electromagnetic: 'electromagnético', companionship: 'compañía', dominance: 'dominancia', compromise: 'compromiso' };
+  const es = { electromagnetic: 'electromagnético', companionship: 'compañía', dominance: 'dominio', compromise: 'compromiso' };
   const en = { electromagnetic: 'electromagnetic', companionship: 'companionship', dominance: 'dominance', compromise: 'compromise' };
   return (lang === 'en' ? en : es)[kind];
 }
@@ -114,30 +114,56 @@ export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
     return swapCoda(getChannelInfo([a, b], asChart(ctx.k), lang), channelLine(a, b, ctx, C));
   }
   if (kind === 'center') return centerInfo(key, ctx, C, lang);
+  // Each «Juntas» line has two drawers (2026-12-10): key 'all' is the
+  // concept, with every option listed and this composite's one in gold; any
+  // other key is that option.
   if (kind === 'compType') {
+    const typeList = {
+      heading: C.typeIndexHeading,
+      hasPct: false,
+      items: Object.keys(C.typeNotes).map((t) => ({
+        kind: 'compType', key: t, label: L.type[t] ?? t, note: C.typeNotes[t], pct: null, current: t === (key === 'all' ? ctx?.k?.type : key)
+      }))
+    };
+    if (key === 'all') return { title: C.typeAllTitle, paragraphs: C.typeAll, related: typeList };
     const name = L.type[key] ?? key;
-    return { title: fillTpl(C.typeTitle, { name }), paragraphs: C.type.map((p) => fillTpl(p, { name, key })) };
+    return {
+      title: fillTpl(C.typeTitle, { name }),
+      paragraphs: [fillTpl(C.type[0], { name, key }), C.typeLines[key], C.type[1]].filter(Boolean),
+      related: typeList
+    };
   }
   if (kind === 'compDefinition') {
+    const defList = {
+      heading: C.definitionIndexHeading,
+      hasPct: false,
+      items: Object.keys(C.definitionNotes).map((d) => ({
+        kind: 'compDefinition', key: d, label: L.definition[d] ?? d, note: C.definitionNotes[d], pct: null, current: d === (key === 'all' ? ctx?.k?.definition : key)
+      }))
+    };
+    if (key === 'all') return { title: C.definitionAllTitle, paragraphs: [C.definitionIntro, C.definitionAll], related: defList };
     const name = L.definition[key] ?? key;
-    return { title: fillTpl(C.definitionTitle, { name }), paragraphs: [C.definitionIntro, C.definition[key] ?? ''].filter(Boolean) };
+    return { title: fillTpl(C.definitionTitle, { name }), paragraphs: [C.definitionIntro, C.definition[key] ?? ''].filter(Boolean), related: defList };
   }
   if (kind === 'compTheme') {
-    const [defined, open] = String(key).split('-');
+    const ownBucket = ctx?.k?.theme ? themeBucket(ctx.k.theme) : null;
+    // All five themes, this one highlighted (like the type drawers' schema).
+    const themeList = (current) => ({
+      heading: C.themeIndexHeading,
+      hasPct: false,
+      items: Object.keys(C.themeNames).map((t) => ({
+        kind: 'compTheme', key: t, label: t, note: C.themeNames[t], pct: null, current: t === current
+      }))
+    });
+    if (key === 'all') return { title: C.themeAllTitle, paragraphs: [...C.theme, C.themeNote], related: themeList(ownBucket) };
     const bucket = themeBucket(key);
-    const own = ctx?.k?.theme === key;
+    const own = ctx?.k?.theme && themeBucket(ctx.k.theme) === bucket;
+    const [defined, open] = String(ctx?.k?.theme ?? key).split('-');
     return {
       title: fillTpl(C.themeTitle, { theme: key }),
-      paragraphs: [...C.theme, C.themeLines[bucket], C.themeNote],
+      paragraphs: [C.themeLines[bucket]],
       ...(own ? { after: [fillTpl(C.themeCurrent, { defined, open })] } : {}),
-      // All five themes, this one highlighted (like the type drawers' schema).
-      related: {
-        heading: C.themeIndexHeading,
-        hasPct: false,
-        items: Object.keys(C.themeNames).map((t) => ({
-          kind: 'compTheme', key: t, label: t, note: C.themeNames[t], pct: null, current: t === bucket
-        }))
-      }
+      related: themeList(bucket)
     };
   }
   if (kind === 'compOverview') return { title: C.overviewTitle, paragraphs: C.overview };
@@ -242,6 +268,12 @@ function compositePromptsCore(kind, key, ctx, lang) {
         ? fillTpl(P.center.one, { x: nameOf(ctx, st), y: nameOf(ctx, otherSide(st)) })
         : P.center[st];
     return { general: ask(subject), chart: askC(subject, state) };
+  }
+  // The general drawers: the general prompt asks about the concept, the chart
+  // one about this pair's own value.
+  if (key === 'all' && (kind === 'compType' || kind === 'compDefinition' || kind === 'compTheme')) {
+    const own = kind === 'compType' ? ctx.k.type : kind === 'compDefinition' ? ctx.k.definition : ctx.k.theme;
+    return { general: ask(P.general[kind]), chart: compositePromptsCore(kind, own, ctx, lang).chart };
   }
   if (kind === 'compType' || kind === 'compDefinition' || kind === 'compConn') {
     const name =

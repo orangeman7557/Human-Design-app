@@ -1,4 +1,5 @@
 <script>
+  import PencilIcon from '$lib/components/PencilIcon.svelte';
   // Birth-data entry form. The form starts empty.
 
   import { onMount } from 'svelte';
@@ -1282,7 +1283,7 @@
               {/if}
             </div>
             <div class="actions">
-              <button class="icon half edit" onclick={() => renameSaved(c)} aria-label={tr('saved.rename')}>✎</button>
+              <button class="icon half edit" onclick={() => renameSaved(c)} aria-label={tr('saved.rename')}><PencilIcon /></button>
               <button
                 class="icon half labels-btn"
                 class:on={labelMenuFor === c.id}
@@ -2346,16 +2347,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
-    width: 100%;
-    margin: 0.8rem 0 0.4rem;
-    padding: 0.85rem 1rem;
+    gap: 0.4rem;
+    /* About two thirds of the old full-width bar, both ways (2026-12-10). */
+    width: 65%;
+    margin: 0.8rem auto 0.4rem;
+    padding: 0.5rem 0.8rem;
     background: var(--accent-soft);
     border: 1px solid var(--accent);
     border-radius: var(--radius);
     color: var(--accent);
     font: inherit;
-    font-size: 1rem;
+    font-size: 0.88rem;
     font-weight: 500;
     cursor: pointer;
   }
@@ -2367,6 +2369,7 @@
     cursor: default;
   }
   .comp-need {
+    text-align: center;
     margin: 0.1rem 0 0.4rem;
     font-size: 0.8rem;
     color: var(--text-muted);

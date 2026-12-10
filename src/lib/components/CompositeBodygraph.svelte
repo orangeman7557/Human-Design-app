@@ -11,7 +11,7 @@
 <!--   in the other's colour, the rest of the other's gates dimmed. Halo on      -->
 <!--   electromagnetic channels, on centres the other brings (other's colour)    -->
 <!--   and on only-together centres (gold). Gates that close one of this         -->
-<!--   person's splits: white disc with a white halo (was gold, 2026-12-09).     -->
+<!--   person's splits: white disc, halo in the bringer's colour (2026-12-10).     -->
 <script>
   import { CENTERS, CHANNELS, CENTER_BY_GATE } from '$lib/hd/constants.js';
   import {
@@ -57,7 +57,7 @@
   // share pattern/filter ids.
   const uid = 'cb' + Math.random().toString(36).slice(2, 8);
   const STRIPES = `url(#${uid}-st)`;
-  // The halos breathe (3.6 s), unless the device asks for less motion.
+  // The halos breathe (4.5 s, deep), unless the device asks for less motion.
   const pulse = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function dimColor(hex, t = 0.72) {
@@ -203,17 +203,34 @@
         <feGaussianBlur stdDeviation="6" />
       </filter>
       <filter id={`${uid}-gold`} x="-60%" y="-60%" width="220%" height="220%">
-        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1" />
+        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
         <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="0.7;0.2;0.7" dur="3.6s" repeatCount="indefinite" />{/if}
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
-      <filter id={`${uid}-white`} x="-80%" y="-80%" width="260%" height="260%">
-        <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#ffffff" flood-opacity="1" />
-        <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffffff" flood-opacity="0.6">
-          {#if pulse}<animate attributeName="flood-opacity" values="0.6;0.15;0.6" dur="3.6s" repeatCount="indefinite" />{/if}
+      <!-- Glowing channels go through this one, as a single group in user
+           space: a box-relative region collapses on straight horizontal or
+           vertical stretches (zero-height or zero-width box) and hid them. -->
+      <filter id={`${uid}-goldch`} filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1900">
+        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.35;1" dur="4.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
+          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
+      <!-- A split-closing gate glows in the colour of whoever brings it
+           (2026-12-10); the disc itself stays white. -->
+      {#each [['a', BLUE], ['b', GREEN]] as [who, col]}
+        <filter id={`${uid}-glow-${who}`} x="-80%" y="-80%" width="260%" height="260%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color={col} flood-opacity="1" />
+          <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={col} flood-opacity="0.9">
+            {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          </feDropShadow>
+        </filter>
+      {/each}
       <linearGradient id={`${uid}-fade`} x1="0" y1="100" x2="0" y2="945" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="#fff" /><stop offset="0.6" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
       </linearGradient>
@@ -231,15 +248,22 @@
     </g>
 
     <g>
-      {#each model.halves as h}
+      {#snippet half(h)}
         {@const color = channelDim(h) ? dimColor(h.color, 0.78) : h.color}
-        {@const filter = h.glow && !channelDim(h) ? `url(#${uid}-gold)` : undefined}
         {#if h.custom}
-          <polyline points={h.points} fill="none" stroke={color} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" {filter} />
+          <polyline points={h.points} fill="none" stroke={color} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
         {:else}
-          <line x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke={color} stroke-width="12" stroke-linecap="butt" {filter} />
+          <line x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke={color} stroke-width="12" stroke-linecap="butt" />
         {/if}
+      {/snippet}
+      {#each model.halves as h}
+        {#if !(h.glow && !channelDim(h))}{@render half(h)}{/if}
       {/each}
+      <g filter={`url(#${uid}-goldch)`}>
+        {#each model.halves as h}
+          {#if h.glow && !channelDim(h)}{@render half(h)}{/if}
+        {/each}
+      </g>
     </g>
 
     <g>
@@ -269,12 +293,12 @@
       {#each model.gates as g}
         {@const gd = gateDim(g.g) || g.level === 'dim'}
         {#if g.level !== 'off'}
-          {@const ring = g.split ? '#ffffff' : g.color.startsWith('url') ? '#9ab8a8' : g.color}
+          {@const ring = g.split ? (view === 'b' ? BLUE : GREEN) : g.color.startsWith('url') ? '#9ab8a8' : g.color}
           <circle cx={g.pos.x} cy={g.pos.y} r="16"
             fill={g.split ? '#ffffff' : '#15151c'}
             stroke={g.split || g.level === 'dim' || !gateDim(g.g) ? ring : dimColor(ring, 0.6)}
             stroke-width="4"
-            filter={g.split ? `url(#${uid}-white)` : undefined} />
+            filter={g.split ? `url(#${uid}-glow-${view === 'b' ? 'a' : 'b'})` : undefined} />
           {#if g.color.startsWith('url') && !g.split}
             <circle cx={g.pos.x} cy={g.pos.y} r="16" fill="none" stroke={STRIPES} stroke-width="4" />
           {/if}

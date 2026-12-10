@@ -2,15 +2,14 @@
 // `n` is the composite's title; `a` and `b` each carry one person's birth in
 // the individual link's own terse format (share-link.js), nested as a query
 // string, so both directions reuse the same encoder, decoder and validation.
-// A person's `n` inside is their full name ("first last").
+// A person's `n` inside is their first name (2026-12-10: composites keep no
+// surname), so a compound first name ("María José") travels whole.
 
 import { encodeBirth, decodeBirth } from './share-link.js';
-import { splitName } from './composite.js';
 
 /** @param {{ first: string, last?: string, birth: any }} p */
 function encodePerson(p) {
-  const name = [p.first, p.last].filter(Boolean).join(' ');
-  return encodeBirth({ ...p.birth, name });
+  return encodeBirth({ ...p.birth, name: p.first });
 }
 
 /**
@@ -40,9 +39,8 @@ export function decodeComposite(params) {
     if (!raw) return null;
     const birth = decodeBirth(new URLSearchParams(raw));
     if (!birth) return null;
-    const { first, last } = splitName(birth.name ?? '');
     const { name, ...rest } = birth;
-    return { first: first || '?', last, birth: rest };
+    return { first: (name ?? '').trim() || '?', last: '', birth: rest };
   };
   const a = person(params.get('a'));
   const b = person(params.get('b'));

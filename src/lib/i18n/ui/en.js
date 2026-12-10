@@ -117,6 +117,12 @@ export default {
       dominance: 'Dominance',
       compromise: 'Compromise'
     },
+    connTip: {
+      electromagnetic: 'Each person brings one gate',
+      companionship: 'Both people have it complete',
+      dominance: 'One person has it complete; the other, neither gate',
+      compromise: 'One person has it complete; the other, just one gate'
+    },
     editNames: 'Edit Names',
     chartName: 'Chart Name',
     firstName: 'First Name',
@@ -194,7 +200,7 @@ export default {
   dialog: {
     ok: 'OK',
     cancel: 'Cancel',
-    rename: { title: 'Rename Chart', placeholder: 'Chart name', confirm: 'Save' },
+    rename: { title: 'Rename Chart', placeholder: 'Chart name', confirm: 'Rename' },
     delete: {
       title: 'Delete Chart',
       message: 'Delete the chart "{name}"? This cannot be undone.',
@@ -461,7 +467,7 @@ export default {
     l1: '**City search.** When you type your place of birth, the text you type is sent to [Photon](https://photon.komoot.io/) (a komoot service built on OpenStreetMap) to offer you suggestions. Only that text is sent; it is not accompanied by your date or time of birth.',
     l2: '**Bug report form.** If you choose to use it, whatever you write (and, optionally, your name and email) is sent together with technical details about your browser, via the [Web3Forms](https://web3forms.com/) service, so that we can read your message. This only happens if you submit it.',
     l3: '**Taking your chart to an AI.** If you use the option to explore your chart with an AI, the app opens the AI service you choose with a text of your chart already prepared. From that point on, your data is governed by that service’s privacy policy, not by this one.',
-    lShare: '**Sharing your chart.** The share link carries your birth details (date, time and place) and the chart’s name, if it has one: that is how the other person can see your chart without anything being stored on a server. Anyone who gets the link can see those details, and so can the services it passes through (such as the messaging app you send it with). Share it only with people you choose. A **composite chart** link carries the birth details and full names of **both people**: share it only if both are happy with that.',
+    lShare: '**Sharing your chart.** The share link carries your birth details (date, time and place) and the chart’s name, if it has one: that is how the other person can see your chart without anything being stored on a server. Anyone who gets the link can see those details, and so can the services it passes through (such as the messaging app you send it with). Share it only with people you choose. A **composite chart** link carries the birth details and first names of **both people**: share it only if both are happy with that.',
     l4: '**Backup of your charts.** When the backup described above is created or restored, your saved charts travel encrypted to our server, which returns them converted into the cookie and **does not store them**: there is no database and no record of your charts on the server. Outside those two moments, the cookie holding your charts is not sent as you browse the app.',
     l5: '**Anonymous usage measurement.** To know roughly how many people use the app and get a general sense of how it is used (visits, charts calculated, language), the app sends a few **aggregate, anonymous counters**. They carry no cookies, no identifiers and nothing from your chart or your birth details: they only add up "this happened once". They cannot be used to work out who you are or which chart you looked at, and no third parties are involved.',
     h3: 'Hosting',

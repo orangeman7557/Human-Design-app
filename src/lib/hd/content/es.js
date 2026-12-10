@@ -2944,7 +2944,7 @@ export default {
     channelCompanionship:
       'En esta compuesta es un canal de **[compañía](compConn:companionship)**: {a} y {b} lo tienen completo cada una por su cuenta.',
     channelDominance:
-      'En esta compuesta es un canal de **[dominancia](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
+      'En esta compuesta es un canal de **[dominio](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
     channelCompromise:
       'En esta compuesta es un canal de **[compromiso](compConn:compromise)**: lo tiene completo {x} y {y} solo tiene la [puerta {g}](gate:{g}).',
     channelHalf:
@@ -2960,6 +2960,39 @@ export default {
       'En esta compuesta, el centro queda abierto para las dos: es un espacio en el que la relación se abre a los demás y al entorno.',
     centerDefinedNote: 'Lo que dice el centro definido, en la relación:',
     centerOpenNote: 'Lo que dice el centro abierto, en la relación:',
+    // General drawers of the «Juntas» lines (2026-12-10): the title opens the
+    // concept with every option listed; the value opens the option itself.
+    typeAllTitle: 'El tipo de la compuesta',
+    typeAll: [
+      'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, uno de los cinco tipos: en Diseño Humano se dice que dos personas juntas forman *otro ser*.',
+      'Ese tipo describe el aura y la dinámica de la relación, pero **no tiene estrategia ni autoridad propias**: cada persona sigue tomando sus decisiones con su propia estrategia y su propia autoridad.'
+    ],
+    typeIndexHeading: 'Los cinco tipos en una compuesta',
+    typeNotes: {
+      generator: 'sacro definido: energía sostenida',
+      'manifesting-generator': 'sacro y motor a la garganta: rapidez',
+      projector: 'sin sacro ni motor a la garganta: guía',
+      manifestor: 'motor a la garganta sin sacro: impulso',
+      reflector: 'ningún centro definido: espejo'
+    },
+    typeLines: {
+      generator: 'Entre las dos queda definido el sacro: la relación tiene energía vital sostenida para hacer cosas juntas, y se mueve mejor cuando algo concreto la pone en marcha que cuando se fuerza.',
+      'manifesting-generator': 'Entre las dos queda definido el sacro y, además, un motor conectado a la garganta: mucha energía y rapidez para pasar juntas a la acción. Es una relación multitarea, y con las prisas se pueden saltar pasos.',
+      projector: 'Entre las dos no queda definido el sacro ni ningún motor conectado a la garganta: la relación no está hecha para producir energía sin descanso, sino para reconocerse, guiarse y entenderse. Funciona mejor cuando las dos se sienten vistas y no se exprimen.',
+      manifestor: 'Entre las dos queda un motor conectado a la garganta, sin sacro definido: la relación tiene impulso para iniciar y provocar movimiento, más a ráfagas que de forma sostenida. Lo que empiezan juntas puede impactar a quienes las rodean.',
+      reflector: 'Entre las dos no queda definido ningún centro: la relación es completamente abierta y refleja el entorno en el que está. Cambia mucho según el lugar y las personas que la rodean.'
+    },
+    definitionAllTitle: 'La definición de la compuesta',
+    definitionAll: 'Se lee igual que en una carta individual: sin definición, una sola definición, o los centros definidos repartidos en dos, tres o cuatro grupos sin conexión entre ellos.',
+    definitionIndexHeading: 'Las definiciones posibles',
+    definitionNotes: {
+      'no-definition': 'ningún centro definido',
+      single: 'todos los centros conectados',
+      split: 'dos grupos separados',
+      'triple-split': 'tres grupos separados',
+      'quad-split': 'cuatro grupos separados'
+    },
+    themeAllTitle: 'El tema de conexión',
     typeTitle: 'Tipo de la pareja: {name}',
     type: [
       'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, un tipo: en Diseño Humano se dice que dos personas juntas forman *otro ser*. Esta compuesta funciona como un [{name}](type:{key}).',
@@ -3009,19 +3042,19 @@ export default {
     connTitle: {
       electromagnetic: 'Canales electromagnéticos',
       companionship: 'Canales de compañía',
-      dominance: 'Canales de dominancia',
+      dominance: 'Canales de dominio',
       compromise: 'Canales de compromiso'
     },
     connIndexHeading: 'Los cuatro tipos de conexión',
     connNotes: {
-      electromagnetic: 'cada una tiene una puerta: atracción y roce',
+      electromagnetic: 'cada una aporta una puerta: atracción y roce',
       companionship: 'las dos lo tienen completo: afinidad',
       dominance: 'una lo tiene entero, la otra nada: aprende de ella',
       compromise: 'una lo tiene entero, la otra media parte: cede'
     },
     conn: {
       electromagnetic: [
-        'Un canal electromagnético se forma cuando cada persona tiene una de las dos puertas: ninguna lo tiene por separado, y al juntarse se completa.',
+        'Todo canal une dos puertas. Es electromagnético cuando **cada persona aporta una de las dos**: una tiene una puerta, la otra tiene la otra, y ninguna tiene el canal por su cuenta. Solo al estar juntas se completa.',
         'Es la **chispa** de la relación: la atracción, la sensación de que juntas pasa algo que solas no pasa. También puede ser fuente de roce, porque las dos polaridades tiran cada una hacia su lado.'
       ],
       companionship: [
@@ -3029,7 +3062,7 @@ export default {
         'Ahí se reconocen y se sienten cómodas: comparten una misma forma de funcionar, que no depende de la otra. Es la base de la **amistad** y de la confianza.'
       ],
       dominance: [
-        'Un canal de dominancia es un canal completo que tiene una persona y del que la otra no tiene ninguna puerta.',
+        'Un canal de dominio es un canal completo que tiene una persona y del que la otra no tiene ninguna puerta.',
         'En ese terreno, quien lo tiene marca la pauta y la otra persona se acomoda a su energía. No es algo negativo: conviene reconocerlo para que quien recibe no se sienta arrastrada.'
       ],
       compromise: [
@@ -3050,7 +3083,7 @@ export default {
       channel: {
         electromagnetic: ', que en esta compuesta es electromagnético ({x} tiene la {gx} y {y} la {gy})',
         companionship: ', que en esta compuesta es de compañía (las dos lo tienen completo)',
-        dominance: ', que en esta compuesta es de dominancia (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
+        dominance: ', que en esta compuesta es de dominio (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
         compromise: ', que en esta compuesta es de compromiso (lo tiene completo {x} y {y} solo la puerta {g})',
         half: ', que en esta compuesta no se completa',
         none: ', que en esta compuesta no está activo'
@@ -3075,7 +3108,7 @@ export default {
         compTheme: 'qué es el tema de conexión de una carta compuesta (centros definidos juntos frente a abiertos)',
         compConn: 'qué son los {name} en una carta compuesta'
       },
-      list: { electromagnetic: 'canales electromagnéticos', companionship: 'canales de compañía', dominance: 'canales de dominancia', compromise: 'canales de compromiso' }
+      list: { electromagnetic: 'canales electromagnéticos', companionship: 'canales de compañía', dominance: 'canales de dominio', compromise: 'canales de compromiso' }
     }
   },
 

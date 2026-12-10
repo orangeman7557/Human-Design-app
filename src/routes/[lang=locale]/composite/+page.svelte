@@ -1,4 +1,5 @@
 <script>
+  import PencilIcon from '$lib/components/PencilIcon.svelte';
   // Composite chart page (Fase 8, 2026-12-09). Two people's charts overlaid:
   // each side keeps its individual type, authority, profile and centres; the
   // "Together" strip, the bodygraph, the channels and the hanging gates are the
@@ -143,7 +144,7 @@
     }
     // In-text links to reference material (a type, a concept, the I Ching…).
     const info =
-      kind === 'concept' ? getConceptInfo(key, null, lang)
+      kind === 'concept' ? paintList(getConceptInfo(key, null, lang), key)
       : kind === 'profile' ? (String(key).includes('/') ? getProfileInfo(key, lang) : getElementInfo('profile', key, lang))
       : kind === 'planet' ? getPlanetInfo(key, null, lang)
       : kind === 'cross' ? getCrossInfoByKey(key, lang)
@@ -252,14 +253,20 @@
   const SOFT = { a: '#6fa3e638', b: '#6ec48a38' };
   const FULL = { a: BLUE, b: GREEN };
   const solid = (c) => `linear-gradient(${c}, ${c})`;
+  // Channels split upright (back from oblique, 2026-12-10); a gate both
+  // people have is half and half on the slant.
   function paint(kind, x, y, pct = 50) {
     const mk = (set) => {
       if (kind === 'solid') return solid(set[x]);
       if (kind === 'stripes') return stripes(set.a, set.b);
-      return `linear-gradient(110deg, ${set[x]} ${pct}%, ${set[y]} ${pct}%)`;
+      const deg = kind === 'slant' ? 110 : 90;
+      return `linear-gradient(${deg}deg, ${set[x]} ${pct}%, ${set[y]} ${pct}%)`;
     };
     return { full: mk(FULL), soft: mk(SOFT), mono: kind === 'solid' ? FULL[x] : null };
   }
+  // Two-colour chips: a muted light text, so they don't outshine the
+  // one-colour ones (2026-12-10).
+  const MIXED_FG = '#bfc0c8';
   function channelPaint(c) {
     if (c.kind === 'companionship') return paint('stripes');
     if (c.kind === 'electromagnetic') return paint('split', c.owners[0], c.owners[1]);
@@ -270,7 +277,25 @@
     return c.owners[0] === 'both' ? paint('split', other, c.holder, 25) : paint('split', c.holder, other, 75);
   }
   function gatePaint(owner) {
-    return owner === 'both' ? paint('stripes') : paint('solid', owner);
+    return owner === 'both' ? paint('slant', 'a', 'b') : paint('solid', owner);
+  }
+
+  // The general channel and gate drawers list every one of them: those of the
+  // composite take the same colours as the chips on the page.
+  function paintList(info, kind) {
+    if (!comp || !info?.list || (kind !== 'channel' && kind !== 'gate')) return info;
+    const list = info.list.map((it) => {
+      let pt = null;
+      if (kind === 'channel') {
+        const c = comp.channels.find((x) => x.gates.join('-') === it.key);
+        if (c) pt = channelPaint(c);
+      } else {
+        const o = comp.owner(Number(it.key));
+        if (o !== 'none') pt = gatePaint(o);
+      }
+      return pt ? { ...it, active: false, paint: { full: pt.full, soft: pt.soft, fg: pt.mono ?? MIXED_FG } } : { ...it, active: false };
+    });
+    return { ...info, list };
   }
 
   const byKind = $derived(
@@ -307,19 +332,20 @@
   // ── Header: names editor ────────────────────────────────────────────────
   let namesOpen = $state(false);
   let fName = $state('');
-  let fA = $state({ first: '', last: '' });
-  let fB = $state({ first: '', last: '' });
+  // First names only (2026-12-10): saving clears any old surname.
+  let fA = $state('');
+  let fB = $state('');
   function openNames() {
     if (!record) return;
     fName = record.name;
-    fA = { first: record.a.first, last: record.a.last ?? '' };
-    fB = { first: record.b.first, last: record.b.last ?? '' };
+    fA = record.a.first;
+    fB = record.b.first;
     namesOpen = true;
   }
   async function saveNames() {
     if (!record) return;
-    const a = { ...record.a, first: fA.first.trim() || record.a.first, last: fA.last.trim() };
-    const b = { ...record.b, first: fB.first.trim() || record.b.first, last: fB.last.trim() };
+    const a = { ...record.a, first: fA.trim() || record.a.first, last: '' };
+    const b = { ...record.b, first: fB.trim() || record.b.first, last: '' };
     record = { ...record, name: fName.trim() || record.name, a, b };
     namesOpen = false;
     persistSession();
@@ -463,8 +489,17 @@
     sharing = true;
     actionError = null;
     track('share');
+    // The image is always the «Juntas» view with every planet listed
+    // (2026-12-10); the screen goes back to what it showed afterwards.
+    const viewBefore = view;
+    const shownBefore = showAllPlanets;
+    view = 'together';
+    showAllPlanets = true;
+    clearReveal();
     try {
       await tick();
+      // Let the bodygraph's halos settle in the new view before cloning.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const blob = await Promise.race([
         toBlob(captureEl, {
           backgroundColor: '#0b0b0d',
@@ -484,6 +519,8 @@
     } catch (e) {
       actionError = tr('chart.errDownload', { msg: e instanceof Error ? e.message : String(e) });
     } finally {
+      view = viewBefore;
+      showAllPlanets = shownBefore;
       sharing = false;
     }
   }
@@ -511,7 +548,7 @@
   {@const ch = s === 'a' ? chartA : chartB}
   {@const p = s === 'a' ? record.a : record.b}
   <section class="card side-card {s}">
-    <div class="who"><span class="pdot"></span>{[p.first, p.last].filter(Boolean).join(' ')}</div>
+    <div class="who"><span class="pdot"></span>{p.first}<button type="button" class="pencil sm" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button></div>
     {#if p.birth?.timeUnknown}
       <div class="tu" data-tip={tr('chart.timeUnknownNote')}>{@render warnIcon()}{formatBirth(p.birth)}</div>
     {/if}
@@ -562,8 +599,8 @@
         {#each planetsShown as pl}
           <tr>
             <td class="planet"><button type="button" class="pl-btn" title={LBL.planet?.[pl] ?? pl} onclick={(e) => tapInfo(e, 'planet', pl)}><span class="psym">{PLANET_SYMBOLS[pl]}</span><span class="pname">{LBL.planet?.[pl] ?? pl}</span></button></td>
-            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.personality[pl].gate)} onclick={(e) => tapInfo(e, 'gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}.{ch.personality[pl].line}</button></td>
-            <td><button type="button" class="act-btn" class:hl={hover?.gates.includes(ch.design[pl].gate)} onclick={(e) => tapInfo(e, 'gate', ch.design[pl].gate)}>{ch.design[pl].gate}.{ch.design[pl].line}</button></td>
+            <td><span class="act" class:hl={hover?.gates.includes(ch.personality[pl].gate)}><button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'gate', ch.personality[pl].gate)}>{ch.personality[pl].gate}</button>.<button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'profile', String(ch.personality[pl].line))}>{ch.personality[pl].line}</button></span></td>
+            <td><span class="act" class:hl={hover?.gates.includes(ch.design[pl].gate)}><button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'gate', ch.design[pl].gate)}>{ch.design[pl].gate}</button>.<button type="button" class="act-btn" onclick={(e) => tapInfo(e, 'profile', String(ch.design[pl].line))}>{ch.design[pl].line}</button></span></td>
           </tr>
         {/each}
       </tbody>
@@ -575,14 +612,15 @@
   </section>
 {/snippet}
 
-<main bind:this={captureEl}>
+<main bind:this={captureEl} class:capturing={sharing}>
+  <div class="export-brand" aria-hidden="true">HDchart.app</div>
   <header>
     <button class="back" onclick={back} aria-label={tr('chart.back')}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
     </button>
     <h1>{record?.name || tr('composite.untitled')}</h1>
     {#if record}
-      <button type="button" class="pencil" onclick={openNames} aria-label={tr('composite.editNames')}>✎</button>
+      <button type="button" class="pencil" onclick={openNames} aria-label={tr('composite.editNames')}><PencilIcon /></button>
     {/if}
     {#if comp}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -653,15 +691,20 @@
       <div class="area mid">
         <section class="card strip">
           <button type="button" class="strip-title" onclick={(e) => tapInfo(e, 'compOverview', 'all')}>{tr('composite.together')}</button>
-          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compType', comp.type)}>
-            <span class="k">{tr('composite.compType')}</span><span class="v">{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</span>
-          </button>
-          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>
-            <span class="k">{tr('composite.compDefinition')}</span><span class="v">{shortDef(comp.definition)}</span>
-          </button>
-          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compTheme', comp.theme)}>
-            <span class="k">{tr('composite.theme')}</span><span class="v">◐ {comp.theme}</span>
-          </button>
+          <!-- Two drawers per line (2026-12-10): the label opens the concept
+               with every option listed, the value opens this pair's option. -->
+          <div class="row">
+            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compType', 'all')}>{tr('composite.compType')}</button>
+            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compType', comp.type)}>{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</button>
+          </div>
+          <div class="row">
+            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compDefinition', 'all')}>{tr('composite.compDefinition')}</button>
+            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>{shortDef(comp.definition)}</button>
+          </div>
+          <div class="row">
+            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compTheme', 'all')}>{tr('composite.theme')}</button>
+            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compTheme', comp.theme)}>◐ {comp.theme}</button>
+          </div>
         </section>
 
         <!-- One pill split in three, like a car's button panel (mockup approved
@@ -694,7 +737,7 @@
       <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'channel')}>{tr('chart.completeChannels')} ({comp.channels.length})</button></h2>
       {#each CONN_ORDER as k}
         <div class="conn-row">
-          <button type="button" class="conn-name" onclick={(e) => tapInfo(e, 'compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
+          <button type="button" class="conn-name" data-tip={tr('composite.connTip.' + k)} onclick={(e) => tapInfo(e, 'compConn', k)}>{tr('composite.conn.' + k)} ({byKind[k].length})</button>
           <div class="chips">
             {#if byKind[k].length === 0}
               <span class="none">{tr('chart.noneM').toLocaleLowerCase(lang)}</span>
@@ -708,7 +751,7 @@
                 class:hl={hover?.channels.includes(c.gates.join('-'))}
                 style:--full={pt.full}
                 style:--soft={pt.soft}
-                style:--fg={pt.mono ?? 'var(--text)'}
+                style:--fg={pt.mono ?? MIXED_FG}
                 onmouseenter={() => hoverChannel(c.gates[0], c.gates[1])}
                 onmouseleave={unhover}
                 onclick={(e) => tapInfo(e, 'channel', c.gates.join('-'))}
@@ -732,7 +775,7 @@
             class:hl={hover?.gates.includes(g)}
             style:--full={pt.full}
             style:--soft={pt.soft}
-            style:--fg={pt.mono ?? 'var(--text)'}
+            style:--fg={pt.mono ?? MIXED_FG}
             onmouseenter={() => hoverGate(g)}
             onmouseleave={unhover}
             onclick={(e) => tapInfo(e, 'gate', g)}
@@ -764,26 +807,14 @@
     <h2 class="mh">{tr('composite.editNames')}</h2>
     <label class="fl" for="cn-name">{tr('composite.chartName')}</label>
     <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} />
-    <div class="person-h a"><span class="pdot a"></span>A</div>
-    <div class="two">
-      <div>
-        <label class="fl" for="cn-a-f">{tr('composite.firstName')}</label>
-        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA.first} />
+    <div class="pair">
+      <div class="pf a">
+        <label class="fl" for="cn-a-f"><b>A</b> · {tr('composite.firstName')}</label>
+        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA} />
       </div>
-      <div>
-        <label class="fl" for="cn-a-l">{tr('composite.lastName')}</label>
-        <input id="cn-a-l" class="fi" type="text" maxlength="60" bind:value={fA.last} />
-      </div>
-    </div>
-    <div class="person-h b"><span class="pdot b"></span>B</div>
-    <div class="two">
-      <div>
-        <label class="fl" for="cn-b-f">{tr('composite.firstName')}</label>
-        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB.first} />
-      </div>
-      <div>
-        <label class="fl" for="cn-b-l">{tr('composite.lastName')}</label>
-        <input id="cn-b-l" class="fi" type="text" maxlength="60" bind:value={fB.last} />
+      <div class="pf b">
+        <label class="fl" for="cn-b-f"><b>B</b> · {tr('composite.firstName')}</label>
+        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB} />
       </div>
     </div>
     <div class="mfoot">
@@ -844,6 +875,7 @@
   }
   .pencil {
     flex: none;
+    padding: 0;
     width: 1.9rem;
     height: 1.9rem;
     background: var(--surface);
@@ -855,6 +887,18 @@
   .pencil:hover {
     color: var(--accent);
     border-color: var(--accent);
+  }
+  /* The small pencil after each person's name on the side cards. */
+  .pencil.sm {
+    width: 1.4rem;
+    height: 1.4rem;
+    border: none;
+    background: none;
+    margin-left: -0.1rem;
+  }
+  .pencil.sm :global(svg) {
+    width: 12px;
+    height: 12px;
   }
   .menu-wrap {
     position: relative;
@@ -1117,18 +1161,26 @@
     border-top: 1px solid var(--border);
     color: var(--text);
     font: inherit;
-    cursor: pointer;
   }
-  .row:hover .k {
-    color: var(--accent);
+  .row .k,
+  .row .v {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
   }
   .row .v {
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     text-align: right;
   }
-  .row:hover .v {
+  .row .k:hover,
+  .row .v:hover {
     color: var(--accent);
   }
 
@@ -1138,7 +1190,8 @@
     width: min(100%, 300px);
     margin: 0.7rem auto 0.4rem;
     background: var(--surface);
-    border: 1px solid var(--border);
+    /* Gold rim round the whole pill, so it reads as buttons (2026-12-10). */
+    border: 1px solid var(--accent);
     border-radius: 999px;
     overflow: hidden;
   }
@@ -1158,7 +1211,12 @@
     transition: background-color 140ms, color 140ms;
   }
   .toggle button + button {
-    border-left: 1px solid var(--border);
+    border-left: 1px solid #d4a65766;
+  }
+  .toggle .tog .tl {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.8rem;
   }
   .toggle .tl {
     overflow: hidden;
@@ -1258,15 +1316,18 @@
   }
   /* Definition as a chip under the centres: neutral (it isn't one person's
      colour), lights up on hover like the rest. */
+  /* Right-aligned and greyish, like the individual's: a note on the list,
+     not one more centre. */
   .def-chip {
-    margin-top: 0.55rem;
+    display: block;
+    margin: 0.55rem 0 0 auto;
     font-family: inherit;
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid #8a8a94;
-    background: #ffffff10;
-    color: var(--text);
+    border: 1px solid #7a7a84;
+    background: #ffffff0c;
+    color: #b4b4bc;
     cursor: pointer;
     transition: background-color 120ms, color 120ms;
   }
@@ -1285,7 +1346,11 @@
     display: grid;
     grid-template-columns: 11.5rem 1fr;
     gap: 0.6rem;
-    align-items: center;
+    /* Baseline: with many chips the subtitle stays level with the first row
+       instead of floating to the middle; align-content still centres a
+       one-line row in its minimum height. */
+    align-items: baseline;
+    align-content: center;
     min-height: 2.6rem;
     padding: 0.35rem 0;
     border-top: 1px solid var(--border);
@@ -1300,6 +1365,7 @@
     border-top: none;
   }
   .conn-name {
+    position: relative;
     background: none;
     border: none;
     padding: 0;
@@ -1398,7 +1464,8 @@
   }
   /* Instant tooltip, like the individual chart's column headers. */
   @media (hover: hover) {
-    .side-head[data-tip]:hover::after {
+    .side-head[data-tip]:hover::after,
+    .conn-name[data-tip]:hover::after {
       content: attr(data-tip);
       position: absolute;
       top: calc(100% + 7px);
@@ -1455,20 +1522,49 @@
   }
   .side-dot.personality { background: #ffffff; }
   .side-dot.design { background: #e84672; }
+  /* Gate and line are two buttons (each opens its own drawer), lit
+     separately under the pointer; the hover highlight rings the pair. */
+  .act {
+    display: inline-block;
+    padding: 0.05rem 0.35rem;
+    margin: 0 -0.35rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+  }
+  .act.hl {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
   .act-btn {
     background: none;
     border: none;
-    padding: 0.1rem 0.2rem;
-    margin: 0 -0.2rem;
-    border-radius: 5px;
-    color: var(--text);
+    padding: 0;
+    color: inherit;
     font: inherit;
     cursor: pointer;
   }
-  .act-btn:hover,
-  .act-btn.hl {
-    background: var(--accent-soft);
+  .act-btn:hover {
     color: var(--accent);
+  }
+  /* Personality and Design centred in their columns; on a phone the whole
+     box centres too, the planet column keeping its names left-aligned. */
+  .acts th:nth-child(2),
+  .acts th:nth-child(3),
+  .acts td:nth-child(2),
+  .acts td:nth-child(3) {
+    text-align: center;
+    padding-left: 0.6rem;
+  }
+  @media (max-width: 679px) {
+    .acts .ch2,
+    .acts .acts-head {
+      text-align: center;
+      justify-content: center;
+    }
+    .acts table {
+      margin: 0 auto;
+    }
   }
   .show-more {
     display: block;
@@ -1494,6 +1590,39 @@
   }
   .foot-link {
     color: inherit;
+  }
+
+  /* PNG export, as on the individual chart: the site name on top and the
+     title centred. The chrome is hidden in the live DOM too, so the clone
+     doesn't keep the width the buttons took. */
+  .export-brand {
+    display: none;
+  }
+  main.capturing .export-brand {
+    display: block;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+  main.capturing header .back,
+  main.capturing header .menu-wrap,
+  main.capturing .pencil {
+    display: none;
+  }
+  main.capturing header {
+    justify-content: center;
+  }
+  main.capturing h1 {
+    flex: none;
+  }
+  main.capturing .show-more {
+    display: none;
+  }
+  main.capturing {
+    padding-bottom: 1.25rem;
   }
 
   .scrim {
@@ -1543,21 +1672,16 @@
   .fi:focus {
     border-color: var(--accent);
   }
-  .person-h {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.9rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-  .person-h.a { color: var(--comp-a); }
-  .person-h.b { color: var(--comp-b); }
-  .two {
+  .pair {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    gap: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.6rem;
+    margin-top: 0.3rem;
   }
+  .pf.a .fl b { color: var(--comp-a); }
+  .pf.b .fl b { color: var(--comp-b); }
+  .pf.a .fi:focus { border-color: var(--comp-a); }
+  .pf.b .fi:focus { border-color: var(--comp-b); }
   .mfoot {
     display: flex;
     justify-content: flex-end;
@@ -1580,25 +1704,36 @@
     color: #0b0b0d;
     font-weight: 500;
   }
-  /* The touch "i" mark (see tapInfo). Global: the class is set from script. */
-  :global(.revealed) {
-    position: relative;
-  }
+  /* The touch "i" mark (see tapInfo). Global: the class is set from script.
+     The individual chart's look (grey rim, dark fill, light letter). On text
+     it follows the words, raised; on chips it sits on the top-right corner. */
   :global(.revealed)::after {
     content: 'i';
-    position: absolute;
-    top: -7px;
-    right: -7px;
-    z-index: 3;
-    width: 16px;
-    height: 16px;
+    display: inline-block;
+    box-sizing: border-box;
+    width: 17px;
+    height: 17px;
+    margin-left: 5px;
+    vertical-align: 0.3em;
     border-radius: 50%;
-    background: var(--accent);
-    color: #1a1408;
-    font: italic 700 11px/16px Georgia, serif;
+    border: 1px solid #4a4a54;
+    background: var(--surface-2);
+    color: var(--text);
+    font: italic 400 11px/15px Georgia, 'Times New Roman', serif;
     text-align: center;
     letter-spacing: 0;
     text-transform: none;
     pointer-events: none;
+    flex: none;
+  }
+  :global(:is(.cchip, .chchip, .gchip, .def-chip, .act-btn).revealed) {
+    position: relative;
+  }
+  :global(:is(.cchip, .chchip, .gchip, .def-chip, .act-btn).revealed)::after {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    z-index: 3;
+    margin: 0;
   }
 </style>

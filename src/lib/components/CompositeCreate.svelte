@@ -40,24 +40,43 @@
   const b = $derived(byId(bId));
 
   const norm = (s) => (s ?? '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  // Label filter (any of the picked labels), next to the search like the home's.
+  // Filter like the home's: a funnel with labels first, then types. Picks add
+  // up inside a group and narrow between groups.
   const allLabels = $derived([...new Set(charts.flatMap((c) => c.labels ?? []))].sort((x, y) => x.localeCompare(y)));
+  const TYPE_ORDER = ['generator', 'manifesting-generator', 'projector', 'manifestor', 'reflector'];
+  const allTypes = $derived(TYPE_ORDER.filter((k) => charts.some((c) => c.type === k)));
   /** @type {string[]} */
   let pickedLabels = $state([]);
-  let labelsOpen = $state(false);
-  const toggleLabel = (n) => (pickedLabels = pickedLabels.includes(n) ? pickedLabels.filter((x) => x !== n) : [...pickedLabels, n]);
+  /** @type {string[]} */
+  let pickedTypes = $state([]);
+  let filterOpen = $state(false);
+  const toggleIn = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const filtering = $derived(pickedLabels.length + pickedTypes.length > 0);
   const shown = $derived.by(() => {
     const q = norm(search).trim();
     return charts.filter(
       (c) =>
         (!q || norm(c.name).includes(q) || norm(typeLabels[c.type]).includes(q)) &&
-        (!pickedLabels.length || (c.labels ?? []).some((n) => pickedLabels.includes(n)))
+        (!pickedLabels.length || (c.labels ?? []).some((n) => pickedLabels.includes(n))) &&
+        (!pickedTypes.length || pickedTypes.includes(c.type))
     );
   });
 
+  // Each person goes into the composite by first name only (2026-12-10: the
+  // surname adds nothing). Suggested from the chart's name, editable.
+  let firstA = $state('');
+  let firstB = $state('');
+  // Re-run only when the picked chart changes, so typing is never overwritten
+  // and swapping or re-picking a person brings their suggested name back.
+  $effect(() => {
+    firstA = a ? splitName(a.name).first : '';
+  });
+  $effect(() => {
+    firstB = b ? splitName(b.name).first : '';
+  });
   $effect(() => {
     if (nameTouched) return;
-    name = a && b ? suggestCompositeName(a.name, b.name) : '';
+    name = a && b ? `${firstA.trim() || splitName(a.name).first} + ${firstB.trim() || splitName(b.name).first}` : '';
   });
 
   function pick(c) {
@@ -74,7 +93,7 @@
 
   // The charts come from the home's reactive list: IndexedDB can't clone
   // Svelte's state proxies, so the birth is copied out as plain data first.
-  const person = (c, type) => ({ ...splitName(c.name), type, birth: $state.snapshot(c.birth) });
+  const person = (c, first, type) => ({ first: first.trim() || splitName(c.name).first, last: '', type, birth: $state.snapshot(c.birth) });
 
   async function create() {
     if (!a || !b || busy) return;
@@ -83,7 +102,7 @@
       const dup = await findComposite(a.birth, b.birth);
       if (dup) {
         const ok = await dialog.confirm({
-          message: t('composite.duplicate', { a: splitName(a.name).first, b: splitName(b.name).first }),
+          message: t('composite.duplicate', { a: firstA.trim() || splitName(a.name).first, b: firstB.trim() || splitName(b.name).first }),
           confirmLabel: t('composite.duplicateConfirm')
         });
         if (!ok) return;
@@ -92,8 +111,8 @@
       const k = computeComposite(ca, cb);
       const id = await saveComposite({
         name: name.trim() || suggestCompositeName(a.name, b.name),
-        a: person(a, ca.type),
-        b: person(b, cb.type),
+        a: person(a, firstA, ca.type),
+        b: person(b, firstB, cb.type),
         type: k.type,
         theme: k.theme,
         labels: []
@@ -137,24 +156,53 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
       <input type="text" bind:value={search} placeholder={t('composite.search')} aria-label={t('composite.search')} />
     </label>
-    {#if allLabels.length}
-      <button
-        type="button"
-        class="tag-btn"
-        class:open={labelsOpen}
-        class:active={pickedLabels.length > 0}
-        onclick={() => (labelsOpen = !labelsOpen)}
-        aria-label={t('composite.filterLabels')}
-        aria-expanded={labelsOpen}
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill={pickedLabels.length ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(24,0) scale(-1,1)"><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592-5.592a2.41 2.41 0 0 0 0-3.408l-7.71-7.71A2 2 0 0 0 11.172 3H6a3 3 0 0 0-3 3z" />{#if !pickedLabels.length}<circle cx="7.5" cy="7.5" r="1.2" />{/if}</g></svg>
-      </button>
+    {#if allLabels.length || allTypes.length}
+      <div class="filter-wrap">
+        <button
+          type="button"
+          class="tag-btn"
+          class:open={filterOpen}
+          class:active={filtering}
+          onclick={() => (filterOpen = !filterOpen)}
+          aria-label={t('saved.filterAria')}
+          aria-haspopup="true"
+          aria-expanded={filterOpen}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill={filtering ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H3l7.2 8.5V19l3.6 1.8v-8.3L21 4z" /></svg>
+        </button>
+        {#if filterOpen}
+          <div class="filter-dd" role="menu">
+            {#if allLabels.length}
+              <div class="dd-head">{t('saved.searchLabels')}</div>
+              {#each allLabels as n}
+                <button type="button" class="dd-item" class:sel={pickedLabels.includes(n)} role="menuitemcheckbox" aria-checked={pickedLabels.includes(n)} onclick={() => (pickedLabels = toggleIn(pickedLabels, n))}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill={pickedLabels.includes(n) ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(24,0) scale(-1,1)"><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592-5.592a2.41 2.41 0 0 0 0-3.408l-7.71-7.71A2 2 0 0 0 11.172 3H6a3 3 0 0 0-3 3z" />{#if !pickedLabels.includes(n)}<circle cx="7.5" cy="7.5" r="1.2" />{/if}</g></svg>
+                  <span class="dd-name">{n}</span>
+                </button>
+              {/each}
+            {/if}
+            {#if allTypes.length}
+              {#if allLabels.length}<div class="dd-sep"></div>{/if}
+              <div class="dd-head">{t('saved.searchTypes')}</div>
+              {#each allTypes as k}
+                <button type="button" class="dd-item" class:sel={pickedTypes.includes(k)} role="menuitemcheckbox" aria-checked={pickedTypes.includes(k)} onclick={() => (pickedTypes = toggleIn(pickedTypes, k))}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill={pickedTypes.includes(k) ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="12,3 19.8,7.5 19.8,16.5 12,21 4.2,16.5 4.2,7.5" /></svg>
+                  <span class="dd-name">{typeLabels[k] ?? k}</span>
+                </button>
+              {/each}
+            {/if}
+          </div>
+        {/if}
+      </div>
     {/if}
   </div>
-  {#if labelsOpen && allLabels.length}
+  {#if filtering}
     <div class="label-chips">
-      {#each allLabels as n}
-        <button type="button" class="lchip" class:on={pickedLabels.includes(n)} aria-pressed={pickedLabels.includes(n)} onclick={() => toggleLabel(n)}>{n}</button>
+      {#each pickedLabels as n}
+        <button type="button" class="lchip on" onclick={() => (pickedLabels = toggleIn(pickedLabels, n))} aria-label={t('saved.filterRemove', { name: n })}>{n} ✕</button>
+      {/each}
+      {#each pickedTypes as k}
+        <button type="button" class="lchip on" onclick={() => (pickedTypes = toggleIn(pickedTypes, k))} aria-label={t('saved.filterRemove', { name: typeLabels[k] ?? k })}>{typeLabels[k] ?? k} ✕</button>
       {/each}
     </div>
   {/if}
@@ -180,6 +228,16 @@
     {/each}
   </ul>
 
+  <div class="names">
+    <div class="pf pa">
+      <label class="name-l" for="comp-first-a"><b>A</b> · {t('composite.firstName')}</label>
+      <input id="comp-first-a" class="name-in" type="text" maxlength="40" bind:value={firstA} disabled={!a} />
+    </div>
+    <div class="pf pb">
+      <label class="name-l" for="comp-first-b"><b>B</b> · {t('composite.firstName')}</label>
+      <input id="comp-first-b" class="name-in" type="text" maxlength="40" bind:value={firstB} disabled={!b} />
+    </div>
+  </div>
   <label class="name-l" for="comp-name">{t('composite.nameLabel')}</label>
   <input id="comp-name" class="name-in" type="text" maxlength="60" bind:value={name} oninput={() => (nameTouched = true)} />
 
@@ -247,6 +305,77 @@
     flex: 1;
     min-width: 0;
   }
+  .filter-wrap {
+    position: relative;
+    flex: none;
+    display: flex;
+  }
+  .filter-dd {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 5;
+    width: 210px;
+    max-height: 50vh;
+    overflow-y: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    box-shadow: 0 10px 30px #0009;
+  }
+  .dd-head {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    padding: 0.35rem 0.55rem 0.2rem;
+  }
+  .dd-sep {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 2px;
+  }
+  .dd-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.42rem 0.5rem;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .dd-item:hover { background: #ffffff08; }
+  .dd-item svg { flex: none; }
+  .dd-item.sel svg { color: var(--accent); }
+  .dd-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .names {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .pf {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .pf .name-in { min-width: 0; }
+  .pa .name-l b { color: var(--comp-a); }
+  .pb .name-l b { color: var(--comp-b); }
+  .pa .name-in:focus { border-color: var(--comp-a); }
+  .pb .name-in:focus { border-color: var(--comp-b); }
+  .name-in:disabled { opacity: 0.45; }
   .tag-btn {
     flex: none;
     display: grid;
@@ -403,6 +532,7 @@
     color: var(--text-muted);
   }
   .name-l {
+    display: block;
     margin: 0.9rem 0 0.35rem;
     font-size: 0.72rem;
     letter-spacing: 0.06em;
