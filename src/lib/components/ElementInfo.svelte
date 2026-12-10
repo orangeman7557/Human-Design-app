@@ -1122,6 +1122,13 @@
     border-color: var(--accent);
     background: var(--accent-soft);
   }
+  /* Composite chips fill in with their own colour(s), as on the page. */
+  .index-chip.painted:hover,
+  .index-chip.painted:focus-visible {
+    border-color: transparent;
+    background: var(--full) border-box;
+    color: #0b0b0d;
+  }
   .related {
     margin-top: 1.1rem;
     padding-top: 0.9rem;
