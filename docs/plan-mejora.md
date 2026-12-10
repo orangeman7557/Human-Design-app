@@ -69,6 +69,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **TXT-3** · M · Muletillas en todo el pack («de verdad» ×50, «conviene» ×29, «No es X, es Y»): lista por búsqueda y decidir caso a caso.
 - [ ] **TXT-2 / TXT-7** · S · Chrome: «reporte», «Email», «Si encuentras la app útil»; unificar «yo»/«nosotros».
 - [ ] **TXT-4, 8, 9, 10, 11** · S · Ecos, voz en `concept.*` («en tu carta»), «consciencia/conciencia», cuatro frases en inglés, tooltips crípticos.
+- [ ] **TXT-EN** · M · Repaso del inglés de la carta compuesta (Fase 8): drawers, prompts y textos de conexión, escritos desde el significado y no calcados del español. Anotado por el autor el 2026-12-10.
 
 **Marketing**
 - [ ] **MKT-2** · S–M · 300–400 palabras visibles en la home + 4–5 preguntas frecuentes.
@@ -87,6 +88,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **MKT-5** · M · Páginas de referencia **recortadas**: tipos, autoridades, perfiles y centros (~33 por idioma); puertas solo si cada página compone esencia + centro + canales + enlaces. Medir 8–12 semanas antes de seguir.
 - [ ] **Fase 9 — Tránsitos** · M · Único motivo real para volver a la app.
 - [ ] **Fase 8 — Carta compuesta**, versión mínima · M–L.
+  - Idea para probar (autor, 2026-12-10, aún sin hacer): en escritorio, poner los subtipos de canales de la compuesta (electromagnéticos, compañía, dominio, compromiso) en columnas en vez de en filas, para aprovechar mejor el espacio.
 - [ ] **HD-2b** · M · Lo que queda de HD-2: corregir de verdad las zonas pre-1970 aún sin corregir (Luxemburgo, Mónaco, África/Caribe) con tabla de excepciones o tiempo medio local. Las reglas se pueden tomar del fichero `backzone` oficial de la base tz, como se hizo para cotejar las cinco zonas ya corregidas.
 - [ ] **COD-4** ✔ · L · Trocear los ficheros gigantes (carta 2.785 líneas, home 2.296) de forma oportunista, al tocar cada zona.
 - [ ] **COD-T** · M · Cinco tests de más red (ver `codigo.md`).
