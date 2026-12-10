@@ -206,14 +206,10 @@ function whoOf(T, L, chart) {
  * @returns {{ general: string, chart: string | null }}
  */
 export function buildCompositePrompts(kind, key, ctx, lang = getLocale(), shareUrl = null) {
-  const out = compositePromptsCore(kind, key, ctx, lang);
-  // With the composite's link, the AI can also read the full computed data
-  // (piece 8: the Worker embeds it as JSON).
-  if (shareUrl && out?.chart) out.chart += fillTpl(getCompositeText(lang).prompt.link, { url: shareUrl });
-  return out;
+  return compositePromptsCore(kind, key, ctx, lang, shareUrl);
 }
 
-function compositePromptsCore(kind, key, ctx, lang) {
+function compositePromptsCore(kind, key, ctx, lang, url = null) {
   const T = getPromptTemplates(lang);
   const L = getPromptLabels(lang);
   const P = getCompositeText(lang).prompt;
@@ -223,7 +219,11 @@ function compositePromptsCore(kind, key, ctx, lang) {
     definition: (L.definition[ctx.k.definition] ?? ctx.k.definition),
     theme: ctx.k.theme
   });
+  // With the composite's link the AI reads the full computed data itself (the
+  // Worker embeds it as JSON), so the prompt only names the pair and the
+  // element (author, 2026-12-10); without it, it describes both charts.
   const askC = (subject, state = '') =>
+    url ? fillTpl(P.askLink, { frame: T.frame, a: ctx.na, b: ctx.nb, subject, state, url }) :
     fillTpl(P.askChart, {
       frame: T.frame,
       a: fillTpl(P.person, { name: ctx.na, who: whoOf(T, L, ctx.A) }),
@@ -273,7 +273,7 @@ function compositePromptsCore(kind, key, ctx, lang) {
   // one about this pair's own value.
   if (key === 'all' && (kind === 'compType' || kind === 'compDefinition' || kind === 'compTheme')) {
     const own = kind === 'compType' ? ctx.k.type : kind === 'compDefinition' ? ctx.k.definition : ctx.k.theme;
-    return { general: ask(P.general[kind]), chart: compositePromptsCore(kind, own, ctx, lang).chart };
+    return { general: ask(P.general[kind]), chart: compositePromptsCore(kind, own, ctx, lang, url).chart };
   }
   if (kind === 'compType' || kind === 'compDefinition' || kind === 'compConn') {
     const name =

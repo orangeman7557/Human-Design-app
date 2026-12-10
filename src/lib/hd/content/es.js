@@ -3073,7 +3073,8 @@ export default {
     // Prompts (chart angle): spelled out in full, plus the composite's link,
     // where the Worker embeds the computed data as JSON (piece 8).
     prompt: {
-      link: '\n\nConsulta el siguiente enlace para ver los datos completos de las dos cartas y de la compuesta: {url}',
+      askLink:
+        '{frame}, en la carta compuesta de {a} y {b}, ¿me explicas en detalle {subject}{state}?\n\nLos datos completos de las dos cartas y de la compuesta están en este enlace: {url}',
       askChart:
         '{frame}, en una carta compuesta entre dos personas ({a}; y {b}), que juntas forman {pair}, ¿me explicas en detalle {subject}{state}?',
       person: '{name}: {who}',
