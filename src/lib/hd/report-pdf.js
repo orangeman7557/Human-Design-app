@@ -35,10 +35,16 @@ const C = {
   accent: [212, 166, 87] // --accent #d4a657
 };
 
-/** Strip the in-text markup to styled runs: [{ text, bold, italic }].
- *  `[label](kind:key)` → label (links are meaningless in a PDF). */
+// The in-app cross-reference links (`[label](kind:key)`) mean nothing in a PDF:
+// the only live links in the file are the site and the chart's own URL.
+const stripLinks = (input) => String(input ?? '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+
+/** Plain text for headings drawn with doc.text: no links, no emphasis markers. */
+const plain = (input) => stripLinks(input).replace(/\*+/g, '');
+
+/** Strip the in-text markup to styled runs: [{ text, bold, italic }]. */
 function parseRuns(input) {
-  const s = String(input).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const s = stripLinks(input);
   /** @type {{ text: string, bold: boolean, italic: boolean }[]} */
   const runs = [];
   let bold = false;
@@ -68,7 +74,7 @@ function parseRuns(input) {
 
 /** jsPDF layout engine over a single document, tracking the y cursor and
  *  paginating with the dark background repainted on every page. */
-function makeLayout(doc) {
+function makeLayout(doc, siteUrl) {
   let y = MARGIN_TOP;
 
   const paintBg = () => {
@@ -86,6 +92,10 @@ function makeLayout(doc) {
     doc.setFontSize(8);
     doc.setTextColor(...C.accent);
     doc.text('HDchart.app', PAGE_W / 2, 30, { align: 'center', charSpace: 0.8 });
+    if (siteUrl) {
+      const w = doc.getTextWidth('HDchart.app') + 0.8 * 10;
+      doc.link(PAGE_W / 2 - w / 2 - 4, 22, w + 8, 12, { url: siteUrl });
+    }
     doc.setFont(font.fontName, font.fontStyle);
     doc.setFontSize(size);
     doc.setTextColor(color);
@@ -162,14 +172,16 @@ function makeLayout(doc) {
   };
 }
 
-/** Place the cover image fit to the content box, preserving aspect; returns nothing. */
-function drawCover(doc, L, image) {
-  if (!image?.dataUrl || !image.width || !image.height) return;
+/** Place the cover image fit to the content box, preserving aspect.
+ *  `reserve` points are kept free below it (for the chart-link box).
+ *  @returns {number} the y just below the image's frame */
+function drawCover(doc, L, image, reserve = 0) {
+  if (!image?.dataUrl || !image.width || !image.height) return 44;
   // Top-aligned just under the HDchart.app header (not vertically centred):
   // a wide cover left a big empty band above the chart's name.
   const coverTop = 44;
   const maxW = CONTENT_W;
-  const maxH = Y_MAX - coverTop;
+  const maxH = Y_MAX - coverTop - reserve;
   const scale = Math.min(maxW / image.width, maxH / image.height);
   const w = image.width * scale;
   const h = image.height * scale;
@@ -180,6 +192,100 @@ function drawCover(doc, L, image) {
   doc.setDrawColor(...C.border);
   doc.setLineWidth(0.5);
   doc.roundedRect(x - 6, yTop - 6, w + 12, h + 12, 6, 6, 'S');
+  return yTop + h + 6;
+}
+
+/** Long URLs have no spaces to wrap at: cut them by width, character by character. */
+function splitUrl(doc, url, maxW) {
+  const lines = [];
+  let cur = '';
+  for (const ch of url) {
+    if (cur && doc.getTextWidth(cur + ch) > maxW) {
+      lines.push(cur);
+      cur = '';
+    }
+    cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+/** Height the chart-link box needs, measured with the fonts it will use. */
+function chartLinkLayout(doc, url, COVER) {
+  const innerW = CONTENT_W - 28;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  const body = doc.splitTextToSize(COVER.linkBody, innerW);
+  doc.setFontSize(8);
+  const urlLines = splitUrl(doc, url, innerW);
+  // Title baseline at +20, body from +34, then the URL lines; 9pt padding below.
+  const height = 34 + body.length * 12.5 + 3 + urlLines.length * 11 + 1;
+  return { body, urlLines, height, innerW };
+}
+
+/** The small "your chart online" box under the bodygraph, with the live link. */
+function drawChartLink(doc, top, url, box) {
+  const x = MARGIN_X;
+  doc.setFillColor(...C.surface2);
+  doc.setDrawColor(...C.border);
+  doc.setLineWidth(0.5);
+  // Same width as the cover's frame (which overhangs the image by 6pt).
+  doc.roundedRect(x - 6, top, CONTENT_W + 12, box.height, 6, 6, 'FD');
+  let y = top + 14 + 6;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(...C.accent);
+  doc.text(box.title, x + 14, y, { charSpace: 0.8 });
+  y += 14;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(...C.body);
+  for (const line of box.body) {
+    doc.text(line, x + 14, y);
+    y += 12.5;
+  }
+  y += 3;
+  doc.setFontSize(8);
+  doc.setTextColor(...C.accent);
+  for (const line of box.urlLines) {
+    doc.text(line, x + 14, y);
+    doc.link(x + 14, y - 8, doc.getTextWidth(line), 11, { url });
+    y += 11;
+  }
+}
+
+/** The unknown-birth-time callout: a framed box with a gold warning triangle
+ *  (drawn as vectors: the ⚠ glyph is not in jsPDF's standard fonts). */
+function drawTimeNotice(doc, L, text) {
+  const x = MARGIN_X;
+  const textX = x + 30;
+  const innerW = CONTENT_W - 44;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  const lines = doc.splitTextToSize(plain(text), innerW);
+  const lh = 13.5;
+  const h = 12 + lines.length * lh + 6;
+  L.gap(4);
+  const top = L.y;
+  doc.setFillColor(...C.surface2);
+  doc.setDrawColor(...C.accent);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(x, top, CONTENT_W, h, 6, 6, 'FD');
+  // Triangle with an exclamation mark, aligned with the first line.
+  const ty = top + 10;
+  doc.setDrawColor(...C.accent);
+  doc.setLineWidth(1);
+  doc.triangle(x + 18, ty, x + 24.5, ty + 11, x + 11.5, ty + 11, 'S');
+  doc.line(x + 18, ty + 4, x + 18, ty + 7.2);
+  doc.setFillColor(...C.accent);
+  doc.circle(x + 18, ty + 9, 0.6, 'F');
+  doc.setTextColor(...C.body);
+  let y = top + 12 + 9.5;
+  for (const line of lines) {
+    doc.text(line, textX, y);
+    y += lh;
+  }
+  L.y = top + h + 10;
 }
 
 /** Render a centre walk-through card (name chip + state tag + two lines).
@@ -198,8 +304,9 @@ function drawCentre(doc, L, c, COVER) {
   doc.setFontSize(10.5);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(...C.text);
-  doc.text(c.title, x + 10, L.y);
-  const nameW = doc.getTextWidth(c.title);
+  const name = plain(c.title);
+  doc.text(name, x + 10, L.y);
+  const nameW = doc.getTextWidth(name);
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(...(c.defined ? C.accent : C.muted));
@@ -236,7 +343,7 @@ function drawCentre(doc, L, c, COVER) {
  * }} args
  * @returns {Promise<Blob>}
  */
-export async function buildReportPdf({ image = null, sections = [], labels = {} }) {
+export async function buildReportPdf({ image = null, sections = [], labels = {}, chartUrl = null, siteUrl = 'https://hdchart.app/', timeNotice = null }) {
   // Cover wording comes from the caller (Phase M) so this module stays free of
   // app imports and testable in plain Node.
   // Defaults are in the default locale (English), never Spanish: the caller
@@ -247,18 +354,24 @@ export async function buildReportPdf({ image = null, sections = [], labels = {} 
     title: 'Know Your Design',
     defined: 'DEFINED',
     open: 'OPEN',
+    linkTitle: 'YOUR CHART ON HDCHART.APP',
+    linkBody: 'Open this link to come back to your interactive chart. You can also use it to share your chart with your AI: it carries all your chart data.',
     ...labels
   };
   const { jsPDF } = await import('jspdf');
   // compress: zlib-deflate the content streams (off by default) — the cover
   // image plus the word-by-word text would otherwise bloat the file.
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
-  const L = makeLayout(doc);
+  const L = makeLayout(doc, siteUrl);
 
   // ── Cover: the chart's data + bodygraph (page 1). ──
   L.paintBg();
   if (image) {
-    drawCover(doc, L, image);
+    // The chart link sits in a small box under the bodygraph; the image gives
+    // up the room it needs so both fit on the cover.
+    const box = chartUrl ? { ...chartLinkLayout(doc, chartUrl, COVER), title: COVER.linkTitle } : null;
+    const below = drawCover(doc, L, image, box ? box.height + 18 : 0);
+    if (box) drawChartLink(doc, below + 10, chartUrl, box);
     doc.addPage();
     L.paintBg();
     L.y = MARGIN_TOP;
@@ -277,6 +390,9 @@ export async function buildReportPdf({ image = null, sections = [], labels = {} 
   L.y += 14;
   L.divider();
 
+  // ── Unknown birth time: the chart page's note, before any personal claim. ──
+  if (timeNotice) drawTimeNotice(doc, L, timeNotice);
+
   // ── Sections. ──
   for (const s of sections) {
     L.gap(10);
@@ -285,7 +401,7 @@ export async function buildReportPdf({ image = null, sections = [], labels = {} 
     doc.setFontSize(14);
     doc.setTextColor(...C.accent);
     // Section titles can be long ("Tus centros y tus condicionamientos") — wrap.
-    for (const line of doc.splitTextToSize(s.title, CONTENT_W)) {
+    for (const line of doc.splitTextToSize(plain(s.title), CONTENT_W)) {
       L.ensure(18);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
@@ -303,29 +419,51 @@ export async function buildReportPdf({ image = null, sections = [], labels = {} 
         // Bulleted list (the five types in "Tu tipo") — the overlay renders it
         // as <ul>; here each bullet is an indented paragraph with a gold dot.
         for (const b of p.bullets) {
-          // An item may be an array: several paragraphs under a single dot,
-          // all sharing the bullet indent.
-          const pars = Array.isArray(b) ? b : [b];
+          // An item may be an array (several paragraphs under a single dot,
+          // all sharing the bullet indent) or a { head, sub, tail } object (the
+          // "Signals" bullet: a lead line, two sub-bullets, then a paragraph).
+          // Stringifying that object is what printed "[object Object]".
+          const isObj = b && typeof b === 'object' && !Array.isArray(b);
+          const pars = isObj ? [b.head] : Array.isArray(b) ? b : [b];
+          const bx = MARGIN_X + 16;
+          const opts = { size: 10.5, color: C.body, lineHeight: 15.5, x: bx, maxW: CONTENT_W - 16 };
           L.ensure(15.5);
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(10.5);
           doc.setTextColor(...C.accent);
           doc.text('•', MARGIN_X + 4, L.y);
-          pars.forEach((par, i) => {
+          pars.filter(Boolean).forEach((par, i) => {
             if (i > 0) L.gap(4);
-            L.richText(parseRuns(par), { size: 10.5, color: C.body, lineHeight: 15.5, x: MARGIN_X + 16, maxW: CONTENT_W - 16 });
+            L.richText(parseRuns(par), opts);
           });
+          if (isObj) {
+            for (const sb of b.sub ?? []) {
+              L.gap(2);
+              L.ensure(15.5);
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(10.5);
+              doc.setTextColor(...C.accent);
+              doc.text('–', bx + 4, L.y);
+              L.richText(parseRuns(sb), { ...opts, x: bx + 16, maxW: CONTENT_W - 32 });
+            }
+            if (b.tail) {
+              L.gap(4);
+              L.richText(parseRuns(b.tail), opts);
+            }
+          }
           L.gap(2);
         }
         L.gap(3);
       } else if (p && p.subhead) {
+        // Through richText, not doc.text: the subheads carry in-app links
+        // ("[Generator](type:generator)", the cross) and the cross name can
+        // run longer than one line.
         L.gap(6);
         L.ensure(18);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.setTextColor(...C.text);
-        doc.text(p.subhead, MARGIN_X, L.y);
-        L.y += 16;
+        L.richText(
+          parseRuns(p.subhead).map((r) => ({ ...r, bold: true })),
+          { size: 11, color: C.text, lineHeight: 16 }
+        );
       }
     }
 

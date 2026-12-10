@@ -817,11 +817,16 @@
       const pdf = await buildReportPdf({
         image: cover,
         sections,
+        chartUrl: shareUrl,
+        timeNotice: birthData?.timeUnknown ? tr('chart.timeUnknownNote') : null,
+        siteUrl: `https://hdchart.app/${lang}`,
         labels: {
           eyebrow: tr('reportUi.eyebrow').toUpperCase(),
           title: tr('reportUi.title'),
           defined: tr('reportUi.pdfDefined'),
-          open: tr('reportUi.pdfOpen')
+          open: tr('reportUi.pdfOpen'),
+          linkTitle: tr('reportUi.pdfLinkTitle'),
+          linkBody: tr('reportUi.pdfLinkBody')
         }
       });
       downloadBlob(pdf, imageFileName().replace(/\.png$/i, '.pdf'));
