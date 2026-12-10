@@ -680,6 +680,8 @@
   {@const ch = s === 'a' ? chartA : chartB}
   <section class="card acts {s}">
     <h2 class="ch2"><button type="button" class="hlink" onclick={(e) => tapInfo(e, 'concept', 'activation')}>{tr('chart.hActivations')}</button></h2>
+    <!-- Phones: the columns only carry symbols, so the name goes above. -->
+    <div class="acts-head acts-head-top" title={s === 'a' ? na : nb}><span class="pdot"></span><span class="nm">{s === 'a' ? na : nb}</span></div>
     <table>
       <thead>
         <tr>
@@ -1540,9 +1542,14 @@
   }
   .acts.a { border-top-color: var(--comp-a); }
   .acts.b { border-top-color: var(--comp-b); }
+  /* The name never widens its column (max-width: 0 lets the planet names set
+     it and the name is cut with «…»), and gate.line never wraps: a 40 % name
+     column squeezed them onto two lines on phones (2026-12-10). */
   .name-th {
     max-width: 0;
-    width: 40%;
+  }
+  .act {
+    white-space: nowrap;
   }
   .acts-head {
     display: flex;
@@ -1626,13 +1633,23 @@
   /* Mobile: two narrow boxes, so only the symbol and the coloured dot head
      each column; the words come back from 680px. */
   .pname,
-  .col-word {
+  .col-word,
+  .name-th .acts-head {
     display: none;
+  }
+  .acts-head-top {
+    margin-bottom: 0.3rem;
   }
   @media (min-width: 680px) {
     .pname,
     .col-word {
       display: inline;
+    }
+    .name-th .acts-head {
+      display: flex;
+    }
+    .acts-head-top {
+      display: none;
     }
   }
   .side-dot {
