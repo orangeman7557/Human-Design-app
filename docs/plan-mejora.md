@@ -92,7 +92,9 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
   - [x] (autor, 2026-12-10) En la carta compuesta, los chips del drawer general de los centros se colorean según la compuesta (azul, verde, rayas o dorado; gris si queda abierto). — hecho y en producción en la 1.6.2 (2026-12-10)
   - [x] (autor, 2026-12-10) En el diálogo «Crear carta compuesta», el desplegable del filtro (embudo) se cierra al pinchar fuera o en otro sitio (y con Escape, antes que el diálogo). — hecho y en producción en la 1.6.1 (2026-12-10)
 - [ ] **HD-2b** · M · Lo que queda de HD-2: corregir de verdad las zonas pre-1970 aún sin corregir (Luxemburgo, Mónaco, África/Caribe) con tabla de excepciones o tiempo medio local. Las reglas se pueden tomar del fichero `backzone` oficial de la base tz, como se hizo para cotejar las cinco zonas ya corregidas.
-- [ ] **COD-4** ✔ · L · Trocear los ficheros gigantes (carta 2.785 líneas, home 2.296) de forma oportunista, al tocar cada zona.
+- [ ] **COD-4** ✔ · L · Trocear los ficheros gigantes (carta 2.785 líneas, home 2.296; el 2026-12-10 ya eran 3.138 y 2.685, más la compuesta con 1.921) de forma oportunista, al tocar cada zona.
+- [x] **COD-11** · S · Chequeo de salud del código y del build (2026-12-10) y su limpieza: dependencias dentro de rangos, cero avisos de Svelte, fuera el rescate de Photon, opcionales de jsPDF sin empaquetar, textos y funciones sin uso, ramas y worktrees. — hecho en la 1.6.3 (2026-12-10); lo pendiente, en BACKLOG § «Deuda conocida»
+- [ ] **COD-12** · M · Quitar la duplicación carta ↔ compuesta (menú ☰, exportar PNG, compartir, renombrar, pila de drawers) en un `ChartMenu.svelte` y un helper de captura; hacerlo la próxima vez que se toque el menú.
 - [ ] **COD-T** · M · Cinco tests de más red (ver `codigo.md`).
 - [ ] **COD-6, 7, 8** · S–M · CSP en modo informe, control de origen en `/api/love`, mensaje «recarga para actualizar». — COD-7 hecho 2026-11-13 (control de origen y fallos de KV controlados en `/api/love`)
 - [ ] **PRO-6** · S · Documentar la procedencia de los 192 nombres de cruces y un plan de retirada.
