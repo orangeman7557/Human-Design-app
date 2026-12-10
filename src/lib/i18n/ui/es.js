@@ -330,7 +330,7 @@ export default {
     // [label](section:…) links: `start` opens the initial report, `handoff`
     // opens it at its closing AI prompt (author, 2026-12-10).
     startHint:
-      '¿El Diseño Humano es nuevo para ti? Empieza por [tu informe inicial](section:start). Y cuando quieras profundizar, [lleva tu carta a tu IA](section:handoff) y pregúntale lo que quieras.',
+      '¿El Diseño Humano es nuevo para ti? Empieza leyendo [tu informe inicial](section:start).\nY cuando quieras profundizar más, [lleva tu carta a tu IA](section:handoff) y pregúntale lo que quieras.',
     startHintNever: 'No volver a mostrar'
   },
 
@@ -462,7 +462,7 @@ export default {
     tagOpen: 'indefinido',
     learnMore: 'Saber más',
     closingNote:
-      'Este informe es una primera impresión de tu diseño humano. Para profundizar más, utiliza la opción de «Saber más usando IA», donde tienes un prompt propuesto que pide a tu IA un informe completo y bien fundamentado de tu carta. El enlace del final lleva todos los datos de tu carta, así que no hace falta añadir nada; si quieres, puedes editar el prompt para centrarlo en lo que más te interese.',
+      'Este informe es una primera impresión de tu Diseño Humano. Para profundizar más, utiliza la opción de «Saber más usando IA», donde tienes un prompt propuesto que pide a tu IA un informe completo y bien fundamentado de tu carta. El enlace del final lleva todos los datos de tu carta, así que no hace falta añadir nada; si quieres, puedes editar el prompt para centrarlo en lo que más te interese.',
     pdfDefined: 'DEFINIDO',
     pdfOpen: 'INDEFINIDO',
     showPrompt: 'Ver/editar prompt',

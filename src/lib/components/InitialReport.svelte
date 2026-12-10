@@ -680,7 +680,9 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 1.2rem;
+    /* Clear air between the «Saber más» note and the AI block (author,
+       2026-12-10): they read as one paragraph otherwise. */
+    margin-top: 2.8rem;
   }
   .ia-label,
   .ia-angle {

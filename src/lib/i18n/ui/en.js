@@ -307,7 +307,7 @@ export default {
     moreCross: 'More about this incarnation cross',
     // Split around the info-dot glyph, which is rendered as the icon itself.
     startHint:
-      'New to Human Design? Start with [your initial report](section:start). And whenever you want to go deeper, [take your chart to your AI](section:handoff) and ask it anything.',
+      'New to Human Design? Start by reading [your initial report](section:start).\nAnd whenever you want to go further, [take your chart to your AI](section:handoff) and ask it anything.',
     startHintNever: "Don't show again"
   },
 

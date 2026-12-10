@@ -1235,7 +1235,7 @@
     {#if showStartHint}
       <div class="info-hint">
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <p onclick={onStartHintClick} onkeydown={onStartHintKeydown}>{@html renderInline(tr('chart.startHint'))}</p>
+        <p onclick={onStartHintClick} onkeydown={onStartHintKeydown}>{#each tr('chart.startHint').split('\n') as line, i}{#if i > 0}{' '}{/if}<span class="hint-line">{@html renderInline(line)}</span>{/each}</p>
         <div class="hint-foot">
           <button type="button" class="hint-never" onclick={retireStartHint}>{tr('chart.startHintNever')}</button>
         </div>
@@ -2078,6 +2078,12 @@
     font-size: 0.75rem;
     line-height: 1.5;
     color: var(--text-muted);
+  }
+  /* One sentence per line on desktop; run on as a paragraph on phones. */
+  @media (min-width: 681px) {
+    .hint-line {
+      display: block;
+    }
   }
   .info-hint p :global(.ilink) {
     color: var(--accent);
