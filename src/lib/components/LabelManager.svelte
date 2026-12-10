@@ -3,6 +3,7 @@
 <!-- parent to reload (a rename/delete also rewrites charts). routeT because the -->
 <!-- trigger lives on the prerendered home (see route-t.svelte.js). -->
 <script>
+  import PencilIcon from './PencilIcon.svelte';
   import { fade, fly } from 'svelte/transition';
   import { routeT } from '$lib/i18n/route-t.svelte.js';
   import { focusTrap } from './focus-trap.js';
@@ -132,7 +133,7 @@
         >
           <span class="drag" aria-hidden="true">⠿</span>
           <span class="name">{label.name}</span>
-          <button class="act" type="button" onclick={() => rename(label)} aria-label={t('labels.rename')}>✎</button>
+          <button class="act" type="button" onclick={() => rename(label)} aria-label={t('labels.rename')}><PencilIcon /></button>
           <button class="act danger" type="button" onclick={() => remove(label)} aria-label={t('labels.delete')}>✕</button>
         </li>
       {/each}

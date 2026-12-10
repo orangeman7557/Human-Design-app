@@ -78,6 +78,11 @@
   // alertGates: gates marked with a red ring (e.g. the hanging gates that
   // would bridge a split definition). They stay at full strength.
   const hlAlert = $derived(new Set(highlight.alertGates ?? []));
+  // glow: the definition highlight (2026-12-09) gives each island, its
+  // centres and channels, a soft white halo that breathes, and the bridge
+  // gates a white disc with a gold ring and gold halo.
+  const glow = $derived(!!highlight.glow);
+  const pulse = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dimming = $derived(hlCenters.size + hlGates.size + hlChannels.size + hlAlert.size > 0);
 
   function channelKept(ch) {
@@ -255,6 +260,25 @@
           <feMergeNode in="ditherIn" />
         </feMerge>
       </filter>
+      <filter id="island-glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#ffffff" flood-opacity="0.9">
+          {#if pulse}<animate attributeName="flood-opacity" values="0.9;0.9;0.08;0.9" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+      </filter>
+      <!-- Channels glow as ONE group, in user space: a box-relative region on
+           each half collapsed on horizontal stretches (10→Q on the integration
+           trunk has a zero-height box) and made them vanish. -->
+      <filter id="island-glow-ch" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1900">
+        <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#ffffff" flood-opacity="0.9">
+          {#if pulse}<animate attributeName="flood-opacity" values="0.9;0.9;0.08;0.9" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+      </filter>
+      <filter id="bridge-glow" x="-80%" y="-80%" width="260%" height="260%">
+        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#d4a657" flood-opacity="1" />
+        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#d4a657" flood-opacity="0.7">
+          {#if pulse}<animate attributeName="flood-opacity" values="0.95;0.95;0.1;0.95" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
+        </feDropShadow>
+      </filter>
     </defs>
     <g fill="url(#silhouette-fade)" filter="url(#silhouette-blur)" pointer-events="none" aria-hidden="true">
       <path d="M524 118
@@ -320,6 +344,7 @@
     <g>
       {#each [true, false] as dimPass}
         {#each [false, true] as activePass}
+          <g filter={glow && !dimPass && activePass ? 'url(#island-glow-ch)' : undefined}>
           {#each channelHalves as ch}
             {#if (dimming && !channelKept(ch)) === dimPass}
               {#if (ch.s1 !== 'inactive') === activePass}
@@ -330,6 +355,7 @@
               {/if}
             {/if}
           {/each}
+          </g>
         {/each}
       {/each}
     </g>
@@ -347,12 +373,13 @@
         {@const baseStrk  = defined ? CENTER_COLORS_DEFINED[center] : '#46465a'}
         {@const stroke    = isHl ? (defined ? '#d4a657' : '#ffffff') : dim ? dimColor(baseStrk) : baseStrk}
         {@const sw        = isHl ? 6 : 3}
+        {@const cf        = glow && isHl && defined ? 'url(#island-glow)' : undefined}
 
         {#if s.type === 'rect'}
           <rect
             x={pos.x - s.w / 2} y={pos.y - s.h / 2}
             width={s.w} height={s.h} rx="11"
-            {fill} {stroke} stroke-width={sw}
+            {fill} {stroke} stroke-width={sw} filter={cf}
             class="center-shape"
             onmouseenter={() => onCenterHover?.(center)}
             onmouseleave={() => onCenterHover?.(null)}
@@ -361,7 +388,7 @@
         {:else}
           <path
             d={roundedPolyPath(center)}
-            {fill} {stroke} stroke-width={sw} stroke-linejoin="round"
+            {fill} {stroke} stroke-width={sw} stroke-linejoin="round" filter={cf}
             class="center-shape"
             onmouseenter={() => onCenterHover?.(center)}
             onmouseleave={() => onCenterHover?.(null)}
@@ -391,17 +418,19 @@
             />
           {/if}
           {#if alert}
+            <!-- Bridge gate: white disc, gold ring and halo (was a pink ring). -->
             <circle
               cx={g.pos.x} cy={g.pos.y} r="16"
-              fill="none" stroke="#e84672" stroke-width="4"
+              fill="#ffffff" stroke="#d4a657" stroke-width="4"
+              filter="url(#bridge-glow)"
             />
           {/if}
           <text
             x={g.pos.x} y={g.pos.y}
             text-anchor="middle" dominant-baseline="central"
-            fill={gd ? dimColor(baseText, 0.5) : baseText}
-            font-size={g.active ? GATE_FONT_ACTIVE : GATE_FONT_INACTIVE}
-            font-weight={g.active ? '600' : '400'}
+            fill={alert ? '#15151c' : gd ? dimColor(baseText, 0.5) : baseText}
+            font-size={g.active || alert ? GATE_FONT_ACTIVE : GATE_FONT_INACTIVE}
+            font-weight={g.active || alert ? '600' : '400'}
             font-family="system-ui, sans-serif"
           >{g.gate}</text>
         </g>

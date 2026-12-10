@@ -103,6 +103,80 @@ export default {
     errSend: 'No se pudieron enviar las cartas: {msg}'
   },
 
+
+  // Composite chart (Fase 8). Chrome only; the HD texts of the composite live
+  // in the content packs.
+  composite: {
+    seoTitle: 'Carta compuesta · Human Design Chart',
+    untitled: 'Carta compuesta',
+    noData: 'No hay ninguna carta compuesta abierta. Vuelve a la página inicial y elige una.',
+    together: 'Juntas',
+    type: 'Tipo',
+    authority: 'Autoridad',
+    profile: 'Perfil',
+    definition: 'Definición',
+    theme: 'Tema de conexión (centros)',
+    compType: 'Tipo compuesto',
+    compDefinition: 'Definición compuesta',
+    centers: 'Centros',
+    viewAria: 'Punto de vista del bodygraph',
+    conn: {
+      electromagnetic: 'Electromagnéticos',
+      companionship: 'Compañía',
+      dominance: 'Dominio',
+      compromise: 'Compromiso'
+    },
+    connTip: {
+      electromagnetic: 'Cada persona aporta una puerta',
+      companionship: 'Las dos personas lo tienen completo',
+      dominance: 'Una persona lo tiene completo; la otra, ninguna de las puertas',
+      compromise: 'Una persona lo tiene completo; la otra, una sola puerta'
+    },
+    editNames: 'Editar nombres',
+    chartName: 'Nombre de la carta',
+    firstName: 'Nombre',
+    lastName: 'Apellidos',
+    saveNames: 'Guardar',
+    rename: 'Renombrar carta',
+    askAi: 'Preguntar a tu IA sobre esta compuesta',
+    save: 'Guardar compuesta',
+    saved: 'Compuesta guardada',
+    shareSheetTitle: 'Carta compuesta de Diseño Humano',
+    shareWarnTitle: 'Antes de compartir',
+    shareWarn:
+      'El enlace lleva los datos de nacimiento de las dos personas (fecha, hora y lugar). Compártelo solo si las dos están de acuerdo.',
+    shareWarnConfirm: 'Compartir',
+    category: {
+      compType: 'Tipo de la pareja',
+      compDefinition: 'Definición de la pareja',
+      compTheme: 'Tema de conexión',
+      compConn: 'Tipo de conexión',
+      compOverview: 'Carta compuesta'
+    },
+    tabInd: 'Cartas individuales',
+    tabComp: 'Cartas compuestas',
+    create: 'Crear carta compuesta',
+    needTwo: 'Para crear una compuesta necesitas al menos dos cartas guardadas.',
+    empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',
+    noMatches: 'Ninguna compuesta coincide con la búsqueda.',
+    themeTip: 'Tema de conexión: {defined} centros definidos juntas, {open} abiertos',
+    newTitle: 'Nueva carta compuesta',
+    newSubA: 'Elige dos cartas. La primera será ',
+    newSubMid: ' y la segunda ',
+    newSubEnd: '.',
+    search: 'Buscar',
+    swap: 'Intercambiar A y B',
+    nameLabel: 'Nombre de la carta',
+    cancel: 'Cancelar',
+    confirm: 'Crear',
+    duplicate: 'Ya tienes una compuesta de {a} y {b} en este orden. ¿Crear otra?',
+    filterLabels: 'Filtrar por etiquetas',
+    createError: 'No se pudo crear la carta compuesta: {msg}',
+    duplicateConfirm: 'Crear otra',
+    deleteMessage: '¿Borrar la compuesta «{name}»? Las cartas individuales no se tocan.',
+    backupFull:
+      'La copia de seguridad automática está llena y ya no guarda los cambios. Descarga tus cartas con el botón de abajo para no perderlas.'
+  },
   labels: {
     // Keyed, not a plain list: the key is what ties "Familia" to "Family", so a
     // seeded default follows the app's language (see syncDefaultLabels). Rename
@@ -137,7 +211,7 @@ export default {
   dialog: {
     ok: 'Aceptar',
     cancel: 'Cancelar',
-    rename: { title: 'Renombrar carta', placeholder: 'Nombre de la carta', confirm: 'Guardar' },
+    rename: { title: 'Renombrar carta', placeholder: 'Nombre de la carta', confirm: 'Renombrar' },
     delete: {
       title: 'Borrar carta',
       message: '¿Borrar la carta "{name}"? Esta acción no se puede deshacer.',
@@ -155,6 +229,7 @@ export default {
   },
 
   chart: {
+    namedTitle: '{name} · Carta de Diseño Humano',
     seoTitle: 'Tu carta · Human Design Chart',
     seoDesc:
       'Tu carta de Human Design: bodygraph interactivo con tipo, estrategia, autoridad, perfil, centros y canales.',
@@ -190,6 +265,7 @@ export default {
     menuNew: 'Nuevo',
     reportAria: 'Informe inicial',
     save: 'Guardar carta',
+    renameChart: 'Renombrar carta',
     savedAria: 'Carta guardada',
     dlgSaveTitle: 'Guardar carta',
     dlgSavePlaceholder: 'Nombre de la carta',
@@ -210,7 +286,7 @@ export default {
     hGates: 'Puertas',
     hHangingGates: 'Puertas colgantes',
     hangingTip: '{a} puertas en centros indefinidos\n{b} puertas en centros definidos',
-    hActivations: 'Activaciones',
+    hActivations: 'Activaciones planetarias',
     definedCenters: 'Centros definidos',
     completeChannels: 'Canales completos',
     noneM: 'Ninguno',
@@ -218,11 +294,11 @@ export default {
     showMore: 'Mostrar más',
     showLess: 'Mostrar menos',
     // Activation columns + tooltips
-    colPersonality: 'Personalidad',
+    colPersonality: 'Pers.',
     colDesign: 'Diseño',
     colWeight: 'Peso',
-    tipPersonality: 'Se define en el momento del nacimiento',
-    tipDesign: 'Se define ~88 días antes del nacimiento\n(88° de arco solar)',
+    tipPersonality: 'Personalidad: se define en el momento del nacimiento',
+    tipDesign: 'Diseño: se define ~88 días antes del nacimiento\n(88° de arco solar)',
     tipWeight: 'Influencia relativa de la activación\n(el Sol y la Tierra pesan más)',
     // Info-dot concept labels ("what X is")
     whatBodygraph: 'Qué es el bodygraph',
@@ -408,7 +484,7 @@ export default {
     l1: '**Buscador de ciudad.** Cuando escribes el lugar de nacimiento, el texto que tecleas se envía a [Photon](https://photon.komoot.io/) (un servicio de komoot sobre OpenStreetMap) para ofrecerte sugerencias. Solo viaja ese texto; no se acompaña de tu fecha ni tu hora.',
     l2: '**Formulario para reportar fallos.** Si decides usarlo, se envía lo que escribas (y, opcionalmente, tu nombre y email) junto con datos técnicos de tu navegador, a través del servicio [Web3Forms](https://web3forms.com/), para que podamos leer tu mensaje. Esto solo ocurre si tú lo envías.',
     l3: '**Llevar tu carta a una IA.** Si usas la opción de consultar tu carta con una IA, la app abre el servicio de IA que elijas con un texto de tu carta ya preparado. A partir de ahí tus datos se rigen por la política de privacidad de ese servicio, no por esta.',
-    lShare: '**Compartir tu carta.** El enlace para compartir lleva dentro tus datos de nacimiento (fecha, hora y lugar) y el nombre de la carta, si lo tiene: así la otra persona puede ver la carta sin que nada se guarde en un servidor. Quien reciba el enlace puede ver esos datos, y también los servicios por los que pase (por ejemplo, la app de mensajería con la que lo envíes). Compártelo solo con quien quieras.',
+    lShare: '**Compartir tu carta.** El enlace para compartir lleva dentro tus datos de nacimiento (fecha, hora y lugar) y el nombre de la carta, si lo tiene: así la otra persona puede ver la carta sin que nada se guarde en un servidor. Quien reciba el enlace puede ver esos datos, y también los servicios por los que pase (por ejemplo, la app de mensajería con la que lo envíes). Compártelo solo con quien quieras. El enlace de una **carta compuesta** lleva los datos de nacimiento y el nombre de **las dos personas**: compártelo solo si a las dos les parece bien.',
     l4: '**Copia de seguridad de tus cartas.** Al crearse o restaurarse la copia descrita arriba, tus cartas guardadas viajan cifradas hasta nuestro servidor, que las devuelve convertidas en la cookie y **no las almacena**: no hay ninguna base de datos ni registro de tus cartas en el servidor. Fuera de esos dos momentos, la cookie con tus cartas no se envía al navegar por la app.',
     l5: '**Medición de uso anónima.** Para saber cuánta gente usa la app y hacernos una idea general de su uso (visitas, cartas calculadas, idioma), la app envía unos **contadores agregados y anónimos**. No llevan cookies, ni identificadores, ni ningún dato de tu carta o de tu nacimiento: solo suman «esto ha ocurrido una vez». No se puede reconstruir con ellos quién eres ni qué carta miraste, y no intervienen terceros.',
     h3: 'Alojamiento',

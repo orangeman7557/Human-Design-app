@@ -95,6 +95,79 @@ export default {
     errSend: 'Could not send the charts: {msg}'
   },
 
+
+  // Composite chart (Fase 8). Written from the meaning, not mirrored.
+  composite: {
+    seoTitle: 'Composite Chart · Human Design Chart',
+    untitled: 'Composite Chart',
+    noData: 'There is no composite chart open. Go back to the home page and pick one.',
+    together: 'Together',
+    type: 'Type',
+    authority: 'Authority',
+    profile: 'Profile',
+    definition: 'Definition',
+    theme: 'Connection Theme (Centers)',
+    compType: 'Composite Type',
+    compDefinition: 'Composite Definition',
+    centers: 'Centers',
+    viewAria: 'Bodygraph point of view',
+    conn: {
+      electromagnetic: 'Electromagnetic',
+      companionship: 'Companionship',
+      dominance: 'Dominance',
+      compromise: 'Compromise'
+    },
+    connTip: {
+      electromagnetic: 'Each person brings one gate',
+      companionship: 'Both people have it complete',
+      dominance: 'One person has it complete; the other, neither gate',
+      compromise: 'One person has it complete; the other, just one gate'
+    },
+    editNames: 'Edit Names',
+    chartName: 'Chart Name',
+    firstName: 'First Name',
+    lastName: 'Last Name',
+    saveNames: 'Save',
+    rename: 'Rename Chart',
+    askAi: 'Ask Your AI About This Composite',
+    save: 'Save Composite',
+    saved: 'Composite Saved',
+    shareSheetTitle: 'Human Design Composite Chart',
+    shareWarnTitle: 'Before You Share',
+    shareWarn:
+      'The link carries both people’s birth data (date, time and place). Share it only if both of them are fine with that.',
+    shareWarnConfirm: 'Share',
+    category: {
+      compType: 'Type of the Pair',
+      compDefinition: 'Definition of the Pair',
+      compTheme: 'Connection Theme',
+      compConn: 'Connection Type',
+      compOverview: 'Composite Chart'
+    },
+    tabInd: 'Individual Charts',
+    tabComp: 'Composite Charts',
+    create: 'Create Composite Chart',
+    needTwo: 'You need at least two saved charts to create a composite.',
+    empty: 'No composite charts yet. Create one from two of your saved charts.',
+    noMatches: 'No composites match your search.',
+    themeTip: 'Connection theme: {defined} centers defined together, {open} open',
+    newTitle: 'New Composite Chart',
+    newSubA: 'Pick two charts. The first one is ',
+    newSubMid: ' and the second ',
+    newSubEnd: '.',
+    search: 'Search',
+    swap: 'Swap A and B',
+    nameLabel: 'Chart Name',
+    cancel: 'Cancel',
+    confirm: 'Create',
+    duplicate: 'You already have a composite of {a} and {b} in this order. Create another one?',
+    filterLabels: 'Filter by Label',
+    createError: 'Couldn’t create the composite chart: {msg}',
+    duplicateConfirm: 'Create Another',
+    deleteMessage: 'Delete the composite “{name}”? The individual charts stay as they are.',
+    backupFull:
+      'The automatic backup is full and no longer saves changes. Download your charts with the button below so you don’t lose them.'
+  },
   labels: {
     // Keyed, not a plain list — see the note in es.js.
     defaults: {
@@ -127,7 +200,7 @@ export default {
   dialog: {
     ok: 'OK',
     cancel: 'Cancel',
-    rename: { title: 'Rename Chart', placeholder: 'Chart name', confirm: 'Save' },
+    rename: { title: 'Rename Chart', placeholder: 'Chart name', confirm: 'Rename' },
     delete: {
       title: 'Delete Chart',
       message: 'Delete the chart "{name}"? This cannot be undone.',
@@ -144,6 +217,7 @@ export default {
   },
 
   chart: {
+    namedTitle: '{name} · Human Design Chart',
     seoTitle: 'Your chart · Human Design Chart',
     seoDesc:
       'Your Human Design chart: interactive bodygraph with type, strategy, authority, profile, centers and channels.',
@@ -176,6 +250,7 @@ export default {
     menuNew: 'New',
     reportAria: 'Initial Report',
     save: 'Save Chart',
+    renameChart: 'Rename Chart',
     savedAria: 'Chart Saved',
     dlgSaveTitle: 'Save Chart',
     dlgSavePlaceholder: 'Chart name',
@@ -193,18 +268,18 @@ export default {
     hGates: 'Gates',
     hHangingGates: 'Hanging Gates',
     hangingTip: '{a} gates in undefined centers\n{b} gates in defined centers',
-    hActivations: 'Activations',
+    hActivations: 'Planetary Activations',
     definedCenters: 'Defined Centers',
     completeChannels: 'Complete Channels',
     noneM: 'None',
     noneF: 'None',
     showMore: 'Show More',
     showLess: 'Show Less',
-    colPersonality: 'Personality',
+    colPersonality: 'Pers.',
     colDesign: 'Design',
     colWeight: 'Weight',
-    tipPersonality: 'Set at the moment of birth',
-    tipDesign: 'Set ~88 days before birth\n(88° of solar arc)',
+    tipPersonality: 'Personality: set at the moment of birth',
+    tipDesign: 'Design: set ~88 days before birth\n(88° of solar arc)',
     tipWeight: 'Relative influence of the activation\n(Sun and Earth weigh more)',
     whatBodygraph: 'What the bodygraph is',
     whatType: 'What type is',
@@ -392,7 +467,7 @@ export default {
     l1: '**City search.** When you type your place of birth, the text you type is sent to [Photon](https://photon.komoot.io/) (a komoot service built on OpenStreetMap) to offer you suggestions. Only that text is sent; it is not accompanied by your date or time of birth.',
     l2: '**Bug report form.** If you choose to use it, whatever you write (and, optionally, your name and email) is sent together with technical details about your browser, via the [Web3Forms](https://web3forms.com/) service, so that we can read your message. This only happens if you submit it.',
     l3: '**Taking your chart to an AI.** If you use the option to explore your chart with an AI, the app opens the AI service you choose with a text of your chart already prepared. From that point on, your data is governed by that service’s privacy policy, not by this one.',
-    lShare: '**Sharing your chart.** The share link carries your birth details (date, time and place) and the chart’s name, if it has one: that is how the other person can see your chart without anything being stored on a server. Anyone who gets the link can see those details, and so can the services it passes through (such as the messaging app you send it with). Share it only with people you choose.',
+    lShare: '**Sharing your chart.** The share link carries your birth details (date, time and place) and the chart’s name, if it has one: that is how the other person can see your chart without anything being stored on a server. Anyone who gets the link can see those details, and so can the services it passes through (such as the messaging app you send it with). Share it only with people you choose. A **composite chart** link carries the birth details and first names of **both people**: share it only if both are happy with that.',
     l4: '**Backup of your charts.** When the backup described above is created or restored, your saved charts travel encrypted to our server, which returns them converted into the cookie and **does not store them**: there is no database and no record of your charts on the server. Outside those two moments, the cookie holding your charts is not sent as you browse the app.',
     l5: '**Anonymous usage measurement.** To know roughly how many people use the app and get a general sense of how it is used (visits, charts calculated, language), the app sends a few **aggregate, anonymous counters**. They carry no cookies, no identifiers and nothing from your chart or your birth details: they only add up "this happened once". They cannot be used to work out who you are or which chart you looked at, and no third parties are involved.',
     h3: 'Hosting',

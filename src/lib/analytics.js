@@ -17,7 +17,9 @@ const EVENTS = new Set([
   'sharelink', // a shareable profile link was generated
   'ai', // the chart was handed off to an AI
   'install', // the PWA was installed
-  'notime' // a chart was computed in "unknown time" mode
+  'notime', // a chart was computed in "unknown time" mode
+  'comp', // a composite chart was opened (Fase 8)
+  'compsave' // a composite chart was created and saved
 ]);
 
 /** @type {Record<string, number>} */

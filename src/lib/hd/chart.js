@@ -193,7 +193,7 @@ function computeCross(personality, design, profile) {
  * @param {string[]} definedCenters
  * @param {[number, number][]} activeChannels
  */
-function computeDefinition(definedCenters, activeChannels) {
+export function computeDefinition(definedCenters, activeChannels) {
   if (definedCenters.length === 0) return 'no-definition';
 
   // Grafo: centros conectados entre sí por canales activos.
@@ -230,7 +230,7 @@ function computeDefinition(definedCenters, activeChannels) {
 /**
  * Determina el tipo HD y la estrategia asociada.
  */
-function computeType(definedCenters, activeChannels) {
+export function computeType(definedCenters, activeChannels) {
   if (definedCenters.length === 0) {
     return { type: 'reflector', strategy: 'wait-lunar-cycle' };
   }

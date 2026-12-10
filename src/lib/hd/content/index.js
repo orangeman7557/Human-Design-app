@@ -46,6 +46,11 @@ export function getDrawerText(lang = getLocale()) {
 }
 
 /** Initial-report scaffolding (section titles, closing prompt). */
+/** Composite-chart texts (Fase 8). */
+export function getCompositeText(lang = getLocale()) {
+  return pack(lang).composite;
+}
+
 export function getReportShell(lang = getLocale()) {
   return pack(lang).reportShell;
 }

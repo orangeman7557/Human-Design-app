@@ -115,7 +115,7 @@ export default {
       ]
     },
     activation: {
-      title: 'Las activaciones',
+      title: 'Las activaciones planetarias',
       paragraphs: [
         'Las **activaciones** son las posiciones de los planetas en el momento del nacimiento, traducidas a puertas y líneas del Diseño Humano. Cada cuerpo "enciende" una puerta concreta (y su línea), y el conjunto de todas ellas es lo que construye la carta: centros, canales, tipo, autoridad y perfil.',
         'Se calculan en **dos momentos**, de ahí las dos columnas: *Personalidad* usa la posición en el instante del nacimiento (lo consciente); *Diseño* usa la de unos 88 días antes —88° de arco solar— (lo inconsciente). Por eso hay dos activaciones por planeta.',
@@ -2925,6 +2925,191 @@ export default {
       signal:
         'qué son la señal de alineamiento y la señal de desalineamiento de cada tipo (la firma y el tema del no-yo)',
       cross: 'qué es la cruz de encarnación y cómo se lee'
+    }
+  },
+
+  // Composite chart (Fase 8, 2026-12-09). The gate/channel/centre essences are
+  // reused untouched; only these state lines and the pair's own drawers are
+  // new. Impersonal, with the two people's first names as {a} and {b}.
+  composite: {
+    gateA: 'En esta carta compuesta, la puerta {g} la aporta {a}.',
+    gateB: 'En esta carta compuesta, la puerta {g} la aporta {b}.',
+    gateBoth: 'En esta carta compuesta, la puerta {g} la tienen las dos: {a} y {b}.',
+    gateNone: 'En esta carta compuesta, ninguna de las dos tiene la puerta {g}.',
+    gateIn: ' Forma parte del canal {ch}, un canal {pre}[{kind}](compConn:{kindKey}).',
+    gateInMany: ' Forma parte de los canales {list}.',
+    gateHanging: ' No completa ningún canal entre las dos: queda colgante en la relación.',
+    channelElectromagnetic:
+      'En esta carta compuesta es un canal **[electromagnético](compConn:electromagnetic)**: {x} pone la [puerta {gx}](gate:{gx}) y {y} la [puerta {gy}](gate:{gy}). Ninguna lo tiene por separado; existe solo cuando están juntas.',
+    channelCompanionship:
+      'En esta carta compuesta es un canal de **[compañía](compConn:companionship)**: {a} y {b} lo tienen completo cada una por su cuenta.',
+    channelDominance:
+      'En esta carta compuesta es un canal de **[dominio](compConn:dominance)**: lo tiene completo {x} y {y} no tiene ninguna de sus dos puertas.',
+    channelCompromise:
+      'En esta carta compuesta es un canal de **[compromiso](compConn:compromise)**: lo tiene completo {x} y {y} solo tiene la [puerta {g}](gate:{g}).',
+    channelHalf:
+      'En esta carta compuesta el canal {a1}-{b1} no se completa: entre las dos solo está la [puerta {on}](gate:{on}).',
+    channelNone: 'En esta carta compuesta, ninguna de las dos tiene puertas de este canal.',
+    centerBoth:
+      'En esta carta compuesta, {a} y {b} tienen el centro definido cada una por su cuenta: aquí las dos tienen una forma propia y constante de funcionar.',
+    centerOne:
+      'En esta carta compuesta, el centro lo define {x} y {y} lo tiene abierto: en la relación, {y} lo vive a través de {x}, que le da una forma estable mientras están juntas.',
+    centerTogether:
+      'En esta carta compuesta, el centro no lo define ninguna de las dos por separado: se define **solo juntas**, gracias a un canal que completan entre las dos. Es algo nuevo que nace de la relación.',
+    centerNone:
+      'En esta carta compuesta, el centro queda abierto para las dos: es un espacio en el que la relación se abre a los demás y al entorno.',
+    centerDefinedNote: 'Lo que dice el centro definido, en la relación:',
+    centerOpenNote: 'Lo que dice el centro abierto, en la relación:',
+    // General drawers of the «Juntas» lines (2026-12-10): the title opens the
+    // concept with every option listed; the value opens the option itself.
+    typeAllTitle: 'El tipo de la compuesta',
+    typeAll: [
+      'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, uno de los cinco tipos: en Diseño Humano se dice que dos personas juntas forman *otro ser*.',
+      'Ese tipo describe el aura y la dinámica de la relación, pero **no tiene estrategia ni autoridad propias**: cada persona sigue tomando sus decisiones con su propia estrategia y su propia autoridad.'
+    ],
+    typeIndexHeading: 'Los cinco tipos en una compuesta',
+    typeNotes: {
+      generator: 'sacro definido: energía sostenida',
+      'manifesting-generator': 'sacro y motor a la garganta: rapidez',
+      projector: 'sin sacro ni motor a la garganta: guía',
+      manifestor: 'motor a la garganta sin sacro: impulso',
+      reflector: 'ningún centro definido: espejo'
+    },
+    typeLines: {
+      generator: 'Entre las dos queda definido el sacro: la relación tiene energía vital sostenida para hacer cosas juntas, y se mueve mejor cuando algo concreto la pone en marcha que cuando se fuerza.',
+      'manifesting-generator': 'Entre las dos queda definido el sacro y, además, un motor conectado a la garganta: mucha energía y rapidez para pasar juntas a la acción. Es una relación multitarea, y con las prisas se pueden saltar pasos.',
+      projector: 'Entre las dos no queda definido el sacro ni ningún motor conectado a la garganta: la relación no está hecha para producir energía sin descanso, sino para reconocerse, guiarse y entenderse. Funciona mejor cuando las dos se sienten vistas y no se exprimen.',
+      manifestor: 'Entre las dos queda un motor conectado a la garganta, sin sacro definido: la relación tiene impulso para iniciar y provocar movimiento, más a ráfagas que de forma sostenida. Lo que empiezan juntas puede impactar a quienes las rodean.',
+      reflector: 'Entre las dos no queda definido ningún centro: la relación es completamente abierta y refleja el entorno en el que está. Cambia mucho según el lugar y las personas que la rodean.'
+    },
+    definitionAllTitle: 'La definición de la compuesta',
+    definitionAll: 'Se lee igual que en una carta individual: sin definición, una sola definición, o los centros definidos repartidos en dos, tres o cuatro grupos sin conexión entre ellos.',
+    definitionIndexHeading: 'Las definiciones posibles',
+    definitionNotes: {
+      'no-definition': 'ningún centro definido',
+      single: 'todos los centros conectados',
+      split: 'dos grupos separados',
+      'triple-split': 'tres grupos separados',
+      'quad-split': 'cuatro grupos separados'
+    },
+    themeAllTitle: 'El tema de conexión',
+    typeTitle: 'Tipo de la pareja: {name}',
+    type: [
+      'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, un tipo: en Diseño Humano se dice que dos personas juntas forman *otro ser*. Esta compuesta funciona como un [{name}](type:{key}).',
+      'Ese tipo describe el aura y la dinámica de la relación, pero **no tiene estrategia ni autoridad propias**: cada persona sigue tomando sus decisiones con su propia estrategia y su propia autoridad.'
+    ],
+    definitionTitle: 'Definición de la pareja: {name}',
+    definitionIntro:
+      'La definición de la compuesta dice cómo quedan conectados entre sí los centros definidos cuando las dos personas están juntas.',
+    definition: {
+      'no-definition': 'Sin ningún centro definido entre las dos, la relación es muy abierta y se tiñe de quien esté alrededor.',
+      single: 'Todos los centros definidos quedan conectados en un solo bloque: juntas, la energía circula sin huecos y la relación se siente autosuficiente.',
+      split: 'Los centros definidos forman dos grupos sin conexión entre ellos: incluso juntas queda un hueco, y una tercera persona o un tránsito puede ser lo que lo una.',
+      'triple-split': 'Los centros definidos forman tres grupos separados: la relación tiene varios mundos propios y se nutre de mucho movimiento y de otras personas.',
+      'quad-split': 'Los centros definidos forman cuatro grupos separados: una combinación poco frecuente, muy abierta a lo que llega de fuera.'
+    },
+    themeTitle: 'Tema de conexión: {theme}',
+    theme: [
+      'El tema de conexión cuenta cuántos de los nueve centros quedan definidos cuando las dos personas están juntas, frente a cuántos siguen abiertos. Se lee como un par: definidos y abiertos.',
+      'Cuantos más centros definidos, más se cierra la relación sobre sí misma y más fácil es que se baste sola; cuantos más abiertos, más se abre a los demás y más le influye el entorno.'
+    ],
+    // Theme names: Ra Uru Hu's five (Valentine's lecture, 2010), in the words
+    // of its Spanish translation (sistemahumano.com) where it has them; 5-4
+    // has no Spanish source, so it is the plain rendering of "Not a
+    // relationship anymore". Five or fewer defined centres all read as 5-4.
+    themeNames: {
+      '9-0': 'No hay escapatoria',
+      '8-1': 'Para pasarlo bien',
+      '7-2': 'Trabajo por hacer',
+      '6-3': 'Mejor ser libres',
+      '5-4': 'Ya no es una relación'
+    },
+    themeLines: {
+      '9-0': '**9-0, «No hay escapatoria»**: los nueve centros quedan definidos juntas. La relación funciona como un circuito cerrado: intensa, completa y autosuficiente, con muy poco hueco para nadie más. Puede vivirse como una unión profunda o como un encierro, y para respirar cada persona necesita ratos a solas, fuera del aura de la otra.',
+      '8-1': '**8-1, «Para pasarlo bien»**: un solo centro queda abierto, y es la ventana por la que la pareja sale junta al mundo: a ver gente, a compartir aficiones, a disfrutar. Aquí la tarea no es trabajarse la relación, sino aprender a divertirse juntas; el centro abierto dice por dónde llega esa curiosidad compartida.',
+      '7-2': '**7-2, «Trabajo por hacer»**: dos centros abiertos. Hay mucha base común, pero también dos ventanas por las que cada persona puede irse hacia sus propios intereses. Sin conciencia, cuando hay tensión cada una se escapa por la suya («tengo que trabajar»); con comprensión, esos intereses distintos no separan y la relación gana aire.',
+      '6-3': '**6-3, «Mejor ser libres»**: tres centros abiertos. Mucho espacio y muchas distracciones posibles, así que cuesta prestarse atención todo el tiempo. Encaja con personas que necesitan su propia vida y se encuentran de vez en cuando por lo que vale ese encuentro; para quien busca fusión constante puede sentirse distante.',
+      '5-4': '**5-4, «Ya no es una relación»**: cinco centros definidos juntas, o menos. Hay poco «pegamento» mecánico y mucho de cada una por su lado: intereses, valores y ritmos distintos. Suele ser una conexión más ligera o de paso, aunque, si hay comprensión mutua, también puede sentirse muy viva y siempre por descubrir.'
+    },
+    themeNote: 'Los centros abiertos de la compuesta son las ventanas de la pareja: por ahí exploran juntas, aprenden la una de la otra y les influye el entorno. Ningún tema es mejor que otro; describen el ritmo de la relación, no su destino, y cada persona sigue decidiendo con su estrategia y su autoridad.',
+    themeIndexHeading: 'Los cinco temas de conexión',
+    themeCurrent: 'En esta carta compuesta: {defined} centros definidos juntas y {open} abiertos.',
+    overviewTitle: 'Esta carta compuesta',
+    overview: [
+      'Una carta compuesta superpone las cartas de dos personas para ver qué forman juntas: qué canales se completan entre las dos, qué centros quedan definidos y qué tipo de dinámica nace de la relación.',
+      'Cada persona sigue siendo quien es: decide con su propia estrategia y su propia autoridad. La compuesta no dice si una relación es buena o mala; muestra dónde está la chispa, dónde hay afinidad y dónde puede haber roce.'
+    ],
+    connTitle: {
+      electromagnetic: 'Canales electromagnéticos',
+      companionship: 'Canales de compañía',
+      dominance: 'Canales de dominio',
+      compromise: 'Canales de compromiso'
+    },
+    connIndexHeading: 'Los cuatro tipos de conexión',
+    connNotes: {
+      electromagnetic: 'cada una aporta una puerta: atracción y roce',
+      companionship: 'las dos lo tienen completo: afinidad',
+      dominance: 'una lo tiene entero, la otra nada: aprende de ella',
+      compromise: 'una lo tiene entero, la otra media parte: cede'
+    },
+    conn: {
+      electromagnetic: [
+        'Todo canal une dos puertas. Es electromagnético cuando **cada persona aporta una de las dos**: una tiene una puerta, la otra tiene la otra, y ninguna tiene el canal por su cuenta. Solo al estar juntas se completa.',
+        'Es la **chispa** de la relación: la atracción, la sensación de que juntas pasa algo que solas no pasa. También puede ser fuente de roce, porque las dos polaridades tiran cada una hacia su lado.'
+      ],
+      companionship: [
+        'Un canal de compañía es un canal que las dos personas tienen completo por su cuenta.',
+        'Ahí se reconocen y se sienten cómodas: comparten una misma forma de funcionar, que no depende de la otra. Es la base de la **amistad** y de la confianza.'
+      ],
+      dominance: [
+        'Un canal de dominio es un canal completo que tiene una persona y del que la otra no tiene ninguna puerta.',
+        'En ese terreno, quien lo tiene marca la pauta y la otra persona se acomoda a su energía. No es algo negativo: conviene reconocerlo para que quien recibe no se sienta arrastrada.'
+      ],
+      compromise: [
+        'Un canal de compromiso es un canal completo que tiene una persona mientras la otra solo tiene una de sus puertas.',
+        'Quien tiene el canal entero acaba marcando cómo se vive ese tema, y la otra persona tiende a ceder o adaptarse. Es el tipo de conexión que más **fricción** puede generar si no se ve con claridad.'
+      ]
+    },
+    // Prompts (chart angle): spelled out in full, plus the composite's link,
+    // where the Worker embeds the computed data as JSON (piece 8).
+    prompt: {
+      askLink:
+        '{frame}, en la carta compuesta de {a} y {b}, ¿me explicas en detalle {subject}{state}?\n\nLos datos completos de las dos cartas y de la compuesta están en este enlace: {url}',
+      askChart:
+        '{frame}, en una carta compuesta entre dos personas ({a}; y {b}), que juntas forman {pair}, ¿me explicas en detalle {subject}{state}?',
+      person: '{name}: {who}',
+      pair: 'un {type} con {definition} y tema de conexión {theme}',
+      gate: { a: ', que aporta {a}', b: ', que aporta {b}', both: ', que tienen las dos', none: ', que no tiene ninguna' },
+      gateIn: ' y forma parte del canal {ch} ({kind})',
+      channel: {
+        electromagnetic: ', que en esta carta compuesta es electromagnético ({x} tiene la {gx} y {y} la {gy})',
+        companionship: ', que en esta carta compuesta es de compañía (las dos lo tienen completo)',
+        dominance: ', que en esta carta compuesta es de dominio (lo tiene completo {x} y {y} no tiene ninguna de sus puertas)',
+        compromise: ', que en esta carta compuesta es de compromiso (lo tiene completo {x} y {y} solo la puerta {g})',
+        half: ', que en esta carta compuesta no se completa',
+        none: ', que en esta carta compuesta no está activo'
+      },
+      center: {
+        both: ', que definen las dos por separado',
+        one: ', que define {x} y {y} tiene abierto',
+        together: ', que solo se define cuando están juntas',
+        none: ', que queda abierto para las dos'
+      },
+      subject: {
+        compOverview: 'esta relación: qué la caracteriza, dónde está la chispa, dónde hay afinidad y dónde puede haber fricción',
+        compType: 'qué significa que la compuesta sea de tipo {name}',
+        compDefinition: 'qué significa que la compuesta tenga {name}',
+        compTheme: 'el tema de conexión {theme} ({defined} centros definidos juntas y {open} abiertos)',
+        compConn: 'los {name} de la relación'
+      },
+      general: {
+        compOverview: 'qué es una carta compuesta y cómo se lee',
+        compType: 'qué es el tipo de una carta compuesta',
+        compDefinition: 'qué es la definición de una carta compuesta',
+        compTheme: 'qué es el tema de conexión de una carta compuesta (centros definidos juntos frente a abiertos)',
+        compConn: 'qué son los {name} en una carta compuesta'
+      },
+      list: { electromagnetic: 'canales electromagnéticos', companionship: 'canales de compañía', dominance: 'canales de dominio', compromise: 'canales de compromiso' }
     }
   },
 

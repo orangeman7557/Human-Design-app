@@ -6,7 +6,7 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 
 ## Fases futuras
 
-- **Fase 8 — Carta compuesta.** Overlay visual de dos cartas guardadas; después, dinámicas de pareja (canales electromagnéticos, dominancia, compromiso, compañía). Versión mínima en el plan de mejora (bloque 3). Histórico: «Features already identified for future phases».
+- **Fase 8 — Carta compuesta.** Hecha en la 1.6.0 (2026-12-10); ver `docs/fase-8-carta-compuesta.md`. Pendientes: TXT-EN y subtipos de canales en columnas (plan de mejora). Histórico: «Features already identified for future phases».
 - **Fase 9 — Tránsitos.** Vista de tránsitos sobre una carta guardada. La versión barata es la **«Puerta del día»** (puerta y línea del Sol de hoy con la esencia y el drawer que ya existen; una llamada más a la efeméride): el único motivo recurrente para reabrir la app. Histórico: «Functional gap analysis 2026-07-06», ítem 5.
 - **Fase 10 — Guardado en línea.** Sincronización opcional en la nube (local-only sigue siendo el default). El plan de mejora propone **descartarla** (cuentas, RGPD, mantenimiento); a falta de confirmación del autor. Histórico: «Features already identified for future phases».
 - **Fase 11 — Distribución y marketing.** Plan completo más abajo (sección conservada íntegra).
@@ -21,8 +21,9 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 
 ## Decisiones diferidas abiertas
 
-- **Medir el coste de cómputo del enlace de perfil compartible (añadido 2026-08-08).** El Worker calcula la carta en el edge para **cada** vista de un enlace compartido (el JSON va embebido para todos). Pendiente tras el primer despliegue: CPU de un render (`computeChart` = dos pasadas de efeméride) frente al presupuesto por invocación de Cloudflare (~10 ms en plan gratis), y a partir de qué volumen haría falta plan de pago, caché de HTML por URL o ruta de cómputo aislada. El peso del bundle (~500 kB) no preocupa. Histórico: «Shareable profile as JSON — measure the edge-compute cost».
+- **Medir el coste de cómputo del enlace de perfil compartible (añadido 2026-08-08).** *Medido en local el 2026-12-09 (V8): ~0,8 ms una carta y ~1,3 ms una compuesta en caliente; ~40 ms el primer cálculo en frío (compilación). Falta contrastarlo con la métrica de CPU de Cloudflare en producción.* El Worker calcula la carta en el edge para **cada** vista de un enlace compartido (el JSON va embebido para todos). Pendiente tras el primer despliegue: CPU de un render (`computeChart` = dos pasadas de efeméride) frente al presupuesto por invocación de Cloudflare (~10 ms en plan gratis), y a partir de qué volumen haría falta plan de pago, caché de HTML por URL o ruta de cómputo aislada. El peso del bundle (~500 kB) no preocupa. Histórico: «Shareable profile as JSON — measure the edge-compute cost».
 - **Precisión astronómica (variables color/tono/base).** `astronomy-engine` (±1 arcmin) basta para puertas y líneas; no para color (~9′), tono (~1,9′) ni base (~22″). Solo se revisa si las variables entran en alcance; opciones: otro wrapper de Swiss Ephemeris compatible con Vite, forkear `swisseph-wasm`, o cómputo en un Worker aparte. Histórico: «Astronomical precision (HD variables: color, tone, base)».
+- **Ensanchar la carta en escritorio (aparcado por el autor el 2026-12-09).** La carta individual mide 720 px desde las primeras fases (se pensó como documento de lectura) y la compuesta se igualó a ese ancho. Ensancharla no tiene bloqueo técnico, pero obliga a rediseñar el montaje de las tarjetas alrededor del bodygraph (columnas de 192/158 px superpuestas al SVG). Decisión pendiente del autor.
 - **Precisión de la hora desconocida / zonas históricas:** ver `docs/plan-mejora.md` (HD-1, HD-2, HD-3, HD-4, HD-6).
 
 ## Deuda conocida

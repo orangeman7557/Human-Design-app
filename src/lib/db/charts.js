@@ -8,7 +8,7 @@
 // backfilled lazily by the home page. IndexedDB via Dexie, all client-side.
 
 import Dexie from 'dexie';
-import { encodeCharts, decodeCharts, backupMarkerPresent } from './backup.js';
+import { encodeCharts, decodeCharts, backupMarkerPresent, cleanComposite } from './backup.js';
 import { track } from '$lib/analytics.js';
 import { validateBirth } from '$lib/hd/birth.js';
 
@@ -43,6 +43,38 @@ db.version(3).stores({
   charts: '++id, name, createdAt, sortOrder',
   labels: '++id, name, sortOrder'
 });
+
+// v4 (Fase 8, 2026-12-09): composite charts. Each record carries its own COPY
+// of both births (not ids of the individual charts), so it survives deleting
+// an individual, JSON export/import and the cookie vault without id remapping
+// — the same reasoning as labels-by-name. Editing an individual afterwards
+// does not touch composites already created.
+db.version(4).stores({
+  charts: '++id, name, createdAt, sortOrder',
+  labels: '++id, name, sortOrder',
+  composites: '++id, name, createdAt, sortOrder'
+});
+
+/**
+ * @typedef {Object} CompositePerson
+ * @property {string} first  given name — what the A/B toggle shows
+ * @property {string} last   the rest of the name ('' when there was one word)
+ * @property {string} [type] HD type id, denormalised for display
+ * @property {Object} birth  same shape as SavedChart.birth
+ */
+
+/**
+ * @typedef {Object} SavedComposite
+ * @property {number} [id]
+ * @property {string} name   the chart title, "José + María" by default
+ * @property {string} createdAt
+ * @property {number} sortOrder
+ * @property {CompositePerson} a
+ * @property {CompositePerson} b
+ * @property {string} [type]  the pair's type (denormalised for the list)
+ * @property {string} [theme] connection theme, e.g. "7-2" (denormalised)
+ * @property {string[]} [labels]
+ */
 
 /**
  * @typedef {Object} SavedChart
@@ -88,7 +120,7 @@ export function ensureBackupRestored() {
       try {
         if (typeof document === 'undefined') return false;
         const marker = backupMarkerPresent();
-        if ((await db.charts.count()) > 0) {
+        if ((await db.charts.count()) + (await db.composites.count()) > 0) {
           if (!marker) scheduleBackupSync();
           return false;
         }
@@ -97,9 +129,10 @@ export function ensureBackupRestored() {
         if (!res.ok) return false;
         const { payload } = await res.json();
         if (!payload) return false;
-        const { charts: records, labels } = await decodeCharts(payload);
-        if (!records.length) return false;
-        await db.charts.bulkAdd(records);
+        const { charts: records, labels, composites } = await decodeCharts(payload);
+        if (!records.length && !composites.length) return false;
+        if (records.length) await db.charts.bulkAdd(records);
+        if (composites.length) await db.composites.bulkAdd(composites);
         // Rebuild the label list from the backup only if we don't already have
         // one (e.g. after an ITP purge that wiped IndexedDB but not the vault).
         if (labels.length && (await db.labels.count()) === 0) {
@@ -113,6 +146,28 @@ export function ensureBackupRestored() {
     })();
   }
   return restorePromise;
+}
+
+// Must match CHUNK × MAX_CHUNKS in routes/api/backup/+server.js.
+const BACKUP_LIMIT = 3800 * 3;
+let backupFull = false;
+/** @type {Set<(full: boolean) => void>} */
+const backupListeners = new Set();
+function setBackupFull(full) {
+  if (full === backupFull) return;
+  backupFull = full;
+  for (const fn of backupListeners) fn(full);
+}
+
+/**
+ * COD-3: subscribe to "the cookie backup is full". Called at once with the
+ * current value; returns the unsubscribe function.
+ * @param {(full: boolean) => void} fn
+ */
+export function onBackupFull(fn) {
+  backupListeners.add(fn);
+  fn(backupFull);
+  return () => backupListeners.delete(fn);
 }
 
 function scheduleBackupSync() {
@@ -134,7 +189,13 @@ async function runBackupSync() {
       navigator.storage?.persist?.()?.catch(() => {});
     }
     const labelNames = (await db.labels.orderBy('sortOrder').toArray()).map((l) => l.name);
-    const payload = charts.length ? await encodeCharts(charts, labelNames) : '';
+    const composites = await db.composites.orderBy('sortOrder').toArray();
+    const payload = charts.length || composites.length ? await encodeCharts(charts, labelNames, composites) : '';
+    // COD-3: the vault holds ~11 KB (three cookies). Past that the server
+    // refuses the payload and the backup stays stale, so say so instead of
+    // failing silently; the JSON export is the way out.
+    setBackupFull(payload.length > BACKUP_LIMIT);
+    if (payload.length > BACKUP_LIMIT) return;
     await fetch('/api/backup', {
       method: 'POST',
       headers: { 'content-type': 'text/plain' },
@@ -320,14 +381,16 @@ export async function syncDefaultLabels(current, byLocale) {
   if (!changes.length) return false;
 
   const renamed = new Map(changes.filter((c) => c.name).map((c) => [c.from, c.name]));
-  await db.transaction('rw', db.labels, db.charts, async () => {
+  await db.transaction('rw', db.labels, db.charts, db.composites, async () => {
     for (const c of changes) {
       await db.labels.update(c.id, c.name ? { name: c.name, def: c.key } : { def: c.key });
     }
     if (renamed.size) {
-      await db.charts.toCollection().modify((c) => {
+      const remap = (c) => {
         if (Array.isArray(c.labels)) c.labels = c.labels.map((n) => renamed.get(n) ?? n);
-      });
+      };
+      await db.charts.toCollection().modify(remap);
+      await db.composites.toCollection().modify(remap);
     }
   });
   if (renamed.size) scheduleBackupSync();
@@ -368,15 +431,17 @@ export async function renameLabel(id, name) {
   if (label.name === trimmed) return { ok: true };
   if (await labelNameTaken(trimmed, id)) return { error: 'duplicate' };
   const oldName = label.name;
-  await db.transaction('rw', db.labels, db.charts, async () => {
+  await db.transaction('rw', db.labels, db.charts, db.composites, async () => {
     // `def: null` — not a deletion — so the row can never be re-adopted as a
     // default by name and re-translated behind the user's back.
     await db.labels.update(id, { name: trimmed, def: null });
-    await db.charts.toCollection().modify((c) => {
+    const rename = (c) => {
       if (Array.isArray(c.labels) && c.labels.includes(oldName)) {
         c.labels = c.labels.map((n) => (n === oldName ? trimmed : n));
       }
-    });
+    };
+    await db.charts.toCollection().modify(rename);
+    await db.composites.toCollection().modify(rename);
   });
   scheduleBackupSync();
   return { ok: true };
@@ -387,13 +452,15 @@ export async function deleteLabel(id) {
   const label = await db.labels.get(id);
   if (!label) return;
   const name = label.name;
-  await db.transaction('rw', db.labels, db.charts, async () => {
+  await db.transaction('rw', db.labels, db.charts, db.composites, async () => {
     await db.labels.delete(id);
-    await db.charts.toCollection().modify((c) => {
+    const strip = (c) => {
       if (Array.isArray(c.labels) && c.labels.includes(name)) {
         c.labels = c.labels.filter((n) => n !== name);
       }
-    });
+    };
+    await db.charts.toCollection().modify(strip);
+    await db.composites.toCollection().modify(strip);
   });
   scheduleBackupSync();
 }
@@ -418,7 +485,8 @@ export async function setChartLabels(id, labels) {
 export async function exportCharts() {
   const charts = await db.charts.orderBy('sortOrder').toArray();
   const labels = (await db.labels.orderBy('sortOrder').toArray()).map((l) => l.name);
-  return JSON.stringify({ app: 'human-design-chart-app', charts, labels }, null, 2);
+  const composites = (await db.composites.orderBy('sortOrder').toArray()).map(({ id, ...k }) => k);
+  return JSON.stringify({ app: 'human-design-chart-app', charts, labels, composites }, null, 2);
 }
 
 /**
@@ -430,6 +498,8 @@ export async function exportCharts() {
  * saved chart (same name + birth data) are skipped, so re-importing the
  * same file doesn't duplicate the whole list. (Audit 2026-07-03.)
  * @param {string} json
+ * Composites (Fase 8) come in through the same file, with the same rules:
+ * invalid ones are counted as invalid, identical ones as duplicates.
  * @returns {Promise<{ imported: number, duplicates: number, invalid: number }>}
  */
 export async function importCharts(json) {
@@ -478,7 +548,26 @@ export async function importCharts(json) {
   if (Array.isArray(data.labels)) {
     for (const n of data.labels) if (typeof n === 'string' && n.trim()) incoming.push(n.trim());
   }
-  for (const c of data.charts) {
+  const kKey = (k) => [k.name, key(k.a.first, k.a.birth), key(k.b.first, k.b.birth)].join('#');
+  const kExisting = new Set((await db.composites.toArray()).map(kKey));
+  let kOrder = Date.now();
+  const kIncoming = Array.isArray(data.composites) ? data.composites : [];
+  for (const raw of kIncoming) {
+    const k = cleanComposite(raw, kOrder);
+    if (!k) {
+      invalid++;
+      continue;
+    }
+    if (kExisting.has(kKey(k))) {
+      duplicates++;
+      continue;
+    }
+    kExisting.add(kKey(k));
+    kOrder++;
+    await db.composites.add(k);
+    imported++;
+  }
+  for (const c of [...data.charts, ...kIncoming]) {
     if (Array.isArray(c?.labels)) {
       for (const n of c.labels) if (typeof n === 'string' && n.trim()) incoming.push(n.trim());
     }
@@ -495,4 +584,104 @@ export async function importCharts(json) {
   }
   if (imported) scheduleBackupSync();
   return { imported, duplicates, invalid };
+}
+
+
+// ── Composite charts (Fase 8) ──────────────────────────────────────────────
+
+/**
+ * @param {Omit<SavedComposite, 'id' | 'createdAt' | 'sortOrder'>} composite
+ * @returns {Promise<number>} new id
+ */
+export async function saveComposite(composite) {
+  const id = await db.composites.add({
+    ...composite,
+    labels: composite.labels ?? [],
+    createdAt: new Date().toISOString(),
+    sortOrder: Date.now()
+  });
+  scheduleBackupSync();
+  track('compsave');
+  return id;
+}
+
+/** @returns {Promise<SavedComposite[]>} in user-defined order */
+export async function listComposites() {
+  return db.composites.orderBy('sortOrder').toArray();
+}
+
+/** @param {number} id @returns {Promise<SavedComposite | undefined>} */
+export async function getComposite(id) {
+  return db.composites.get(id);
+}
+
+const sameBirth = (x, y) =>
+  !!x && !!y &&
+  x.date === y.date && x.time === y.time && x.timezone === y.timezone &&
+  x.latitude === y.latitude && x.longitude === y.longitude &&
+  !!x.timeUnknown === !!y.timeUnknown;
+
+/**
+ * An existing composite of the same two births in the same order (A, B), or
+ * null. The reverse order is a different point of view, so it doesn't count.
+ * @param {Object} birthA @param {Object} birthB
+ */
+export async function findComposite(birthA, birthB) {
+  const all = await db.composites.toArray();
+  return all.find((k) => sameBirth(k.a?.birth, birthA) && sameBirth(k.b?.birth, birthB)) ?? null;
+}
+
+/**
+ * Update the title and/or the people's names; `swap` first trades the two
+ * people (who is A and who is B), then applies the names to the new order.
+ * @param {number} id
+ * @param {{ name?: string, a?: { first: string, last: string }, b?: { first: string, last: string }, swap?: boolean }} patch
+ */
+export async function updateCompositeNames(id, patch) {
+  let k = await db.composites.get(id);
+  if (!k) return;
+  const next = {};
+  if (patch.swap) {
+    k = { ...k, a: k.b, b: k.a };
+    next.a = k.a;
+    next.b = k.b;
+  }
+  if (typeof patch.name === 'string' && patch.name.trim()) next.name = patch.name.trim();
+  for (const side of /** @type {const} */ (['a', 'b'])) {
+    const p = patch[side];
+    if (p && p.first?.trim()) next[side] = { ...k[side], first: p.first.trim(), last: (p.last ?? '').trim() };
+  }
+  await db.composites.update(id, next);
+  scheduleBackupSync();
+}
+
+/** @param {number} id @param {string} name */
+export async function renameComposite(id, name) {
+  await updateCompositeNames(id, { name });
+}
+
+/** Backfill the denormalised pair type / theme. @param {number} id @param {{ type?: string, theme?: string }} meta */
+export async function setCompositeMeta(id, meta) {
+  await db.composites.update(id, meta);
+  scheduleBackupSync();
+}
+
+/** @param {number} id @param {string[]} labels */
+export async function setCompositeLabels(id, labels) {
+  await db.composites.update(id, { labels });
+  scheduleBackupSync();
+}
+
+/** @param {number[]} ids in display order */
+export async function reorderComposites(ids) {
+  await db.transaction('rw', db.composites, async () => {
+    for (let i = 0; i < ids.length; i++) await db.composites.update(ids[i], { sortOrder: i });
+  });
+  scheduleBackupSync();
+}
+
+/** @param {number} id */
+export async function deleteComposite(id) {
+  await db.composites.delete(id);
+  scheduleBackupSync();
 }

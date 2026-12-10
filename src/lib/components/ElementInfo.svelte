@@ -23,6 +23,7 @@
     setPreferredAngle
   } from '$lib/ai/handoff.js';
   import { renderInline } from '$lib/markup.js';
+  import { getDrawerText } from '$lib/hd/content/index.js';
   import { focusTrap } from './focus-trap.js';
   import { scrollLock } from './scroll-lock.js';
 
@@ -333,7 +334,15 @@
           {#each f.rows as r, ri}
             <span class="fact-row">
               {#if r.pre}<span class="fact-pre" class:fact-shown={shownFact === `${idp}r${fi}-${ri}`} onclick={() => tapFact(`${idp}r${fi}-${ri}`)} role="presentation">{r.pre}{#if r.info}<button class="fact-dot" type="button" aria-label={r.pre} onclick={() => onnavigate?.(r.info.kind, r.info.key)}>i</button>{/if}</span>{/if}
-              <button class="index-chip" class:gold={r.chip.active !== false} type="button" onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
+              <button
+                class="index-chip"
+                class:gold={r.chip.active !== false && !r.chip.paint}
+                class:painted={!!r.chip.paint}
+                style:--full={r.chip.paint?.full}
+                style:--soft={r.chip.paint?.soft}
+                style:--fg={r.chip.paint?.fg}
+                type="button"
+                onclick={() => onnavigate?.(r.chip.kind, r.chip.key)}>{r.chip.label}</button>
               {#if r.note}<span class="fact-note">{r.note}</span>{/if}
             </span>
           {/each}
@@ -428,7 +437,7 @@
       {/if}
       {#if info.after}
         {#each info.after as p}
-          <p class="para">{@html renderInline(p)}</p>
+          <p class="para" class:deeper={p === getDrawerText().deeper}>{@html renderInline(p)}</p>
         {/each}
       {/if}
       {#if info.related}
@@ -495,7 +504,15 @@
           <div class="index-rows">
             {#each info.list as item}
               <div class="cstate">
-                <button class="index-chip" class:gold={item.active} type="button" onclick={() => onnavigate?.(item.kind, item.key)}>{item.label}</button>
+                <button
+                  class="index-chip"
+                  class:gold={item.active}
+                  class:painted={!!item.paint}
+                  style:--full={item.paint?.full}
+                  style:--soft={item.paint?.soft}
+                  style:--fg={item.paint?.fg}
+                  type="button"
+                  onclick={() => onnavigate?.(item.kind, item.key)}>{item.label}</button>
                 <span class="fact-note">{item.note}</span>
               </div>
             {/each}
@@ -507,6 +524,11 @@
             {/each}
           </div>
         {/if}
+      {/if}
+      <!-- Every drawer closes on the nudge towards the AI below (author
+           request 2026-12-10); the gate and channel texts already carry it. -->
+      {#if !(info.after ?? []).includes(getDrawerText().deeper)}
+        <p class="para deeper">{getDrawerText().deeper}</p>
       {/if}
     </div>
     </div>
@@ -810,6 +832,11 @@
     color: #c4c4ca;
     margin: 0.7rem 0 0;
   }
+  /* After a list, table or set of chips, the AI nudge gets a blank line's
+     worth of room so it doesn't read as part of it (2026-12-10). */
+  :is(div, ul) + .para.deeper {
+    margin-top: 1.6rem;
+  }
   .qnote {
     margin-top: 0.25rem;
   }
@@ -1065,6 +1092,12 @@
     border-color: var(--accent);
     background: var(--accent-soft);
   }
+  /* Composite colours (the page passes the paint), same layers as its chips. */
+  .index-chip.painted {
+    border-color: transparent;
+    background: var(--soft) padding-box, linear-gradient(var(--surface), var(--surface)) padding-box, var(--full) border-box;
+    color: var(--fg);
+  }
   /* The nine-centre list + the "[chip] name" full index. A two-column grid so
      the notes line up under each other (like the authority/strategy table)
      instead of starting right after each variable-width chip. */
@@ -1088,6 +1121,13 @@
   .index-chip:focus-visible {
     border-color: var(--accent);
     background: var(--accent-soft);
+  }
+  /* Composite chips fill in with their own colour(s), as on the page. */
+  .index-chip.painted:hover,
+  .index-chip.painted:focus-visible {
+    border-color: transparent;
+    background: var(--full) border-box;
+    color: #0b0b0d;
   }
   .related {
     margin-top: 1.1rem;

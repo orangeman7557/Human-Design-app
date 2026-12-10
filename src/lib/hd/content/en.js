@@ -176,6 +176,187 @@ const overrides = {
     }
   },
 
+  // Composite chart (Fase 8). Written from the meaning, not mirrored.
+  composite: {
+    gateA: 'In this composite, gate {g} comes from {a}.',
+    gateB: 'In this composite, gate {g} comes from {b}.',
+    gateBoth: 'In this composite, both of them have gate {g}: {a} and {b}.',
+    gateNone: 'In this composite, neither of them has gate {g}.',
+    gateIn: ' It belongs to channel {ch}, a [{kind}](compConn:{kindKey}) channel.',
+    gateInMany: ' It belongs to channels {list}.',
+    gateHanging: ' It completes no channel between them: in the relationship it stays hanging.',
+    channelElectromagnetic:
+      'In this composite it is an **[electromagnetic](compConn:electromagnetic)** channel: {x} brings [gate {gx}](gate:{gx}) and {y} brings [gate {gy}](gate:{gy}). Neither has it alone; it only exists when they are together.',
+    channelCompanionship:
+      'In this composite it is a **[companionship](compConn:companionship)** channel: {a} and {b} each have it complete on their own.',
+    channelDominance:
+      'In this composite it is a **[dominance](compConn:dominance)** channel: {x} has it complete and {y} has neither of its gates.',
+    channelCompromise:
+      'In this composite it is a **[compromise](compConn:compromise)** channel: {x} has it complete and {y} only has [gate {g}](gate:{g}).',
+    channelHalf:
+      'In this composite channel {a1}-{b1} does not complete: between them there is only [gate {on}](gate:{on}).',
+    channelNone: 'In this composite, neither of them has gates of this channel.',
+    centerBoth:
+      'In this composite, {a} and {b} each have this center defined on their own: here both have their own consistent way of working.',
+    centerOne:
+      'In this composite, {x} defines this center and {y} has it open: in the relationship, {y} experiences it through {x}, who gives it a steady shape while they are together.',
+    centerTogether:
+      'In this composite, neither of them defines this center alone: it is defined **only together**, through a channel they complete between them. It is something new born from the relationship.',
+    centerNone:
+      'In this composite, the center stays open for both: a space where the relationship opens up to other people and to its surroundings.',
+    centerDefinedNote: 'What the defined center means, in the relationship:',
+    centerOpenNote: 'What the open center means, in the relationship:',
+    // General drawers of the "Together" lines (2026-12-10): the title opens
+    // the concept with every option listed; the value opens the option itself.
+    typeAllTitle: 'The Composite’s Type',
+    typeAll: [
+      'When the two charts are overlaid, the relationship has its own definition and, with it, one of the five types: Human Design says that two people together make *another being*.',
+      'That type describes the aura and the dynamic of the relationship, but it **has no strategy or authority of its own**: each person keeps making decisions with their own strategy and their own authority.'
+    ],
+    typeIndexHeading: 'The Five Types in a Composite',
+    typeNotes: {
+      generator: 'Sacral defined: sustained energy',
+      'manifesting-generator': 'Sacral plus a motor to the Throat: speed',
+      projector: 'no Sacral, no motor to the Throat: guidance',
+      manifestor: 'a motor to the Throat, no Sacral: impulse',
+      reflector: 'no center defined: a mirror'
+    },
+    typeLines: {
+      generator: 'Between the two of them the Sacral is defined: the relationship has sustained life energy for doing things together, and it moves best when something concrete sets it going rather than when it is forced.',
+      'manifesting-generator': 'Between the two of them the Sacral is defined, plus a motor connected to the Throat: plenty of energy and speed to act together. It is a multitasking relationship, and in the rush steps can get skipped.',
+      projector: 'Between the two of them neither the Sacral nor any motor connected to the Throat is defined: the relationship is not built to produce energy nonstop but to recognize, guide and understand each other. It works best when both feel seen and neither is wrung out.',
+      manifestor: 'Between the two of them there is a motor connected to the Throat, with no Sacral defined: the relationship has the drive to start things and stir movement, in bursts rather than steadily. What they begin together can make an impact on the people around them.',
+      reflector: 'Between the two of them no center is defined: the relationship is completely open and reflects the environment it is in. It changes a lot with the place and the people around it.'
+    },
+    definitionAllTitle: 'The Composite’s Definition',
+    definitionAll: 'It reads just as in an individual chart: no definition, a single definition, or the defined centers spread over two, three or four groups with no link between them.',
+    definitionIndexHeading: 'The Possible Definitions',
+    definitionNotes: {
+      'no-definition': 'no center defined',
+      single: 'all centers connected',
+      split: 'two separate groups',
+      'triple-split': 'three separate groups',
+      'quad-split': 'four separate groups'
+    },
+    themeAllTitle: 'The Connection Theme',
+    typeTitle: 'Type of the Pair: {name}',
+    type: [
+      'When the two charts are overlaid, the relationship has its own definition and, with it, a type: Human Design says that two people together make *another being*. This composite works as a [{name}](type:{key}).',
+      'That type describes the aura and the dynamic of the relationship, but it **has no strategy or authority of its own**: each person keeps making decisions with their own strategy and their own authority.'
+    ],
+    definitionTitle: 'Definition of the Pair: {name}',
+    definitionIntro:
+      'The composite’s definition tells how the defined centers connect to each other when the two people are together.',
+    definition: {
+      'no-definition': 'With no center defined between them, the relationship is very open and takes on the color of whoever is around.',
+      single: 'All the defined centers connect in a single block: together, energy flows without gaps and the relationship feels self-sufficient.',
+      split: 'The defined centers form two groups with no link between them: even together there is a gap, and a third person or a transit can be what bridges it.',
+      'triple-split': 'The defined centers form three separate groups: the relationship has several worlds of its own and thrives on movement and on other people.',
+      'quad-split': 'The defined centers form four separate groups: a rare combination, very open to whatever comes from outside.'
+    },
+    themeTitle: 'Connection Theme: {theme}',
+    theme: [
+      'The connection theme counts how many of the nine centers are defined when the two people are together, against how many stay open. It reads as a pair: defined and open.',
+      'The more defined centers, the more the relationship closes in on itself and the easier it is for it to be enough on its own; the more open ones, the more it opens up to others and the more its surroundings shape it.'
+    ],
+    // Ra Uru Hu's five theme names (Valentine's lecture, 2010). Five or fewer
+    // defined centers all read as 5-4.
+    themeNames: {
+      '9-0': 'Nowhere to Go',
+      '8-1': 'Have Some Fun',
+      '7-2': 'Work to Do',
+      '6-3': 'Better to Be Free',
+      '5-4': 'Not a Relationship Anymore'
+    },
+    themeLines: {
+      '9-0': '**9-0, "Nowhere to Go"**: all nine centers are defined together. The relationship runs as a closed circuit: intense, complete and self-sufficient, with very little room for anyone else. It can feel like a deep bond or like being shut in, and to breathe each person needs time alone, outside the other\'s aura.',
+      '8-1': '**8-1, "Have Some Fun"**: a single center stays open, and it is the window the couple goes out through together: to see people, share hobbies, enjoy themselves. The task here is not working on the relationship but learning to have fun together; the open center shows where that shared curiosity comes in.',
+      '7-2': '**7-2, "Work to Do"**: two open centers. There is plenty of common ground, but also two windows through which each person can head off toward their own interests. Without awareness, each escapes through their own when things get tense ("I have to work"); with understanding, the different interests don\'t pull them apart and the relationship gets some air.',
+      '6-3': '**6-3, "Better to Be Free"**: three open centers. A lot of space and plenty of possible distractions, so it is hard to pay attention to each other all the time. It suits people who need a life of their own and meet now and then for what the meeting is worth; for someone who wants constant closeness it can feel distant.',
+      '5-4': '**5-4, "Not a Relationship Anymore"**: five centers or fewer defined together. There is little mechanical glue and a lot of each person on their own: different interests, values and rhythms. It tends to be a lighter or passing connection, though with mutual understanding it can also feel very alive and always new.'
+    },
+    themeNote: 'The composite\'s open centers are the couple\'s windows: that is where they explore together, learn from each other and are influenced by the world around them. No theme is better than another; they describe the rhythm of the relationship, not its fate, and each person still decides by their own strategy and authority.',
+    themeIndexHeading: 'The Five Connection Themes',
+    themeCurrent: 'In this composite: {defined} centers defined together and {open} open.',
+    overviewTitle: 'This Composite Chart',
+    overview: [
+      'A composite chart overlays two people’s charts to see what they form together: which channels complete between them, which centers become defined and what kind of dynamic the relationship brings to life.',
+      'Each person is still who they are: they decide with their own strategy and their own authority. The composite does not say whether a relationship is good or bad; it shows where the spark is, where they are alike and where there may be friction.'
+    ],
+    connTitle: {
+      electromagnetic: 'Electromagnetic Channels',
+      companionship: 'Companionship Channels',
+      dominance: 'Dominance Channels',
+      compromise: 'Compromise Channels'
+    },
+    connIndexHeading: 'The Four Kinds of Connection',
+    connNotes: {
+      electromagnetic: 'each brings one gate: attraction and friction',
+      companionship: 'both have it whole: affinity',
+      dominance: 'one has it whole, the other nothing: learns from it',
+      compromise: 'one has it whole, the other one gate: gives way'
+    },
+    conn: {
+      electromagnetic: [
+        'Every channel joins two gates. It is electromagnetic when **each person brings one of the two**: one has one gate, the other has the other, and neither has the channel on their own. Only together does it complete.',
+        'It is the **spark** of the relationship: the attraction, the sense that something happens together that does not happen apart. It can also cause friction, because each pole pulls its own way.'
+      ],
+      companionship: [
+        'A companionship channel is one that both people have complete on their own.',
+        'There they recognize each other and feel at ease: they share the same way of working, which does not depend on the other. It is the ground of **friendship** and trust.'
+      ],
+      dominance: [
+        'A dominance channel is a complete channel that one person has and of which the other has no gate at all.',
+        'In that area, whoever has it sets the tone and the other person adapts to that energy. It is not a bad thing: it helps to recognize it, so the one receiving does not feel swept along.'
+      ],
+      compromise: [
+        'A compromise channel is a complete channel that one person has while the other has only one of its gates.',
+        'Whoever has the whole channel ends up setting how that theme is lived, and the other tends to give way or adapt. It is the kind of connection most likely to cause **friction** when it goes unseen.'
+      ]
+    },
+    // "in detail" goes before the subject: the state clause can be long, and a
+    // trailing "in detail" ended up dangling twenty words from its verb.
+    prompt: {
+      askLink:
+        '{frame}, in the composite chart of {a} and {b}, can you explain in detail {subject}{state}?\n\nThe full data for both charts and the composite is at this link: {url}',
+      askChart:
+        '{frame}, in a composite chart of two people ({a}; and {b}) who together make {pair}, can you explain in detail {subject}{state}?',
+      person: '{name}: {who}',
+      pair: 'a {type} with {definition} and connection theme {theme}',
+      gate: { a: ', which {a} brings', b: ', which {b} brings', both: ', which both of them have', none: ', which neither of them has' },
+      gateIn: ' and is part of channel {ch} ({kind})',
+      channel: {
+        electromagnetic: ', which in this composite is electromagnetic ({x} has gate {gx} and {y} gate {gy})',
+        companionship: ', which in this composite is a companionship channel (both have it complete)',
+        dominance: ', which in this composite is a dominance channel ({x} has it complete and {y} has neither gate)',
+        compromise: ', which in this composite is a compromise channel ({x} has it complete and {y} only gate {g})',
+        half: ', which does not complete in this composite',
+        none: ', which is not active in this composite'
+      },
+      center: {
+        both: ', which both of them define on their own',
+        one: ', which {x} defines and {y} has open',
+        together: ', which is only defined when they are together',
+        none: ', which stays open for both'
+      },
+      subject: {
+        compOverview: 'this relationship: what characterizes it, where the spark is, where they are alike and where there may be friction',
+        compType: 'what it means for the composite to be a {name}',
+        compDefinition: 'what it means for the composite to have {name}',
+        compTheme: 'the connection theme {theme} ({defined} centers defined together and {open} open)',
+        compConn: 'the {name} of the relationship'
+      },
+      general: {
+        compOverview: 'what a composite chart is and how to read it',
+        compType: 'what the type of a composite chart is',
+        compDefinition: 'what the definition of a composite chart is',
+        compTheme: 'what the connection theme of a composite chart is (centers defined together versus open)',
+        compConn: 'what {name} are in a composite chart'
+      },
+      list: { electromagnetic: 'electromagnetic channels', companionship: 'companionship channels', dominance: 'dominance channels', compromise: 'compromise channels' }
+    }
+  },
+
   drawer: {
     factCenter: 'Center',
     factCenters: 'Centers',
@@ -383,7 +564,7 @@ const overrides = {
       ]
     },
     activation: {
-      title: 'The Activations',
+      title: 'The Planetary Activations',
       paragraphs: [
         '**Activations** are the positions of the planets at your birth, translated into Human Design gates and lines. Each body switches on one gate (and one line within it), and the whole set is what builds the chart: centers, channels, type, authority and profile.',
         'They are worked out at **two moments**, which is why there are two columns. *Personality* uses the position at the instant of birth — the conscious side. *Design* uses the position about 88 days earlier, 88\u00b0 of solar arc — the unconscious side. Hence two activations per planet.',
