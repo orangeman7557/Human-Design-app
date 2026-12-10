@@ -2960,6 +2960,39 @@ export default {
       'En esta compuesta, el centro queda abierto para las dos: es un espacio en el que la relación se abre a los demás y al entorno.',
     centerDefinedNote: 'Lo que dice el centro definido, en la relación:',
     centerOpenNote: 'Lo que dice el centro abierto, en la relación:',
+    // General drawers of the «Juntas» lines (2026-12-10): the title opens the
+    // concept with every option listed; the value opens the option itself.
+    typeAllTitle: 'El tipo de la compuesta',
+    typeAll: [
+      'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, uno de los cinco tipos: en Diseño Humano se dice que dos personas juntas forman *otro ser*.',
+      'Ese tipo describe el aura y la dinámica de la relación, pero **no tiene estrategia ni autoridad propias**: cada persona sigue tomando sus decisiones con su propia estrategia y su propia autoridad.'
+    ],
+    typeIndexHeading: 'Los cinco tipos en una compuesta',
+    typeNotes: {
+      generator: 'sacro definido: energía sostenida',
+      'manifesting-generator': 'sacro y motor a la garganta: rapidez',
+      projector: 'sin sacro ni motor a la garganta: guía',
+      manifestor: 'motor a la garganta sin sacro: impulso',
+      reflector: 'ningún centro definido: espejo'
+    },
+    typeLines: {
+      generator: 'Entre las dos queda definido el sacro: la relación tiene energía vital sostenida para hacer cosas juntas, y se mueve mejor cuando algo concreto la pone en marcha que cuando se fuerza.',
+      'manifesting-generator': 'Entre las dos queda definido el sacro y, además, un motor conectado a la garganta: mucha energía y rapidez para pasar juntas a la acción. Es una relación multitarea, y con las prisas se pueden saltar pasos.',
+      projector: 'Entre las dos no queda definido el sacro ni ningún motor conectado a la garganta: la relación no está hecha para producir energía sin descanso, sino para reconocerse, guiarse y entenderse. Funciona mejor cuando las dos se sienten vistas y no se exprimen.',
+      manifestor: 'Entre las dos queda un motor conectado a la garganta, sin sacro definido: la relación tiene impulso para iniciar y provocar movimiento, más a ráfagas que de forma sostenida. Lo que empiezan juntas puede impactar a quienes las rodean.',
+      reflector: 'Entre las dos no queda definido ningún centro: la relación es completamente abierta y refleja el entorno en el que está. Cambia mucho según el lugar y las personas que la rodean.'
+    },
+    definitionAllTitle: 'La definición de la compuesta',
+    definitionAll: 'Se lee igual que en una carta individual: sin definición, una sola definición, o los centros definidos repartidos en dos, tres o cuatro grupos sin conexión entre ellos.',
+    definitionIndexHeading: 'Las definiciones posibles',
+    definitionNotes: {
+      'no-definition': 'ningún centro definido',
+      single: 'todos los centros conectados',
+      split: 'dos grupos separados',
+      'triple-split': 'tres grupos separados',
+      'quad-split': 'cuatro grupos separados'
+    },
+    themeAllTitle: 'El tema de conexión',
     typeTitle: 'Tipo de la pareja: {name}',
     type: [
       'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, un tipo: en Diseño Humano se dice que dos personas juntas forman *otro ser*. Esta compuesta funciona como un [{name}](type:{key}).',

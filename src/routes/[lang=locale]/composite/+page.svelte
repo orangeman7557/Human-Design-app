@@ -655,15 +655,20 @@
       <div class="area mid">
         <section class="card strip">
           <button type="button" class="strip-title" onclick={(e) => tapInfo(e, 'compOverview', 'all')}>{tr('composite.together')}</button>
-          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compType', comp.type)}>
-            <span class="k">{tr('composite.compType')}</span><span class="v">{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</span>
-          </button>
-          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>
-            <span class="k">{tr('composite.compDefinition')}</span><span class="v">{shortDef(comp.definition)}</span>
-          </button>
-          <button type="button" class="row" onclick={(e) => tapInfo(e, 'compTheme', comp.theme)}>
-            <span class="k">{tr('composite.theme')}</span><span class="v">◐ {comp.theme}</span>
-          </button>
+          <!-- Two drawers per line (2026-12-10): the label opens the concept
+               with every option listed, the value opens this pair's option. -->
+          <div class="row">
+            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compType', 'all')}>{tr('composite.compType')}</button>
+            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compType', comp.type)}>{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</button>
+          </div>
+          <div class="row">
+            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compDefinition', 'all')}>{tr('composite.compDefinition')}</button>
+            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>{shortDef(comp.definition)}</button>
+          </div>
+          <div class="row">
+            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compTheme', 'all')}>{tr('composite.theme')}</button>
+            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compTheme', comp.theme)}>◐ {comp.theme}</button>
+          </div>
         </section>
 
         <!-- One pill split in three, like a car's button panel (mockup approved
@@ -1120,18 +1125,26 @@
     border-top: 1px solid var(--border);
     color: var(--text);
     font: inherit;
-    cursor: pointer;
   }
-  .row:hover .k {
-    color: var(--accent);
+  .row .k,
+  .row .v {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
   }
   .row .v {
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     text-align: right;
   }
-  .row:hover .v {
+  .row .k:hover,
+  .row .v:hover {
     color: var(--accent);
   }
 
@@ -1141,7 +1154,8 @@
     width: min(100%, 300px);
     margin: 0.7rem auto 0.4rem;
     background: var(--surface);
-    border: 1px solid var(--border);
+    /* Gold rim round the whole pill, so it reads as buttons (2026-12-10). */
+    border: 1px solid var(--accent);
     border-radius: 999px;
     overflow: hidden;
   }
@@ -1161,7 +1175,12 @@
     transition: background-color 140ms, color 140ms;
   }
   .toggle button + button {
-    border-left: 1px solid var(--border);
+    border-left: 1px solid #d4a65766;
+  }
+  .toggle .tog .tl {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.8rem;
   }
   .toggle .tl {
     overflow: hidden;
@@ -1261,15 +1280,18 @@
   }
   /* Definition as a chip under the centres: neutral (it isn't one person's
      colour), lights up on hover like the rest. */
+  /* Right-aligned and greyish, like the individual's: a note on the list,
+     not one more centre. */
   .def-chip {
-    margin-top: 0.55rem;
+    display: block;
+    margin: 0.55rem 0 0 auto;
     font-family: inherit;
     font-size: 0.75rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid #8a8a94;
-    background: #ffffff10;
-    color: var(--text);
+    border: 1px solid #7a7a84;
+    background: #ffffff0c;
+    color: #b4b4bc;
     cursor: pointer;
     transition: background-color 120ms, color 120ms;
   }

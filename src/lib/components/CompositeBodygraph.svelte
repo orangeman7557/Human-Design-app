@@ -11,7 +11,7 @@
 <!--   in the other's colour, the rest of the other's gates dimmed. Halo on      -->
 <!--   electromagnetic channels, on centres the other brings (other's colour)    -->
 <!--   and on only-together centres (gold). Gates that close one of this         -->
-<!--   person's splits: white disc with a white halo (was gold, 2026-12-09).     -->
+<!--   person's splits: white disc, halo in the bringer's colour (2026-12-10).     -->
 <script>
   import { CENTERS, CHANNELS, CENTER_BY_GATE } from '$lib/hd/constants.js';
   import {
@@ -221,12 +221,16 @@
           {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
         </feDropShadow>
       </filter>
-      <filter id={`${uid}-white`} x="-80%" y="-80%" width="260%" height="260%">
-        <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#ffffff" flood-opacity="1" />
-        <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffffff" flood-opacity="0.6">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
-        </feDropShadow>
-      </filter>
+      <!-- A split-closing gate glows in the colour of whoever brings it
+           (2026-12-10); the disc itself stays white. -->
+      {#each [['a', BLUE], ['b', GREEN]] as [who, col]}
+        <filter id={`${uid}-glow-${who}`} x="-80%" y="-80%" width="260%" height="260%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color={col} flood-opacity="1" />
+          <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={col} flood-opacity="0.9">
+            {#if pulse}<animate attributeName="flood-opacity" values="1;0.08;1" dur="4.5s" repeatCount="indefinite" />{/if}
+          </feDropShadow>
+        </filter>
+      {/each}
       <linearGradient id={`${uid}-fade`} x1="0" y1="100" x2="0" y2="945" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="#fff" /><stop offset="0.6" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
       </linearGradient>
@@ -289,12 +293,12 @@
       {#each model.gates as g}
         {@const gd = gateDim(g.g) || g.level === 'dim'}
         {#if g.level !== 'off'}
-          {@const ring = g.split ? '#ffffff' : g.color.startsWith('url') ? '#9ab8a8' : g.color}
+          {@const ring = g.split ? (view === 'b' ? BLUE : GREEN) : g.color.startsWith('url') ? '#9ab8a8' : g.color}
           <circle cx={g.pos.x} cy={g.pos.y} r="16"
             fill={g.split ? '#ffffff' : '#15151c'}
             stroke={g.split || g.level === 'dim' || !gateDim(g.g) ? ring : dimColor(ring, 0.6)}
             stroke-width="4"
-            filter={g.split ? `url(#${uid}-white)` : undefined} />
+            filter={g.split ? `url(#${uid}-glow-${view === 'b' ? 'a' : 'b'})` : undefined} />
           {#if g.color.startsWith('url') && !g.split}
             <circle cx={g.pos.x} cy={g.pos.y} r="16" fill="none" stroke={STRIPES} stroke-width="4" />
           {/if}

@@ -23,6 +23,7 @@
     setPreferredAngle
   } from '$lib/ai/handoff.js';
   import { renderInline } from '$lib/markup.js';
+  import { getDrawerText } from '$lib/hd/content/index.js';
   import { focusTrap } from './focus-trap.js';
   import { scrollLock } from './scroll-lock.js';
 
@@ -507,6 +508,11 @@
             {/each}
           </div>
         {/if}
+      {/if}
+      <!-- Every drawer closes on the nudge towards the AI below (author
+           request 2026-12-10); the gate and channel texts already carry it. -->
+      {#if !(info.after ?? []).includes(getDrawerText().deeper)}
+        <p class="para deeper">{getDrawerText().deeper}</p>
       {/if}
     </div>
     </div>

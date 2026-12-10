@@ -206,6 +206,39 @@ const overrides = {
       'In this composite, the center stays open for both: a space where the relationship opens up to other people and to its surroundings.',
     centerDefinedNote: 'What the defined center means, in the relationship:',
     centerOpenNote: 'What the open center means, in the relationship:',
+    // General drawers of the "Together" lines (2026-12-10): the title opens
+    // the concept with every option listed; the value opens the option itself.
+    typeAllTitle: 'The Composite’s Type',
+    typeAll: [
+      'When the two charts are overlaid, the relationship has its own definition and, with it, one of the five types: Human Design says that two people together make *another being*.',
+      'That type describes the aura and the dynamic of the relationship, but it **has no strategy or authority of its own**: each person keeps making decisions with their own strategy and their own authority.'
+    ],
+    typeIndexHeading: 'The Five Types in a Composite',
+    typeNotes: {
+      generator: 'Sacral defined: sustained energy',
+      'manifesting-generator': 'Sacral plus a motor to the Throat: speed',
+      projector: 'no Sacral, no motor to the Throat: guidance',
+      manifestor: 'a motor to the Throat, no Sacral: impulse',
+      reflector: 'no center defined: a mirror'
+    },
+    typeLines: {
+      generator: 'Between the two of them the Sacral is defined: the relationship has sustained life energy for doing things together, and it moves best when something concrete sets it going rather than when it is forced.',
+      'manifesting-generator': 'Between the two of them the Sacral is defined, plus a motor connected to the Throat: plenty of energy and speed to act together. It is a multitasking relationship, and in the rush steps can get skipped.',
+      projector: 'Between the two of them neither the Sacral nor any motor connected to the Throat is defined: the relationship is not built to produce energy nonstop but to recognize, guide and understand each other. It works best when both feel seen and neither is wrung out.',
+      manifestor: 'Between the two of them there is a motor connected to the Throat, with no Sacral defined: the relationship has the drive to start things and stir movement, in bursts rather than steadily. What they begin together can make an impact on the people around them.',
+      reflector: 'Between the two of them no center is defined: the relationship is completely open and reflects the environment it is in. It changes a lot with the place and the people around it.'
+    },
+    definitionAllTitle: 'The Composite’s Definition',
+    definitionAll: 'It reads just as in an individual chart: no definition, a single definition, or the defined centers spread over two, three or four groups with no link between them.',
+    definitionIndexHeading: 'The Possible Definitions',
+    definitionNotes: {
+      'no-definition': 'no center defined',
+      single: 'all centers connected',
+      split: 'two separate groups',
+      'triple-split': 'three separate groups',
+      'quad-split': 'four separate groups'
+    },
+    themeAllTitle: 'The Connection Theme',
     typeTitle: 'Type of the Pair: {name}',
     type: [
       'When the two charts are overlaid, the relationship has its own definition and, with it, a type: Human Design says that two people together make *another being*. This composite works as a [{name}](type:{key}).',

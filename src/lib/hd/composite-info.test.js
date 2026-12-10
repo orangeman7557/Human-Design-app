@@ -35,9 +35,16 @@ describe('composite drawers', () => {
 
   it('has drawers for the pair and the connection kinds in both languages', () => {
     for (const lang of ['es', 'en']) {
-      expect(getCompositeInfo('compType', 'manifesting-generator', ctx, lang).paragraphs).toHaveLength(2);
+      expect(getCompositeInfo('compType', 'manifesting-generator', ctx, lang).paragraphs).toHaveLength(3);
+      // General drawers ('all'): the concept plus every option, the pair's own in gold.
+      for (const kind of ['compType', 'compDefinition', 'compTheme']) {
+        const all = getCompositeInfo(kind, 'all', ctx, lang);
+        expect(all.title).toBeTruthy();
+        expect(all.related.items.filter((i) => i.current)).toHaveLength(1);
+        expect(all.related.items.every((i) => i.note)).toBe(true);
+      }
       expect(getCompositeInfo('compDefinition', 'single', ctx, lang).paragraphs).toHaveLength(2);
-      expect(getCompositeInfo('compTheme', '7-2', ctx, lang).paragraphs).toHaveLength(4);
+      expect(getCompositeInfo('compTheme', '7-2', ctx, lang).paragraphs).toHaveLength(1);
       const theme = getCompositeInfo('compTheme', '4-5', ctx, lang);
       expect(theme.related.items.find((i) => i.current).key).toBe('5-4');
       expect(getCompositeInfo('compConn', 'dominance', ctx, lang).related.items.filter((i) => i.current)).toHaveLength(1);
@@ -45,14 +52,14 @@ describe('composite drawers', () => {
         expect(getCompositeInfo('compConn', k, ctx, lang).title).toBeTruthy();
       }
     }
-    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[2]).toMatch(/^\*\*5-4/);
+    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[0]).toMatch(/^\*\*5-4/);
   });
 });
 
 describe('composite prompts', () => {
   it('spells both people out and leaves no placeholder behind', () => {
     for (const lang of ['es', 'en']) {
-      for (const [kind, key] of [['gate', '20'], ['gate', '2'], ['channel', '5-15'], ['channel', '6-59'], ['channel', '1-8'], ['center', 'root'], ['center', 'sacral'], ['compType', 'manifesting-generator'], ['compDefinition', 'single'], ['compTheme', '7-2'], ['compConn', 'dominance']]) {
+      for (const [kind, key] of [['gate', '20'], ['gate', '2'], ['channel', '5-15'], ['channel', '6-59'], ['channel', '1-8'], ['center', 'root'], ['center', 'sacral'], ['compType', 'manifesting-generator'], ['compDefinition', 'single'], ['compTheme', '7-2'], ['compConn', 'dominance'], ['compType', 'all'], ['compDefinition', 'all'], ['compTheme', 'all']]) {
         const p = buildCompositePrompts(kind, key, ctx, lang);
         expect(p.general).not.toMatch(/\{\w+\}/);
         expect(p.chart).not.toMatch(/\{\w+\}/);
