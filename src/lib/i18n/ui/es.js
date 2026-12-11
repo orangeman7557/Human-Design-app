@@ -152,8 +152,8 @@ export default {
       compConn: 'Tipo de conexión',
       compOverview: 'Carta compuesta'
     },
-    tabInd: 'Cartas individuales',
-    tabComp: 'Cartas compuestas',
+    tabInd: 'Individuales',
+    tabComp: 'Compuestas',
     create: 'Crear carta compuesta',
     needTwo: 'Para crear una compuesta necesitas al menos dos cartas guardadas.',
     empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',
