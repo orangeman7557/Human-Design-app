@@ -2188,9 +2188,9 @@
        field is shorter on desktop and the two must still line up. */
     align-items: stretch;
     gap: 0.45rem;
-    /* Up to 300px since the tabs left this row (2026-12-11); margin-left keeps
-       it right-aligned, the row's gap leaves air after the title. */
-    flex: 0 1 300px;
+    /* Right-aligned with air after the title; 175px on desktop and 124px on
+       phones (author, 2026-12-11: 70% of the first 1.6.4 width). */
+    flex: 0 1 175px;
     margin-left: auto;
     min-width: 0;
   }
@@ -2341,10 +2341,19 @@
     border-radius: var(--radius) var(--radius) 0 0;
     color: var(--text-muted);
     font: inherit;
-    font-size: 0.85rem;
+    /* Uppercase like the app's other headings (author, 2026-12-11). */
+    font-size: 0.75rem;
     font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     white-space: nowrap;
     cursor: pointer;
+  }
+  /* Lower on desktop, where the phone-sized touch height looked oversized. */
+  @media (min-width: 521px) {
+    .tabs button {
+      padding-block: 0.38rem 0.34rem;
+    }
   }
   .tabs button span {
     overflow: hidden;
@@ -2369,16 +2378,25 @@
   @media (max-width: 420px) {
     .tabs {
       padding-left: 0;
-      gap: 0.3rem;
+      gap: 0.25rem;
     }
     .tabs button {
-      padding-inline: 0.65rem;
+      gap: 0.35rem;
+      padding-inline: 0.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.02em;
     }
   }
-  @media (max-width: 370px) {
+  @media (max-width: 520px) {
+    .head-tools {
+      flex-basis: 124px;
+    }
+  }
+  @media (max-width: 380px) {
     .tabs button {
-      font-size: 0.8rem;
-      padding-inline: 0.5rem;
+      font-size: 0.66rem;
+      letter-spacing: 0;
+      padding-inline: 0.4rem;
     }
   }
   /* Same shape as "Calcular carta" (full width, solid, same padding and
