@@ -146,8 +146,8 @@ export default {
       'El enlace lleva los datos de nacimiento de las dos personas (fecha, hora y lugar). Compártelo solo si las dos están de acuerdo.',
     shareWarnConfirm: 'Compartir',
     category: {
-      compType: 'Tipo de la pareja',
-      compDefinition: 'Definición de la pareja',
+      compType: 'Tipo compuesto',
+      compDefinition: 'Definición compuesta',
       compTheme: 'Tema de conexión',
       compConn: 'Tipo de conexión',
       compOverview: 'Carta compuesta'
