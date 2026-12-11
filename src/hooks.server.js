@@ -69,7 +69,7 @@ const OG_COMPOSITE = {
   es: {
     site: 'Human Design Chart',
     title: () => 'Carta compuesta · HDchart.app',
-    desc: 'Dos cartas de Diseño Humano superpuestas: el tipo, la definición y los canales que forma la pareja.'
+    desc: 'Dos cartas de Diseño Humano superpuestas: el tipo, la definición y los canales que forman juntas.'
   }
 };
 

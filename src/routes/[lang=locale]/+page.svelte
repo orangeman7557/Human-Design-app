@@ -1182,17 +1182,22 @@
               {/if}
             </div>
           {/if}
-          <div class="tabs" role="tablist">
-            <button type="button" role="tab" class:on={tab === 'ind'} aria-selected={tab === 'ind'} onclick={() => setTab('ind')} aria-label={tr('composite.tabInd')}>
-              {@render personIcon(15)}
-            </button>
-            <button type="button" role="tab" class:on={tab === 'comp'} aria-selected={tab === 'comp'} onclick={() => setTab('comp')} aria-label={tr('composite.tabComp')}>
-              {@render peopleIcon(16)}
-            </button>
-          </div>
         </div>
       {/if}
     </div>
+
+    {#if hasAny}
+      <!-- Browser-style tabs on their own row (2026-12-11), so the heading row
+           keeps room for the title and a wider search field. -->
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class:on={tab === 'ind'} aria-selected={tab === 'ind'} onclick={() => setTab('ind')}>
+          {@render personIcon(15)}<span>{tr('composite.tabInd')}</span>
+        </button>
+        <button type="button" role="tab" class:on={tab === 'comp'} aria-selected={tab === 'comp'} onclick={() => setTab('comp')}>
+          {@render peopleIcon(16)}<span>{tr('composite.tabComp')}</span>
+        </button>
+      </div>
+    {/if}
 
 
     {#if activeFilters.length}
@@ -1919,7 +1924,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 1.5rem;
     margin-bottom: 0.75rem;
   }
   .saved h2 {
@@ -2183,7 +2188,10 @@
        field is shorter on desktop and the two must still line up. */
     align-items: stretch;
     gap: 0.45rem;
-    flex: 0 1 245px;
+    /* Up to 300px since the tabs left this row (2026-12-11); margin-left keeps
+       it right-aligned, the row's gap leaves air after the title. */
+    flex: 0 1 300px;
+    margin-left: auto;
     min-width: 0;
   }
   .search {
@@ -2307,46 +2315,70 @@
     border-color: var(--accent);
   }
   /* Filtering: the funnel fills in, like a row's tag icon with labels on it. */
-  /* Fase 8: the two list tabs (individual / composite) as one segmented
-     control after the funnel. The funnel's touch area no longer runs into the
-     page margin, the tabs own that edge now. */
-  .filter-btn::after {
-    right: -3px !important;
-  }
+  /* The list tabs (individual / composite), browser style on their own row
+     under the heading (2026-12-11). Both outlined; the active one in gold
+     (border and text) on the neutral surface, open at the bottom so it joins
+     the baseline. Each tab is as wide as its text. */
   .tabs {
     display: flex;
-    flex: none;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--surface);
+    align-items: flex-end;
+    gap: 0.4rem;
+    padding-left: 0.5rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid var(--border);
   }
   .tabs button {
     position: relative;
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    padding: 0;
-    background: none;
-    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-bottom: -1px;
+    padding: 0.55rem 0.95rem 0.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
     color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
   }
-  .tabs button + button {
-    border-left: 1px solid var(--border);
+  .tabs button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .tabs button::after {
-    content: '';
-    position: absolute;
-    inset: -10px 0;
+  .tabs button :global(svg) {
+    flex: none;
   }
   .tabs button.on {
     color: var(--accent);
-    background: var(--accent-soft);
+    background: var(--surface);
+    border-color: var(--accent);
+    border-bottom-color: var(--surface);
   }
   @media (hover: hover) {
-    .tabs button:hover {
+    .tabs button:not(.on):hover {
       color: var(--text);
+    }
+  }
+  /* Narrow phones: tighter tabs so the English labels ("Individual Charts",
+     "Composite Charts") still fit side by side. */
+  @media (max-width: 420px) {
+    .tabs {
+      padding-left: 0;
+      gap: 0.3rem;
+    }
+    .tabs button {
+      padding-inline: 0.65rem;
+    }
+  }
+  @media (max-width: 370px) {
+    .tabs button {
+      font-size: 0.8rem;
+      padding-inline: 0.5rem;
     }
   }
   /* Same shape as "Calcular carta" (full width, solid, same padding and

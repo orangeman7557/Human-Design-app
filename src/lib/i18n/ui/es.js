@@ -146,14 +146,14 @@ export default {
       'El enlace lleva los datos de nacimiento de las dos personas (fecha, hora y lugar). Compártelo solo si las dos están de acuerdo.',
     shareWarnConfirm: 'Compartir',
     category: {
-      compType: 'Tipo de la pareja',
-      compDefinition: 'Definición de la pareja',
+      compType: 'Tipo compuesto',
+      compDefinition: 'Definición compuesta',
       compTheme: 'Tema de conexión',
       compConn: 'Tipo de conexión',
       compOverview: 'Carta compuesta'
     },
-    tabInd: 'Cartas individuales',
-    tabComp: 'Cartas compuestas',
+    tabInd: 'Individuales',
+    tabComp: 'Compuestas',
     create: 'Crear carta compuesta',
     needTwo: 'Para crear una compuesta necesitas al menos dos cartas guardadas.',
     empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',

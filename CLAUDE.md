@@ -149,7 +149,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
 
 ## 6. Estado actual del proyecto
 
-Versión en producción: **1.6.3** (2026-12-10). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
+Versión en producción: **1.6.4** (2026-12-11). La crónica completa de cada fase y versión está en `docs/archivo/TASKS-hasta-2026-11.md` (grep).
 
 ### Completado
 - **Fases 0-2 (may-jun 2026):** infraestructura (Cloudflare Workers, PWA), cálculo astronómico validado, autocompletado de ciudad + zona horaria (Photon), bodygraph SVG preciso y persistencia local (Dexie).
@@ -164,6 +164,7 @@ Versión en producción: **1.6.3** (2026-12-10). La crónica completa de cada fa
 - **1.6.1 (2026-12-10):** ajustes de la compuesta: el filtro de «Crear carta compuesta» se cierra al pinchar fuera, los chips no se desplazan al pasar el ratón y la «i» táctil ya no mueve nada.
 - **1.6.2 (2026-12-10):** aviso de bienvenida nuevo (informe inicial + llevar la carta a la IA), prompt de informe completo para la IA, chips del drawer de centros coloreados en la compuesta, buscador de lugares con Open-Meteo y Photon de reserva (aviso de servicio caído, «Sigo buscando…») y consultas al buscador en `/stats`.
 - **1.6.3 (2026-12-10) — limpieza tras el chequeo de salud del código:** dependencias al día dentro de sus rangos (Kit 2.70, Svelte 5.60), cero avisos de Svelte en el build, fuera el rescate de exónimos y ciudades españolas de Photon (Open-Meteo ya los resuelve), los opcionales de jsPDF que no se usan dejan de empaquetarse y precachearse (~375 kB), textos y funciones sin uso borrados, ramas y worktrees fusionados limpiados. Lo que quedó para después está en `BACKLOG.md` § «Deuda conocida».
+- **1.6.4 (2026-12-11):** pestañas de cartas guardadas en una línea propia, estilo navegador (contorno en las dos, activa en dorado, cada una al ancho de su texto), buscador más ancho; en la compuesta, «de la pareja» → «compuesto/a» o «las dos personas».
 - **Revisión global y plan de mejora (nov 2026):** seis informes en `docs/revision-2026-11/` y lista de trabajo en `docs/plan-mejora.md`. Hecho el 2026-11-13 y validado por el autor el 2026-12-09: COD-1 (enlace con fecha imposible ya no da 500), MKT-3 (título y descripción en español con «Diseño Humano»; el H1 sigue siendo el nombre de la app), HD-2a (desfases pre-1970 corregidos de forma invisible), HD-1 (la hora desconocida se guarda y se avisa en carta, enlace e informe), UX-3 (objetivos táctiles mayores), UX-1 (números de puerta legibles), COD-9 (esta reorganización de la documentación), COD-2 (validación única de datos), UX-9, UX-10 y PRO-1 (Play Store aparcada).
 
 ### Pendiente
