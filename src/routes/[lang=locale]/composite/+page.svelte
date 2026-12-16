@@ -15,7 +15,8 @@
   import { toBlob } from 'html-to-image';
   import { t } from '$lib/i18n/index.svelte.js';
   import { computeChart } from '$lib/hd/chart.js';
-  import { computeComposite, suggestCompositeName } from '$lib/hd/composite.js';
+  import { computeComposite, compositeTitle } from '$lib/hd/composite.js';
+  import CompositeNames from '$lib/components/CompositeNames.svelte';
   import { buildCompositeUrl, decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
   import { CENTERS, PLANETS, CENTER_BY_GATE, CHANNELS } from '$lib/hd/constants.js';
   import {
@@ -109,7 +110,7 @@
         error = tr('composite.noData');
         return;
       }
-      record = rec;
+      record = { ...rec, name: compositeTitle(rec.a, rec.b) };
       const [ca, cb] = await Promise.all([computeChart(rec.a.birth), computeChart(rec.b.birth)]);
       chartA = ca;
       chartB = cb;
@@ -408,40 +409,17 @@
 
   // ── Header: names editor ────────────────────────────────────────────────
   let namesOpen = $state(false);
-  let fName = $state('');
-  // First names only (2026-12-10): saving clears any old surname.
-  let fA = $state('');
-  let fB = $state('');
-  // The title follows «A + B» while the names change or swap, unless the
-  // title itself was typed in this dialog (author, 2026-12-10).
-  let fSwapped = $state(false);
-  let fNameTouched = $state(false);
   function openNames() {
+    if (record) namesOpen = true;
+  }
+  /** @param {{ a: string, b: string, swap: boolean }} patch */
+  async function saveNames({ a: firstA, b: firstB, swap }) {
     if (!record) return;
-    fName = record.name;
-    fA = record.a.first;
-    fB = record.b.first;
-    fSwapped = false;
-    fNameTouched = false;
-    namesOpen = true;
-  }
-  const origA = () => (fSwapped ? record.b : record.a).first;
-  const origB = () => (fSwapped ? record.a : record.b).first;
-  function followTitle() {
-    if (!fNameTouched) fName = `${fA.trim() || origA()} + ${fB.trim() || origB()}`;
-  }
-  function swapNames() {
-    [fA, fB] = [fB, fA];
-    fSwapped = !fSwapped;
-    followTitle();
-  }
-  async function saveNames() {
-    if (!record) return;
-    const [pa, pb] = fSwapped ? [record.b, record.a] : [record.a, record.b];
-    const a = { ...pa, first: fA.trim() || pa.first, last: '' };
-    const b = { ...pb, first: fB.trim() || pb.first, last: '' };
-    record = { ...record, name: fName.trim() || record.name, a, b };
-    if (fSwapped) {
+    const [pa, pb] = swap ? [record.b, record.a] : [record.a, record.b];
+    const a = { ...pa, first: firstA, last: '' };
+    const b = { ...pb, first: firstB, last: '' };
+    record = { ...record, name: compositeTitle(a, b), a, b };
+    if (swap) {
       [chartA, chartB] = [chartB, chartA];
       comp = computeComposite(chartA, chartB);
     }
@@ -450,7 +428,7 @@
     // A composite opened from a link keeps its address in step, so a reload
     // shows the edited names and order.
     if (fromLink) replaceState(buildCompositeUrl($state.snapshot(record), location.origin, lang), {});
-    if (savedId) await updateCompositeNames(savedId, { name: record.name, a, b, swap: fSwapped });
+    if (savedId) await updateCompositeNames(savedId, { a, b, swap });
   }
   function persistSession() {
     try {
@@ -459,20 +437,6 @@
       // storage unavailable: the edit still applies on screen
     }
   }
-  async function renameTitle() {
-    if (!record) return;
-    const name = await dialog.prompt({
-      title: tr('dialog.rename.title'),
-      defaultValue: record.name,
-      placeholder: tr('composite.chartName'),
-      confirmLabel: tr('dialog.rename.confirm')
-    });
-    if (name === null || !name.trim()) return;
-    record = { ...record, name: name.trim() };
-    persistSession();
-    if (savedId) await updateCompositeNames(savedId, { name: record.name });
-  }
-
   // ── Menu ────────────────────────────────────────────────────────────────
   let menuOpen = $state(false);
   /** @type {HTMLElement | undefined} */
@@ -567,11 +531,12 @@
     try {
       const snap = $state.snapshot(record);
       savedId = await saveComposite({
-        name: snap.name || suggestCompositeName(snap.a.first, snap.b.first),
+        name: compositeTitle(snap.a, snap.b),
         a: { ...snap.a, type: chartA.type },
         b: { ...snap.b, type: chartB.type },
         type: comp.type,
         theme: comp.theme,
+        definition: comp.definition,
         labels: []
       });
       persistSession();
@@ -672,6 +637,7 @@
           type="button"
           class="cchip {st}"
           class:on={st !== 'open'}
+          class:gift={st !== 'open' && st !== 'gold' && st !== s}
           class:hl={hover?.centers.includes(c)}
           onmouseenter={() => hoverCenter(c)}
           onmouseleave={unhover}
@@ -751,10 +717,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
               <span class="mi-lbl">{tr('chart.shareLink')}</span>
             </button>
-              <button class="mi" role="menuitem" type="button" onclick={() => menuAction(renameTitle)}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
-                <span class="mi-lbl">{tr('composite.rename')}</span>
-              </button>
             {#if !savedId}
               <button class="mi" role="menuitem" type="button" onclick={() => menuAction(saveFromLink)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
@@ -795,7 +757,12 @@
         <section class="card strip">
           <button type="button" class="strip-title" onclick={(e) => tapInfo(e, 'compOverview', 'all')}>{tr('composite.together')}</button>
           <!-- Two drawers per line (2026-12-10): the label opens the concept
-               with every option listed, the value opens this pair's option. -->
+               with every option listed, the value opens this pair's option.
+               The theme leads (author, 2026-12-16). -->
+          <div class="row">
+            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compTheme', 'all')}>{tr('composite.theme')}</button>
+            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compTheme', comp.theme)}>◐ {comp.theme}</button>
+          </div>
           <div class="row">
             <button type="button" class="k" onclick={(e) => tapInfo(e, 'compType', 'all')}>{tr('composite.compType')}</button>
             <button type="button" class="v" onclick={(e) => tapInfo(e, 'compType', comp.type)}>{@render hex2(14)}{LBL.type[comp.type] ?? comp.type}</button>
@@ -803,10 +770,6 @@
           <div class="row">
             <button type="button" class="k" onclick={(e) => tapInfo(e, 'compDefinition', 'all')}>{tr('composite.compDefinition')}</button>
             <button type="button" class="v" onmouseenter={() => hoverDefinition(null)} onmouseleave={unhover} onclick={(e) => tapInfo(e, 'compDefinition', comp.definition)}>{shortDef(comp.definition)}</button>
-          </div>
-          <div class="row">
-            <button type="button" class="k" onclick={(e) => tapInfo(e, 'compTheme', 'all')}>{tr('composite.theme')}</button>
-            <button type="button" class="v" onclick={(e) => tapInfo(e, 'compTheme', comp.theme)}>◐ {comp.theme}</button>
           </div>
         </section>
 
@@ -906,28 +869,8 @@
   </footer>
 </main>
 
-{#if namesOpen}
-  <div class="scrim" onclick={() => (namesOpen = false)} role="presentation" transition:fade={{ duration: 120 }}></div>
-  <div class="modal" role="dialog" aria-modal="true" aria-label={tr('composite.editNames')} use:focusTrap use:scrollLock>
-    <h2 class="mh">{tr('composite.editNames')}</h2>
-    <label class="fl" for="cn-name">{tr('composite.chartName')}</label>
-    <input id="cn-name" class="fi" type="text" maxlength="60" bind:value={fName} oninput={() => (fNameTouched = true)} />
-    <div class="pair">
-      <div class="pf a">
-        <label class="fl" for="cn-a-f"><b>A</b> · {tr('composite.firstName')}</label>
-        <input id="cn-a-f" class="fi" type="text" maxlength="40" bind:value={fA} oninput={followTitle} />
-      </div>
-      <button type="button" class="swap" onclick={swapNames} aria-label={tr('composite.swap')} title={tr('composite.swap')}>⇄</button>
-      <div class="pf b">
-        <label class="fl" for="cn-b-f"><b>B</b> · {tr('composite.firstName')}</label>
-        <input id="cn-b-f" class="fi" type="text" maxlength="40" bind:value={fB} oninput={followTitle} />
-      </div>
-    </div>
-    <div class="mfoot">
-      <button type="button" class="btn" onclick={() => (namesOpen = false)}>{tr('composite.cancel')}</button>
-      <button type="button" class="btn primary" onclick={saveNames}>{tr('composite.saveNames')}</button>
-    </div>
-  </div>
+{#if namesOpen && record}
+  <CompositeNames a={record.a.first} b={record.b.first} onSave={saveNames} onClose={() => (namesOpen = false)} />
 {/if}
 
 <ElementInfo
@@ -1431,6 +1374,12 @@
     color: var(--c);
     background: var(--cs);
     opacity: 1;
+  }
+  /* A centre the OTHER person completes (author, 2026-12-16, on trial): gold
+     rim, the other's fill and text, so every centre gained reads as gold
+     (all gold when it is new to both, gold rim when it comes from the other). */
+  .cchip.on.gift {
+    border-color: var(--comp-gold);
   }
   .cchip:hover,
   .cchip.hl {

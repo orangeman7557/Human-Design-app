@@ -95,16 +95,16 @@ describe('centerGroups', () => {
 describe('composite link', async () => {
   const { buildCompositeUrl, decodeComposite, hasCompositeParams } = await import('./composite-link.js');
   const birth = { date: '1984-03-13', time: '09:30', timezone: 'Europe/Madrid', latitude: 40.4168, longitude: -3.7038, placeLabel: 'Madrid, Comunidad de Madrid, España' };
-  it('roundtrips both people and the title', () => {
+  it('roundtrips both people; the title is always «A + B»', () => {
     const url = buildCompositeUrl(
       { name: 'José + María', a: { first: 'María José', last: 'Peres', birth }, b: { first: 'María', last: '', birth: { ...birth, date: '1987-08-22', time: '18:15', timeUnknown: true } } },
       'https://hdchart.app', 'es'
     );
-    expect(url).toMatch(/^https:\/\/hdchart\.app\/es\/composite\?n=/);
+    expect(url).toMatch(/^https:\/\/hdchart\.app\/es\/composite\?a=/);
     const params = new URL(url).searchParams;
     expect(hasCompositeParams(params)).toBe(true);
     const k = decodeComposite(params);
-    expect(k.name).toBe('José + María');
+    expect(k.name).toBe('María José + María');
     // First name only, compound names whole; a stored surname is not sent.
     expect(k.a).toMatchObject({ first: 'María José', last: '' });
     expect(k.a.birth).toMatchObject({ date: '1984-03-13', time: '09:30', timezone: 'Europe/Madrid', placeLabel: 'Madrid, España' });

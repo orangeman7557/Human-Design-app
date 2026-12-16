@@ -45,7 +45,7 @@
     setChartLabels,
     createLabel,
     listComposites,
-    renameComposite,
+    updateCompositeNames,
     deleteComposite,
     reorderComposites,
     setCompositeLabels,
@@ -53,7 +53,8 @@
     onBackupFull
   } from '$lib/db/charts.js';
   import CompositeCreate from '$lib/components/CompositeCreate.svelte';
-  import { computeComposite } from '$lib/hd/composite.js';
+  import CompositeNames from '$lib/components/CompositeNames.svelte';
+  import { computeComposite, compositeTitle } from '$lib/hd/composite.js';
   import StorageInfo from '$lib/components/StorageInfo.svelte';
   import LabelManager from '$lib/components/LabelManager.svelte';
   import WhatIsHD from '$lib/components/WhatIsHD.svelte';
@@ -663,16 +664,23 @@
     }
   }
 
-  // Composites imported without their denormalised pair type / theme.
+  // Composites saved without their denormalised pair type / theme /
+  // definition, or with a typed title from before titles became «A + B».
   async function backfillComposites() {
     for (const k of savedComposites) {
-      if (k.type && k.theme) continue;
+      const title = compositeTitle(k.a, k.b);
+      if (k.name !== title) {
+        await setCompositeMeta(k.id, { name: title });
+        k.name = title;
+      }
+      if (k.type && k.theme && k.definition) continue;
       try {
         const [ca, cb] = await Promise.all([computeChart(k.a.birth), computeChart(k.b.birth)]);
-        const { type, theme } = computeComposite(ca, cb);
-        await setCompositeMeta(k.id, { type, theme });
+        const { type, theme, definition } = computeComposite(ca, cb);
+        await setCompositeMeta(k.id, { type, theme, definition });
         k.type = type;
         k.theme = theme;
+        k.definition = definition;
       } catch {
         // leave as is; the composite page surfaces any real data problem
       }
@@ -712,7 +720,23 @@
     goto(`/${lang}/chart`);
   }
 
+  // A composite's title is «A + B»: its pencil edits the two first names.
+  /** @type {any} */
+  let namesFor = $state(null);
+  /** @param {{ a: string, b: string, swap: boolean }} patch */
+  async function saveCompositeNames({ a, b, swap }) {
+    const k = namesFor;
+    namesFor = null;
+    if (!k) return;
+    await updateCompositeNames(k.id, { a: { first: a, last: '' }, b: { first: b, last: '' }, swap });
+    await refreshList();
+  }
+
   async function renameSaved(c) {
+    if (c.a) {
+      namesFor = c;
+      return;
+    }
     const name = await dialog.prompt({
       title: tr('dialog.rename.title'),
       defaultValue: c.name,
@@ -720,8 +744,7 @@
       confirmLabel: tr('dialog.rename.confirm')
     });
     if (name === null || !name.trim()) return;
-    if (c.a) await renameComposite(c.id, name.trim());
-    else await renameChart(c.id, name.trim());
+    await renameChart(c.id, name.trim());
     await refreshList();
   }
 
@@ -1258,22 +1281,15 @@
                   {/if}
                 </span>
                 {#if c.a}
-                  <!-- Composite row, line 2: the pair's type (a filter
-                       shortcut, like the individual one) and the theme. -->
+                  <!-- Composite row, line 2: the connection theme and the
+                       composite definition (author, 2026-12-16: no type). -->
                   <span class="chart-meta comp-meta">
-                    {#if c.type}
-                      <span
-                        class="chart-type"
-                        class:on={filterTypes.includes(c.type)}
-                        role="button"
-                        tabindex="0"
-                        onclick={(e) => { e.stopPropagation(); toggleTypeFilter(c.type); }}
-                        onkeydown={(e) => { e.stopPropagation(); onFilterKey(e, 'type', c.type); }}
-                      >{@render hex2Icon(12, filterTypes.includes(c.type))}<span class="chart-type-text">{typeLabels[c.type] ?? c.type}</span></span>
-                    {/if}
                     {#if c.theme}
                       {@const [def, open] = c.theme.split('-')}
                       <span class="comp-theme" data-tip={tr('composite.themeTip', { defined: def, open })}>{@render themeIcon(11)}{c.theme}</span>
+                    {/if}
+                    {#if c.definition}
+                      <span class="comp-def">{tr(`composite.defShort.${c.definition}`)}</span>
                     {/if}
                   </span>
                 {:else}
@@ -1425,6 +1441,9 @@
   {/if}
   {#if createOpen}
     <CompositeCreate charts={savedCharts} {typeLabels} onClose={() => (createOpen = false)} onCreated={onCompositeCreated} />
+  {/if}
+  {#if namesFor}
+    <CompositeNames a={namesFor.a.first} b={namesFor.b.first} onSave={saveCompositeNames} onClose={() => (namesFor = null)} />
   {/if}
 
   <footer>
@@ -2188,8 +2207,9 @@
        field is shorter on desktop and the two must still line up. */
     align-items: stretch;
     gap: 0.45rem;
-    /* Right-aligned with air after the title; 175px on desktop and 124px on
-       phones (author, 2026-12-11: 70% of the first 1.6.4 width). */
+    /* Right-aligned with air after the title; 175px on desktop and 161px on
+       phones (author: 124px on 2026-12-11, then 30% wider on 2026-12-16). It
+       may still shrink to make room for the title on the narrowest phones. */
     flex: 0 1 175px;
     margin-left: auto;
     min-width: 0;
@@ -2389,7 +2409,7 @@
   }
   @media (max-width: 520px) {
     .head-tools {
-      flex-basis: 124px;
+      flex-basis: 161px;
     }
   }
   @media (max-width: 380px) {

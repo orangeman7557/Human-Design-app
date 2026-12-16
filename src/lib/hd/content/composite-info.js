@@ -145,7 +145,8 @@ export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
     };
     if (key === 'all') return { title: C.definitionAllTitle, paragraphs: [C.definitionIntro, C.definitionAll], related: defList };
     const name = L.definition[key] ?? key;
-    return { title: fillTpl(C.definitionTitle, { name }), paragraphs: [C.definitionIntro, C.definition[key] ?? ''].filter(Boolean), related: defList };
+    const gloss = C.definitionGloss?.[key];
+    return { title: fillTpl(C.definitionTitle, { name }) + (gloss ? ` (${gloss})` : ''), paragraphs: [C.definitionIntro, C.definition[key] ?? ''].filter(Boolean), related: defList };
   }
   if (kind === 'compTheme') {
     const ownBucket = ctx?.k?.theme ? themeBucket(ctx.k.theme) : null;
@@ -154,7 +155,7 @@ export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
       heading: C.themeIndexHeading,
       hasPct: false,
       items: Object.keys(C.themeNames).map((t) => ({
-        kind: 'compTheme', key: t, label: t, note: C.themeNames[t], pct: null, current: t === current
+        kind: 'compTheme', key: t, label: t, note: C.themeCounts[t], pct: null, current: t === current
       }))
     });
     if (key === 'all') return { title: C.themeAllTitle, paragraphs: [...C.theme, C.themeNote], related: themeList(ownBucket) };
@@ -163,7 +164,7 @@ export function getCompositeInfo(kind, key, ctx, lang = getLocale()) {
     const [defined, open] = String(ctx?.k?.theme ?? key).split('-');
     return {
       title: fillTpl(C.themeTitle, { theme: key }),
-      paragraphs: [C.themeLines[bucket]],
+      paragraphs: [].concat(C.themeLines[bucket]),
       ...(own ? { after: [fillTpl(C.themeCurrent, { defined, open })] } : {}),
       related: themeList(bucket)
     };

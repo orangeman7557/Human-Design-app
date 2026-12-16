@@ -10,6 +10,7 @@
 // file: the JSON export in charts.js stays the user-facing backup.
 
 import { validateBirth } from '$lib/hd/birth.js';
+import { compositeTitle } from '$lib/hd/composite.js';
 
 const validBirth = validateBirth;
 
@@ -69,10 +70,11 @@ const slimPerson = (p) => ({ first: p.first, last: p.last || undefined, type: p.
 /** @param {any} k */
 function slimComposite(k) {
   return {
-    name: k.name,
+    name: compositeTitle(k.a, k.b),
     createdAt: k.createdAt,
     type: k.type,
     theme: k.theme,
+    definition: k.definition,
     a: slimPerson(k.a),
     b: slimPerson(k.b),
     labels: Array.isArray(k.labels) && k.labels.length ? k.labels : undefined
@@ -87,7 +89,7 @@ const validPerson = (p) => p && typeof p.first === 'string' && validBirth(p.birt
  * @param {any} k @param {number} sortOrder
  */
 export function cleanComposite(k, sortOrder) {
-  if (!k || typeof k.name !== 'string' || !validPerson(k.a) || !validPerson(k.b)) return null;
+  if (!k || !validPerson(k.a) || !validPerson(k.b)) return null;
   const person = (p) => ({
     first: p.first,
     last: typeof p.last === 'string' ? p.last : '',
@@ -95,11 +97,12 @@ export function cleanComposite(k, sortOrder) {
     birth: p.birth
   });
   return {
-    name: k.name,
+    name: compositeTitle(k.a, k.b),
     createdAt: typeof k.createdAt === 'string' ? k.createdAt : new Date().toISOString(),
     sortOrder,
     type: typeof k.type === 'string' ? k.type : undefined,
     theme: typeof k.theme === 'string' ? k.theme : undefined,
+    definition: typeof k.definition === 'string' ? k.definition : undefined,
     a: person(k.a),
     b: person(k.b),
     labels: Array.isArray(k.labels) ? k.labels.filter((n) => typeof n === 'string') : []
