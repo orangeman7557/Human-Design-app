@@ -44,7 +44,7 @@ describe('composite drawers', () => {
         expect(all.related.items.every((i) => i.note)).toBe(true);
       }
       expect(getCompositeInfo('compDefinition', 'single', ctx, lang).paragraphs).toHaveLength(2);
-      expect(getCompositeInfo('compTheme', '7-2', ctx, lang).paragraphs).toHaveLength(1);
+      expect(getCompositeInfo('compTheme', '7-2', ctx, lang).paragraphs).toHaveLength(3);
       const theme = getCompositeInfo('compTheme', '4-5', ctx, lang);
       expect(theme.related.items.find((i) => i.current).key).toBe('5-4');
       expect(getCompositeInfo('compConn', 'dominance', ctx, lang).related.items.filter((i) => i.current)).toHaveLength(1);
@@ -52,7 +52,7 @@ describe('composite drawers', () => {
         expect(getCompositeInfo('compConn', k, ctx, lang).title).toBeTruthy();
       }
     }
-    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[0]).toMatch(/^\*\*5-4/);
+    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[0]).toMatch(/^\*\*5 Defined Centers or Fewer/);
   });
 });
 

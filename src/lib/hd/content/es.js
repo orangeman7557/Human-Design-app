@@ -107,6 +107,16 @@ export default {
         'Aquí el I Ching se usa solo como **fuente simbólica** de esos temas —el poso de significado del que beben las puertas—, no como método de adivinación. Es una de las tradiciones que el Diseño Humano combina, junto a la astrología, los chakras y el árbol de la vida cabalístico.'
       ]
     },
+    // Who Ra Uru Hu was (2026-12-16). Every mention of Ra in the content
+    // links here: [Ra Uru Hu](concept:raUruHu).
+    raUruHu: {
+      title: 'Ra Uru Hu',
+      paragraphs: [
+        '**Ra Uru Hu** es el nombre que adoptó Robert Allan Krakower (Montreal, 1948-2011), el fundador del Diseño Humano. Antes había trabajado en publicidad, editado revistas y hecho música, sin ninguna formación especial en astrología, mística ni el [I Ching](concept:iching). A mediados de los ochenta dejó atrás esa vida y se fue a vivir a Ibiza.',
+        'Según su propio relato, el 3 de enero de 1987, en su casa de Ibiza, una presencia a la que llamó «la Voz» empezó a transmitirle un sistema completo sobre cómo está hecho el ser humano. Duró ocho días y ocho noches, y él lo fue anotando casi sin descanso: de ahí salieron el bodygraph, los centros, las 64 puertas y los tipos. Nunca dijo haberlo inventado; se presentaba como el mensajero que lo había recibido.',
+        'Lo que recibió une tradiciones antiguas (la astrología, el I Ching, los chakras y el árbol de la vida de la cábala) con ideas de la física y la genética modernas. Dedicó los veinticinco años siguientes, hasta su muerte en 2011, a ordenarlo, explicarlo en conferencias y formar a otras personas. Muchos de los nombres que usa la carta, como los de los temas de conexión de la compuesta, vienen de esas conferencias.'
+      ]
+    },
     quarter: {
       title: 'Los cuartos del mandala',
       paragraphs: [
@@ -1272,7 +1282,7 @@ export default {
       ]
     },
     split: {
-      title: 'Definición split',
+      title: 'Definición split (partida en dos)',
       paragraphs: [
         'Los centros definidos forman **dos grupos separados**, sin un canal que los una por dentro.',
         'Una persona con definición split suele experimentar una **búsqueda de conexión**: algo que tienda el puente entre sus dos partes. Ese puente llega a menudo a través de otras personas —cuya energía completa el canal que falta— o de tránsitos planetarios que activan la puerta intermedia.',
@@ -1280,7 +1290,7 @@ export default {
       ]
     },
     'triple-split': {
-      title: 'Definición triple split',
+      title: 'Definición triple split (partida en tres)',
       paragraphs: [
         'Los centros definidos se reparten en **tres grupos** separados.',
         'El cableado interno es más complejo y, con frecuencia, una persona con esta definición necesita **más variedad de estímulos y de gente** para sentir que sus partes internas se conectan. Suele funcionar bien en entornos diversos y con cierto movimiento; la quietud excesiva puede dejarle la sensación de que algo no termina de juntarse. Conocer esta estructura ayuda a no interpretar esa necesidad de variedad como dispersión.',
@@ -1288,7 +1298,7 @@ export default {
       ]
     },
     'quad-split': {
-      title: 'Definición cuádruple split',
+      title: 'Definición cuádruple split (partida en cuatro)',
       paragraphs: [
         'La más infrecuente: los centros definidos forman **cuatro grupos** separados.',
         'Es un cableado muy fragmentado que, paradójicamente, suele pedir **más estructura, espacio y calma** para integrarse. Lejos de ser un problema, describe una manera muy particular de procesar la vida. Una persona con esta definición se beneficia de **darse tiempo** y de no presionarse para resolverlo todo de golpe: sus muchas partes se ordenan a su propio ritmo.',
@@ -2921,6 +2931,7 @@ export default {
       gate: 'qué son las puertas',
       activation: 'qué son las activaciones planetarias',
       iching: 'qué es el I Ching y cómo se relaciona con el Diseño Humano',
+      raUruHu: 'quién fue Ra Uru Hu y cómo dio origen al Diseño Humano',
       quarter: 'qué son los cuartos del mandala y qué papel tienen en las cruces de encarnación',
       signal:
         'qué son la señal de alineamiento y la señal de desalineamiento de cada tipo (la firma y el tema del no-yo)',
@@ -2998,7 +3009,8 @@ export default {
       'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, un tipo: en Diseño Humano se dice que dos personas juntas forman *otro ser*. Esta compuesta funciona como un [{name}](type:{key}).',
       'Ese tipo describe el aura y la dinámica de la relación, pero **no tiene estrategia ni autoridad propias**: cada persona sigue tomando sus decisiones con su propia estrategia y su propia autoridad.'
     ],
-    definitionTitle: 'Definición compuesta: {name}',
+    // Spanish gloss of the anglicism, in the drawer title only (author, 2026-12-16).
+    definitionGloss: { split: 'partida en dos', 'triple-split': 'partida en tres', 'quad-split': 'partida en cuatro' },
     definitionIntro:
       'La definición de la compuesta dice cómo quedan conectados entre sí los centros definidos cuando las dos personas están juntas.',
     definition: {
@@ -3008,28 +3020,50 @@ export default {
       'triple-split': 'Los centros definidos forman tres grupos separados: la relación tiene varios mundos propios y se nutre de mucho movimiento y de otras personas.',
       'quad-split': 'Los centros definidos forman cuatro grupos separados: una combinación poco frecuente, muy abierta a lo que llega de fuera.'
     },
-    themeTitle: 'Tema de conexión: {theme}',
     theme: [
       'El tema de conexión cuenta cuántos de los nueve centros quedan definidos cuando las dos personas están juntas, frente a cuántos siguen abiertos. Se lee como un par: definidos y abiertos.',
+      'No mide la compatibilidad. [Ra Uru Hu](concept:raUruHu) veía los centros abiertos de una compuesta como las vías de salida de la relación: por ahí las dos personas salen al mundo, se distraen y se escapan cuando hay tensión. Leer el tema es mirar cuántas salidas tiene la relación y cómo eso la marca.',
       'Cuantos más centros definidos, más se cierra la relación sobre sí misma y más fácil es que se baste sola; cuantos más abiertos, más se abre a los demás y más le influye el entorno.'
     ],
     // Theme names: Ra Uru Hu's five (Valentine's lecture, 2010), in the words
-    // of its Spanish translation (sistemahumano.com) where it has them; 5-4
-    // has no Spanish source, so it is the plain rendering of "Not a
-    // relationship anymore". Five or fewer defined centres all read as 5-4.
+    // of its Spanish translation (sistemahumano.com) where it has them, as
+    // adjusted by the author (2026-12-16); 5-4 has no Spanish source, so it is
+    // the plain rendering of "Not a relationship anymore". Five or fewer
+    // defined centres all read as 5-4. The name goes in the drawer's second
+    // paragraph, explained, never as its opening: on its own it misleads
+    // ("Trabajo por hacer" read as a job).
     themeNames: {
-      '9-0': 'No hay escapatoria',
-      '8-1': 'Para pasarlo bien',
+      '9-0': 'No hay por dónde salir',
+      '8-1': 'A pasarlo bien',
       '7-2': 'Trabajo por hacer',
       '6-3': 'Mejor ser libres',
       '5-4': 'Ya no es una relación'
     },
     themeLines: {
-      '9-0': '**9-0, «No hay escapatoria»**: los nueve centros quedan definidos juntas. La relación funciona como un circuito cerrado: intensa, completa y autosuficiente, con muy poco hueco para nadie más. Puede vivirse como una unión profunda o como un encierro, y para respirar cada persona necesita ratos a solas, fuera del aura de la otra.',
-      '8-1': '**8-1, «Para pasarlo bien»**: un solo centro queda abierto, y es la ventana por la que las dos personas salen juntas al mundo: a ver gente, a compartir aficiones, a disfrutar. Aquí la tarea no es trabajarse la relación, sino aprender a divertirse juntas; el centro abierto dice por dónde llega esa curiosidad compartida.',
-      '7-2': '**7-2, «Trabajo por hacer»**: dos centros abiertos. Hay mucha base común, pero también dos ventanas por las que cada persona puede irse hacia sus propios intereses. Sin conciencia, cuando hay tensión cada una se escapa por la suya («tengo que trabajar»); con comprensión, esos intereses distintos no separan y la relación gana aire.',
-      '6-3': '**6-3, «Mejor ser libres»**: tres centros abiertos. Mucho espacio y muchas distracciones posibles, así que cuesta prestarse atención todo el tiempo. Encaja con personas que necesitan su propia vida y se encuentran de vez en cuando por lo que vale ese encuentro; para quien busca fusión constante puede sentirse distante.',
-      '5-4': '**5-4, «Ya no es una relación»**: cinco centros definidos juntas, o menos. Hay poco «pegamento» mecánico y mucho de cada una por su lado: intereses, valores y ritmos distintos. Suele ser una conexión más ligera o de paso, aunque, si hay comprensión mutua, también puede sentirse muy viva y siempre por descubrir.'
+      '9-0': [
+        '**9 centros definidos, 0 indefinidos**: cuando las dos personas están juntas no queda ningún centro abierto, así que la relación no tiene ninguna vía de salida hacia fuera: funciona como un circuito cerrado, intenso, completo y autosuficiente, con muy poco hueco para nadie más. Puede vivirse como una unión profunda o como un encierro.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«No hay por dónde salir»**. No hablaba de una relación de la que sea imposible marcharse, sino de su mecánica: sin centros abiertos no hay ninguna ventana por la que las dos personas salgan juntas al mundo ni por la que se vaya la tensión. Todo lo que pasa se queda dentro.',
+        'Por eso aquí lo que da aire es separarse un rato de vez en cuando: tiempo a solas de cada persona, fuera del aura de la otra, para volver a sentir su propia carta.'
+      ],
+      '8-1': [
+        '**8 centros definidos, 1 indefinido**: ese único centro abierto es la única ventana por la que las dos personas salen juntas al mundo: a ver gente, a compartir aficiones, a disfrutar. Como solo hay una salida, la recorren juntas, y el centro abierto dice por dónde llega esa curiosidad compartida.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«A pasarlo bien»**. No quería decir que sea una relación ligera o poco seria, sino que su tarea no es trabajarse la relación: con una sola salida común hay poco que negociar, y lo que la alimenta es aprender a divertirse juntas por esa ventana.'
+      ],
+      '7-2': [
+        '**7 centros definidos, 2 indefinidos**: hay mucha base común, pero también dos ventanas distintas hacia fuera, y cada persona puede tirar por una: una hacia sus intereses y la otra hacia los suyos.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«Trabajo por hacer»**. No se refería al trabajo profesional ni a que la relación sea una carga, sino a que con dos salidas hace falta atención para no separarse. Sin conciencia, cuando hay tensión cada persona se escapa por la suya («tengo que trabajar», «he quedado»).',
+        'Con comprensión, esos intereses distintos dejan de alejar y se convierten en aire: cada persona trae a la relación lo que encuentra fuera.'
+      ],
+      '6-3': [
+        '**6 centros definidos, 3 indefinidos**: mucho espacio y muchas salidas posibles, así que cuesta prestarse atención todo el tiempo: siempre hay algo fuera que tira de cada persona.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«Mejor ser libres»**. No quería decir que la relación no funcione ni que haya que dejarla, sino que su forma sana es la libertad: dos personas con su propia vida que se encuentran por lo que vale ese encuentro, sin intentar retenerse.',
+        'Para quien busca fusión constante puede sentirse distante; para quien necesita espacio, es justo lo que le deja respirar.'
+      ],
+      '5-4': [
+        '**5 centros definidos o menos**: hay poco «pegamento» mecánico y muchas salidas: intereses, valores y ritmos distintos, y mucho de cada persona por su lado.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«Ya no es una relación»**. No es un juicio sobre el cariño ni una sentencia, sino una descripción mecánica: con tantos centros abiertos, lo que une a las dos personas no lo sostiene la compuesta, sino lo que ellas eligen compartir. Suele ser una conexión más ligera, de amistad o de paso.',
+        'Con comprensión mutua también puede sentirse muy viva y siempre por descubrir, precisamente porque nada viene dado.'
+      ]
     },
     themeNote: 'Los centros abiertos de la compuesta son las ventanas de las dos personas: por ahí exploran juntas, aprenden la una de la otra y les influye el entorno. Ningún tema es mejor que otro; describen el ritmo de la relación, no su destino, y cada persona sigue decidiendo con su estrategia y su autoridad.',
     themeIndexHeading: 'Los cinco temas de conexión',

@@ -18,7 +18,6 @@ function encodePerson(p) {
  */
 export function buildCompositeUrl(composite, origin, lang) {
   const q = new URLSearchParams();
-  if (composite.name) q.set('n', composite.name);
   q.set('a', encodePerson(composite.a));
   q.set('b', encodePerson(composite.b));
   return `${origin}/${lang}/composite?${q.toString()}`;
@@ -45,5 +44,6 @@ export function decodeComposite(params) {
   const a = person(params.get('a'));
   const b = person(params.get('b'));
   if (!a || !b) return null;
-  return { name: (params.get('n') || '').trim() || `${a.first} + ${b.first}`, a, b };
+  // An old link's `n` (a typed title) is ignored: titles are «A + B» now.
+  return { name: `${a.first} + ${b.first}`, a, b };
 }

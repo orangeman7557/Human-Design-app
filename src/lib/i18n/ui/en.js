@@ -124,10 +124,8 @@ export default {
       compromise: 'One person has it complete; the other, just one gate'
     },
     editNames: 'Edit Names',
-    chartName: 'Chart Name',
     firstName: 'First Name',
     saveNames: 'Save',
-    rename: 'Rename Chart',
     askAi: 'Ask Your AI About This Composite',
     save: 'Save Composite',
     saved: 'Composite Saved',
@@ -149,6 +147,13 @@ export default {
     needTwo: 'You need at least two saved charts to create a composite.',
     empty: 'No composite charts yet. Create one from two of your saved charts.',
     noMatches: 'No composites match your search.',
+    defShort: {
+      'no-definition': 'No Definition',
+      single: 'Single Definition',
+      split: 'Split Definition',
+      'triple-split': 'Triple Split Definition',
+      'quad-split': 'Quadruple Split Definition'
+    },
     themeTip: 'Connection theme: {defined} centers defined together, {open} open',
     newTitle: 'New Composite Chart',
     newSubA: 'Pick two charts. The first one is ',
@@ -156,7 +161,6 @@ export default {
     newSubEnd: '.',
     search: 'Search',
     swap: 'Swap A and B',
-    nameLabel: 'Chart Name',
     cancel: 'Cancel',
     confirm: 'Create',
     duplicate: 'You already have a composite of {a} and {b} in this order. Create another one?',

@@ -23,7 +23,8 @@
   import { t } from '$lib/i18n/index.svelte.js';
   import { renderInline } from '$lib/markup.js';
   import { buildPrompts } from '$lib/hd/prompts.js';
-  import { buildShareUrl, decodeBirth, hasShareParams } from '$lib/hd/share-link.js';
+  import { decodeBirth, hasShareParams } from '$lib/hd/share-link.js';
+  import { buildShortChartUrl, decodeShort, parseShortPath } from '$lib/hd/short-link.js';
   import { track } from '$lib/analytics.js';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -133,7 +134,7 @@
   // (shareable-profile, aug 2026). Null until the birth data is in.
   const shareUrl = $derived(
     birthData && typeof location !== 'undefined'
-      ? buildShareUrl($state.snapshot(birthData), location.origin, lang)
+      ? buildShortChartUrl($state.snapshot(birthData), location.origin, lang)
       : null
   );
 
@@ -759,14 +760,14 @@
     if (!birthData) return;
     shareError = null;
     track('sharelink');
-    await doShareUrl(buildShareUrl($state.snapshot(birthData), location.origin));
+    await doShareUrl(buildShortChartUrl($state.snapshot(birthData), location.origin, lang));
   }
-  // Same link, but with `r=1` so the recipient lands with the report open.
+  // Same link, but with `?r=1` so the recipient lands with the report open.
   async function shareReportLink() {
     if (!birthData) return;
     shareError = null;
     track('sharelink');
-    await doShareUrl(buildShareUrl($state.snapshot(birthData), location.origin) + '&r=1');
+    await doShareUrl(buildShortChartUrl($state.snapshot(birthData), location.origin, lang) + '?r=1');
   }
 
   async function download() {
@@ -1006,10 +1007,19 @@
       // same as an in-app chart.
       let birth = null;
       const params = new URLSearchParams(location.search);
-      if (hasShareParams(params)) {
+      // Short link (/<lang>/i/<code>, 2026-12-16) or the older query string.
+      const short = parseShortPath(location.pathname);
+      if (short?.kind === 'i') {
+        birth = decodeShort(short.code, 1)?.[0] ?? null;
+        if (!birth) {
+          error = tr('chart.noBirthData');
+          loading = false;
+          return;
+        }
+      } else if (hasShareParams(params)) {
         birth = decodeBirth(params);
-        if (birth) sessionStorage.setItem('birthData', JSON.stringify(birth));
       }
+      if (birth) sessionStorage.setItem('birthData', JSON.stringify(birth));
       if (!birth) {
         const raw = sessionStorage.getItem('birthData');
         if (!raw) {
@@ -1033,7 +1043,7 @@
       } catch {
         // DB unavailable (private mode): just leave it as unsaved.
       }
-      // A shared "report" link (…&r=1) asks us to land with the initial report
+      // A shared "report" link (…r=1) asks us to land with the initial report
       // already open.
       if (params.get('r') === '1') {
         reportOpen = true;

@@ -133,10 +133,8 @@ export default {
       compromise: 'Una persona lo tiene completo; la otra, una sola puerta'
     },
     editNames: 'Editar nombres',
-    chartName: 'Nombre de la carta',
     firstName: 'Nombre',
     saveNames: 'Guardar',
-    rename: 'Renombrar carta',
     askAi: 'Preguntar a tu IA sobre esta compuesta',
     save: 'Guardar compuesta',
     saved: 'Compuesta guardada',
@@ -158,6 +156,13 @@ export default {
     needTwo: 'Para crear una compuesta necesitas al menos dos cartas guardadas.',
     empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',
     noMatches: 'Ninguna compuesta coincide con la búsqueda.',
+    defShort: {
+      'no-definition': 'Sin definición',
+      single: 'Definición única',
+      split: 'Definición split',
+      'triple-split': 'Definición triple split',
+      'quad-split': 'Definición cuádruple split'
+    },
     themeTip: 'Tema de conexión: {defined} centros definidos juntas, {open} abiertos',
     newTitle: 'Nueva carta compuesta',
     newSubA: 'Elige dos cartas. La primera será ',
@@ -165,7 +170,6 @@ export default {
     newSubEnd: '.',
     search: 'Buscar',
     swap: 'Intercambiar A y B',
-    nameLabel: 'Nombre de la carta',
     cancel: 'Cancelar',
     confirm: 'Crear',
     duplicate: 'Ya tienes una compuesta de {a} y {b} en este orden. ¿Crear otra?',

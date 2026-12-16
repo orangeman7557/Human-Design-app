@@ -202,3 +202,12 @@ export function splitName(full) {
 export function suggestCompositeName(nameA, nameB) {
   return `${splitName(nameA).first} + ${splitName(nameB).first}`;
 }
+
+/**
+ * A composite's title is always «A + B» from the two first names (author,
+ * 2026-12-16): it can't be typed, only follow the people.
+ * @param {{ first: string }} a @param {{ first: string }} b
+ */
+export function compositeTitle(a, b) {
+  return `${a?.first || 'A'} + ${b?.first || 'B'}`;
+}

@@ -11,6 +11,7 @@ import Dexie from 'dexie';
 import { encodeCharts, decodeCharts, backupMarkerPresent, cleanComposite } from './backup.js';
 import { track } from '$lib/analytics.js';
 import { validateBirth } from '$lib/hd/birth.js';
+import { compositeTitle } from '$lib/hd/composite.js';
 
 const db = new Dexie('human-design-charts');
 
@@ -66,13 +67,14 @@ db.version(4).stores({
 /**
  * @typedef {Object} SavedComposite
  * @property {number} [id]
- * @property {string} name   the chart title, "José + María" by default
+ * @property {string} name   the chart title, always «A + B» (compositeTitle)
  * @property {string} createdAt
  * @property {number} sortOrder
  * @property {CompositePerson} a
  * @property {CompositePerson} b
  * @property {string} [type]  the pair's type (denormalised for the list)
  * @property {string} [theme] connection theme, e.g. "7-2" (denormalised)
+ * @property {string} [definition] the pair's definition (denormalised)
  * @property {string[]} [labels]
  */
 
@@ -596,6 +598,7 @@ export async function importCharts(json) {
 export async function saveComposite(composite) {
   const id = await db.composites.add({
     ...composite,
+    name: compositeTitle(composite.a, composite.b),
     labels: composite.labels ?? [],
     createdAt: new Date().toISOString(),
     sortOrder: Date.now()
@@ -632,10 +635,10 @@ export async function findComposite(birthA, birthB) {
 }
 
 /**
- * Update the title and/or the people's names; `swap` first trades the two
- * people (who is A and who is B), then applies the names to the new order.
+ * Update the people's names; `swap` first trades the two people (who is A
+ * and who is B), then applies the names to the new order. The title follows.
  * @param {number} id
- * @param {{ name?: string, a?: { first: string, last: string }, b?: { first: string, last: string }, swap?: boolean }} patch
+ * @param {{ a?: { first: string, last: string }, b?: { first: string, last: string }, swap?: boolean }} patch
  */
 export async function updateCompositeNames(id, patch) {
   let k = await db.composites.get(id);
@@ -646,21 +649,18 @@ export async function updateCompositeNames(id, patch) {
     next.a = k.a;
     next.b = k.b;
   }
-  if (typeof patch.name === 'string' && patch.name.trim()) next.name = patch.name.trim();
   for (const side of /** @type {const} */ (['a', 'b'])) {
     const p = patch[side];
     if (p && p.first?.trim()) next[side] = { ...k[side], first: p.first.trim(), last: (p.last ?? '').trim() };
   }
+  next.name = compositeTitle(next.a ?? k.a, next.b ?? k.b);
   await db.composites.update(id, next);
   scheduleBackupSync();
 }
 
-/** @param {number} id @param {string} name */
-export async function renameComposite(id, name) {
-  await updateCompositeNames(id, { name });
-}
-
-/** Backfill the denormalised pair type / theme. @param {number} id @param {{ type?: string, theme?: string }} meta */
+/** Backfill the denormalised pair type / theme / definition, or bring an old
+ *  typed title back to «A + B».
+ *  @param {number} id @param {{ type?: string, theme?: string, definition?: string, name?: string }} meta */
 export async function setCompositeMeta(id, meta) {
   await db.composites.update(id, meta);
   scheduleBackupSync();

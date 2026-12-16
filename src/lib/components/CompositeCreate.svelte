@@ -1,6 +1,6 @@
 <!-- "New composite chart" modal (Fase 8, 2026-12-09). Pick two saved charts: -->
 <!-- the first tap is A (blue), the second B (green), tapping again unpicks, ⇄ -->
-<!-- swaps. The title is suggested ("José + María") until the user edits it. -->
+<!-- swaps. The title is always «A + B» (2026-12-16), so there is no name field. -->
 <!-- Saving copies both births into the composite record (spec, decision 6). -->
 <!-- routeT because the trigger lives on the prerendered home. -->
 <script>
@@ -10,7 +10,7 @@
   import { scrollLock } from './scroll-lock.js';
   import { dialog } from './dialog.svelte.js';
   import { computeChart } from '$lib/hd/chart.js';
-  import { computeComposite, splitName, suggestCompositeName } from '$lib/hd/composite.js';
+  import { computeComposite, splitName } from '$lib/hd/composite.js';
   import { saveComposite, findComposite } from '$lib/db/charts.js';
 
   /**
@@ -30,9 +30,6 @@
   /** @type {number | null} */
   let bId = $state(null);
   let search = $state('');
-  let name = $state('');
-  // Once the user types their own title, picking other charts leaves it alone.
-  let nameTouched = $state(false);
   let busy = $state(false);
 
   const byId = (id) => charts.find((c) => c.id === id) ?? null;
@@ -63,17 +60,16 @@
   });
 
   // Each person goes into the composite by first name only (2026-12-10: the
-  // surname adds nothing): the first word of the chart's name. Editable later
-  // from the composite's pencil, not here (author, 2026-12-10).
-  $effect(() => {
-    if (nameTouched) return;
-    name = a && b ? suggestCompositeName(a.name, b.name) : '';
-  });
-
+  // surname adds nothing): the first word of the chart's name, editable later
+  // from the composite's pencil.
   function pick(c) {
     if (aId === c.id) aId = null;
     else if (bId === c.id) bId = null;
-    else if (aId === null) aId = c.id;
+    else if (aId === null) {
+      aId = c.id;
+      // A search that found A is done: clear it so B can be looked up next.
+      search = '';
+    }
     else if (bId === null) bId = c.id;
     else bId = c.id; // both taken: the new pick replaces B
   }
@@ -93,7 +89,7 @@
       const dup = await findComposite(a.birth, b.birth);
       if (dup) {
         const ok = await dialog.confirm({
-          message: t('composite.duplicate', { a: firstA.trim() || splitName(a.name).first, b: firstB.trim() || splitName(b.name).first }),
+          message: t('composite.duplicate', { a: splitName(a.name).first, b: splitName(b.name).first }),
           confirmLabel: t('composite.duplicateConfirm')
         });
         if (!ok) return;
@@ -101,11 +97,11 @@
       const [ca, cb] = await Promise.all([computeChart(a.birth), computeChart(b.birth)]);
       const k = computeComposite(ca, cb);
       const id = await saveComposite({
-        name: name.trim() || suggestCompositeName(a.name, b.name),
         a: person(a, ca.type),
         b: person(b, cb.type),
         type: k.type,
         theme: k.theme,
+        definition: k.definition,
         labels: []
       });
       onCreated(id);
@@ -226,9 +222,6 @@
       </li>
     {/each}
   </ul>
-
-  <label class="name-l" for="comp-name">{t('composite.nameLabel')}</label>
-  <input id="comp-name" class="name-in" type="text" maxlength="60" bind:value={name} oninput={() => (nameTouched = true)} />
 
   <div class="foot">
     <button type="button" class="btn" onclick={onClose}>{t('composite.cancel')}</button>
@@ -462,7 +455,7 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.55rem 0.7rem;
+    padding: 0.45rem 0.7rem;
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -477,8 +470,8 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
     border: 2px solid #46465a;
     font-size: 0.75rem;
@@ -487,13 +480,16 @@
   }
   .ra .mark { background: var(--comp-a); border-color: var(--comp-a); }
   .rb .mark { background: var(--comp-b); border-color: var(--comp-b); }
+  /* One line per chart, name then type (author, 2026-12-16): shorter rows,
+     more of the list at a glance. The name gives way first. */
   .txt {
     display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+    align-items: baseline;
+    gap: 0.6rem;
     min-width: 0;
   }
   .nm {
+    min-width: 0;
     font-size: 0.95rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -501,27 +497,11 @@
   }
   .warn { color: var(--accent); }
   .ty {
+    flex: none;
     font-size: 0.78rem;
     color: var(--text-muted);
+    white-space: nowrap;
   }
-  .name-l {
-    display: block;
-    margin: 0.9rem 0 0.35rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .name-in {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font: inherit;
-    padding: 0.6rem 0.7rem;
-    outline: none;
-  }
-  .name-in:focus { border-color: var(--accent); }
   .foot {
     display: flex;
     justify-content: flex-end;

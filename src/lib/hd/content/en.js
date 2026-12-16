@@ -169,6 +169,7 @@ const overrides = {
       gate: 'what gates are',
       activation: 'what planetary activations are',
       iching: 'what the I Ching is and how it relates to Human Design',
+      raUruHu: 'who Ra Uru Hu was and how Human Design began with him',
       quarter: 'what the quarters of the mandala are and their role in the incarnation crosses',
       signal:
         'what the alignment signal and the misalignment signal of each type are (the signature and the not-self theme)',
@@ -244,7 +245,8 @@ const overrides = {
       'When the two charts are overlaid, the relationship has its own definition and, with it, a type: Human Design says that two people together make *another being*. This composite works as a [{name}](type:{key}).',
       'That type describes the aura and the dynamic of the relationship, but it **has no strategy or authority of its own**: each person keeps making decisions with their own strategy and their own authority.'
     ],
-    definitionTitle: 'Definition of the Pair: {name}',
+    // English needs no gloss; empty so the Spanish one isn't merged in.
+    definitionGloss: { split: '', 'triple-split': '', 'quad-split': '' },
     definitionIntro:
       'The composite’s definition tells how the defined centers connect to each other when the two people are together.',
     definition: {
@@ -254,13 +256,14 @@ const overrides = {
       'triple-split': 'The defined centers form three separate groups: the relationship has several worlds of its own and thrives on movement and on other people.',
       'quad-split': 'The defined centers form four separate groups: a rare combination, very open to whatever comes from outside.'
     },
-    themeTitle: 'Connection Theme: {theme}',
     theme: [
       'The connection theme counts how many of the nine centers are defined when the two people are together, against how many stay open. It reads as a pair: defined and open.',
+      'It does not measure compatibility. [Ra Uru Hu](concept:raUruHu) saw a composite\'s open centers as the relationship\'s ways out: that is where the two people go out into the world, get distracted and slip away when things get tense. Reading the theme means looking at how many exits the relationship has and how that shapes it.',
       'The more defined centers, the more the relationship closes in on itself and the easier it is for it to be enough on its own; the more open ones, the more it opens up to others and the more its surroundings shape it.'
     ],
     // Ra Uru Hu's five theme names (Valentine's lecture, 2010). Five or fewer
-    // defined centers all read as 5-4.
+    // defined centers all read as 5-4. The name goes in the drawer's second
+    // paragraph, explained, never as its opening (author, 2026-12-16).
     themeNames: {
       '9-0': 'Nowhere to Go',
       '8-1': 'Have Some Fun',
@@ -269,13 +272,32 @@ const overrides = {
       '5-4': 'Not a Relationship Anymore'
     },
     themeLines: {
-      '9-0': '**9-0, "Nowhere to Go"**: all nine centers are defined together. The relationship runs as a closed circuit: intense, complete and self-sufficient, with very little room for anyone else. It can feel like a deep bond or like being shut in, and to breathe each person needs time alone, outside the other\'s aura.',
-      '8-1': '**8-1, "Have Some Fun"**: a single center stays open, and it is the window the couple goes out through together: to see people, share hobbies, enjoy themselves. The task here is not working on the relationship but learning to have fun together; the open center shows where that shared curiosity comes in.',
-      '7-2': '**7-2, "Work to Do"**: two open centers. There is plenty of common ground, but also two windows through which each person can head off toward their own interests. Without awareness, each escapes through their own when things get tense ("I have to work"); with understanding, the different interests don\'t pull them apart and the relationship gets some air.',
-      '6-3': '**6-3, "Better to Be Free"**: three open centers. A lot of space and plenty of possible distractions, so it is hard to pay attention to each other all the time. It suits people who need a life of their own and meet now and then for what the meeting is worth; for someone who wants constant closeness it can feel distant.',
-      '5-4': '**5-4, "Not a Relationship Anymore"**: five centers or fewer defined together. There is little mechanical glue and a lot of each person on their own: different interests, values and rhythms. It tends to be a lighter or passing connection, though with mutual understanding it can also feel very alive and always new.'
+      '9-0': [
+        '**9 Defined Centers, 0 Undefined**: when the two people are together no center is left open, so the relationship has no way out to the world: it runs as a closed circuit, intense, complete and self-sufficient, with very little room for anyone else. It can feel like a deep bond or like being shut in.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Nowhere to Go"**. He did not mean a relationship nobody can leave, but its mechanics: with no open centers there is no window for the two people to go out into the world together, and none for tension to escape through. Whatever happens stays inside.',
+        'So what brings air here is stepping apart now and then: time alone for each person, outside the other\'s aura, to feel their own chart again.'
+      ],
+      '8-1': [
+        '**8 Defined Centers, 1 Undefined**: that single open center is the only window the two people go out through together: to see people, share hobbies, enjoy themselves. With just one exit they take it together, and the open center shows where that shared curiosity comes in.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Have Some Fun"**. He did not mean a light or unserious relationship, but that its task is not working on the relationship: with a single shared exit there is little to negotiate, and what feeds it is learning to enjoy themselves together through that window.'
+      ],
+      '7-2': [
+        '**7 Defined Centers, 2 Undefined**: there is plenty of common ground, but also two different windows to the outside, and each person can head off through one: one toward their own interests, the other toward theirs.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Work to Do"**. He did not mean a job, nor that the relationship is a burden, but that with two exits it takes attention not to drift apart. Without awareness, when things get tense each person escapes through their own ("I have to work", "I\'m meeting friends").',
+        'With understanding, those different interests stop pulling them apart and become air: each person brings back to the relationship what they find outside.'
+      ],
+      '6-3': [
+        '**6 Defined Centers, 3 Undefined**: a lot of space and many possible exits, so it is hard to pay attention to each other all the time: there is always something outside pulling at each person.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Better to Be Free"**. He did not mean the relationship fails or should end, but that its healthy form is freedom: two people with lives of their own who meet for what the meeting is worth, without trying to hold on to each other.',
+        'For someone who wants constant closeness it can feel distant; for someone who needs space, it is exactly what lets them breathe.'
+      ],
+      '5-4': [
+        '**5 Defined Centers or Fewer**: there is little mechanical glue and many exits: different interests, values and rhythms, and a lot of each person on their own.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Not a Relationship Anymore"**. It is not a verdict on how much they care, but a mechanical description: with so many open centers, what holds the two people together is not the composite but what they choose to share. It tends to be a lighter connection, a friendship or a passing one.',
+        'With mutual understanding it can also feel very alive and always new, precisely because nothing comes ready-made.'
+      ]
     },
-    themeNote: 'The composite\'s open centers are the couple\'s windows: that is where they explore together, learn from each other and are influenced by the world around them. No theme is better than another; they describe the rhythm of the relationship, not its fate, and each person still decides by their own strategy and authority.',
+    themeNote: 'The composite\'s open centers are the two people\'s windows: that is where they explore together, learn from each other and are influenced by the world around them. No theme is better than another; they describe the rhythm of the relationship, not its fate, and each person still decides by their own strategy and authority.',
     themeIndexHeading: 'The Five Connection Themes',
     themeCurrent: 'In this composite: {defined} centers defined together and {open} open.',
     overviewTitle: 'This Composite Chart',
@@ -555,6 +577,14 @@ const overrides = {
         'Each **hexagram** is built from **six stacked lines**, either solid (yang) or broken (yin). There are exactly 64 possible combinations of those six lines, and tradition gives each one a name and a meaning: the creative, waiting, conflict, peace, and so on.',
         'Human Design borrows that structure: the **64 gates** of the bodygraph map one-to-one onto the **64 hexagrams**, and each gate inherits the theme of its hexagram. The **six lines** of each hexagram are also what give the lines of the [profile](concept:profile) (1 through 6).',
         'Here the I Ching is used only as a **symbolic source** for those themes — the reservoir of meaning the gates draw on — not as a method of divination. It is one of the traditions Human Design combines, alongside astrology, the chakras, and the kabbalistic tree of life.'
+      ]
+    },
+    raUruHu: {
+      title: 'Ra Uru Hu',
+      paragraphs: [
+        '**Ra Uru Hu** is the name taken by Robert Allan Krakower (Montreal, 1948-2011), the founder of Human Design. He had worked in advertising, published magazines and made music, with no particular background in astrology, mysticism or the [I Ching](concept:iching). In the mid-eighties he left that life behind and moved to Ibiza.',
+        'By his own account, on 3 January 1987, at his home on Ibiza, a presence he called "the Voice" began to pass on to him a complete system describing how human beings are built. It lasted eight days and nights, and he wrote it down almost without rest: that is where the bodygraph, the centers, the 64 gates and the types come from. He never claimed to have invented it; he presented himself as the messenger who had received it.',
+        'What he received joins ancient traditions (astrology, the I Ching, the chakras and the kabbalistic tree of life) with ideas from modern physics and genetics. He spent the next twenty-five years, until his death in 2011, organizing it, explaining it in lectures and training others. Many of the names the chart uses, such as the composite\'s connection themes, come from those lectures.'
       ]
     },
     quarter: {
