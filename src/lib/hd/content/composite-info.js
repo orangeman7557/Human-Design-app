@@ -285,7 +285,10 @@ function compositePromptsCore(kind, key, ctx, lang, url = null) {
       : P.list[key];
     return { general: ask(fillTpl(P.general[kind], { name })), chart: askC(fillTpl(P.subject[kind], { name })) };
   }
-  if (kind === 'compOverview') return { general: ask(P.general.compOverview), chart: askC(P.subject.compOverview) };
+  if (kind === 'compOverview') {
+    const chart = url ? fillTpl(P.report, { a: ctx.na, b: ctx.nb, url }) : askC(P.subject.compOverview);
+    return { general: ask(P.general.compOverview), chart };
+  }
   if (kind === 'compTheme') {
     const [defined, open] = String(key).split('-');
     return { general: ask(P.general.compTheme), chart: askC(fillTpl(P.subject.compTheme, { theme: key, defined, open })) };
