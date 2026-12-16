@@ -655,7 +655,6 @@
           type="button"
           class="cchip {st}"
           class:on={st !== 'open'}
-          class:gift={st !== 'open' && st !== 'gold' && st !== s}
           class:hl={hover?.centers.includes(c)}
           onmouseenter={() => hoverCenter(c)}
           onmouseleave={unhover}
@@ -1392,12 +1391,6 @@
     color: var(--c);
     background: var(--cs);
     opacity: 1;
-  }
-  /* A centre the OTHER person completes (author, 2026-12-16, on trial): gold
-     rim, the other's fill and text, so every centre gained reads as gold
-     (all gold when it is new to both, gold rim when it comes from the other). */
-  .cchip.on.gift {
-    border-color: var(--comp-gold);
   }
   .cchip:hover,
   .cchip.hl {

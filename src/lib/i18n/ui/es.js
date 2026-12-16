@@ -157,11 +157,11 @@ export default {
     empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',
     noMatches: 'Ninguna compuesta coincide con la búsqueda.',
     defShort: {
-      'no-definition': 'Sin def.',
-      single: 'Def. única',
-      split: 'Def. split',
-      'triple-split': 'Def. triple split',
-      'quad-split': 'Def. cuádruple split'
+      'no-definition': 'Sin definición',
+      single: 'Definición única',
+      split: 'Definición split',
+      'triple-split': 'Definición triple split',
+      'quad-split': 'Definición cuádruple split'
     },
     themeTip: 'Tema de conexión: {defined} centros definidos juntas, {open} abiertos',
     newTitle: 'Nueva carta compuesta',

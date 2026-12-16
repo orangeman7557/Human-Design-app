@@ -52,7 +52,7 @@ describe('composite drawers', () => {
         expect(getCompositeInfo('compConn', k, ctx, lang).title).toBeTruthy();
       }
     }
-    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[0]).toMatch(/^\*\*5-4/);
+    expect(getCompositeInfo('compTheme', '3-6', ctx, 'en').paragraphs[0]).toMatch(/^\*\*5 Defined Centers or Fewer/);
   });
 });
 

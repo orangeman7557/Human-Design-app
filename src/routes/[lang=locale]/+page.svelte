@@ -889,8 +889,12 @@
   // that stretch with them — never come in two sizes (author, 2026-08-24). The
   // tall height fits three lines; a card without labels centres its two inside
   // it. The list only pays for the third line when some chart actually has
-  // labels, so a list with none stays as compact as it was.
-  const anyLabels = $derived(items.some((c) => (c.labels ?? []).length > 0));
+  // labels, so a list with none stays as compact as it was. Both tabs share the
+  // decision, so a composite card is as tall as an individual one and doesn't
+  // grow when it gets its first label (author, 2026-12-16).
+  const anyLabels = $derived(
+    [...savedCharts, ...savedComposites].some((c) => (c.labels ?? []).length > 0)
+  );
 
   // Same date shape as the chart subtitle ("13/03/1984, 09:30").
   function formatDate(c) {
@@ -1288,6 +1292,7 @@
                       {@const [def, open] = c.theme.split('-')}
                       <span class="comp-theme" data-tip={tr('composite.themeTip', { defined: def, open })}>{@render themeIcon(11)}{c.theme}</span>
                     {/if}
+                    {#if c.theme && c.definition}<span class="comp-sep" aria-hidden="true">·</span>{/if}
                     {#if c.definition}
                       <span class="comp-def">{tr(`composite.defShort.${c.definition}`)}</span>
                     {/if}
@@ -2465,7 +2470,7 @@
   .comp-meta {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.3rem;
   }
   .comp-theme {
     display: inline-flex;

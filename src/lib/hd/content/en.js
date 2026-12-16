@@ -245,7 +245,6 @@ const overrides = {
       'When the two charts are overlaid, the relationship has its own definition and, with it, a type: Human Design says that two people together make *another being*. This composite works as a [{name}](type:{key}).',
       'That type describes the aura and the dynamic of the relationship, but it **has no strategy or authority of its own**: each person keeps making decisions with their own strategy and their own authority.'
     ],
-    definitionTitle: 'Definition of the Pair: {name}',
     // English needs no gloss; empty so the Spanish one isn't merged in.
     definitionGloss: { split: '', 'triple-split': '', 'quad-split': '' },
     definitionIntro:
@@ -257,7 +256,6 @@ const overrides = {
       'triple-split': 'The defined centers form three separate groups: the relationship has several worlds of its own and thrives on movement and on other people.',
       'quad-split': 'The defined centers form four separate groups: a rare combination, very open to whatever comes from outside.'
     },
-    themeTitle: 'Connection Theme: {theme}',
     theme: [
       'The connection theme counts how many of the nine centers are defined when the two people are together, against how many stay open. It reads as a pair: defined and open.',
       'It does not measure compatibility. [Ra Uru Hu](concept:raUruHu) saw a composite\'s open centers as the relationship\'s ways out: that is where the two people go out into the world, get distracted and slip away when things get tense. Reading the theme means looking at how many exits the relationship has and how that shapes it.',
@@ -273,36 +271,29 @@ const overrides = {
       '6-3': 'Better to Be Free',
       '5-4': 'Not a Relationship Anymore'
     },
-    themeCounts: {
-      '9-0': '9 defined centers, 0 undefined',
-      '8-1': '8 defined centers, 1 undefined',
-      '7-2': '7 defined centers, 2 undefined',
-      '6-3': '6 defined centers, 3 undefined',
-      '5-4': '5 defined centers or fewer'
-    },
     themeLines: {
       '9-0': [
-        '**9-0**: all nine centers are defined when the two people are together. No center is left open, so the relationship has no way out to the world: it runs as a closed circuit, intense, complete and self-sufficient, with very little room for anyone else. It can feel like a deep bond or like being shut in.',
-        '[Ra Uru Hu](concept:raUruHu) called it "Nowhere to Go". He did not mean a relationship nobody can leave, but its mechanics: with no open centers there is no window for the two people to go out into the world together, and none for tension to escape through. Whatever happens stays inside.',
+        '**9 Defined Centers, 0 Undefined**: when the two people are together no center is left open, so the relationship has no way out to the world: it runs as a closed circuit, intense, complete and self-sufficient, with very little room for anyone else. It can feel like a deep bond or like being shut in.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Nowhere to Go"**. He did not mean a relationship nobody can leave, but its mechanics: with no open centers there is no window for the two people to go out into the world together, and none for tension to escape through. Whatever happens stays inside.',
         'So what brings air here is stepping apart now and then: time alone for each person, outside the other\'s aura, to feel their own chart again.'
       ],
       '8-1': [
-        '**8-1**: a single center stays open, and it is the only window the two people go out through together: to see people, share hobbies, enjoy themselves. With just one exit they take it together, and the open center shows where that shared curiosity comes in.',
-        '[Ra Uru Hu](concept:raUruHu) called it "Have Some Fun". He did not mean a light or unserious relationship, but that its task is not working on the relationship: with a single shared exit there is little to negotiate, and what feeds it is learning to enjoy themselves together through that window.'
+        '**8 Defined Centers, 1 Undefined**: that single open center is the only window the two people go out through together: to see people, share hobbies, enjoy themselves. With just one exit they take it together, and the open center shows where that shared curiosity comes in.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Have Some Fun"**. He did not mean a light or unserious relationship, but that its task is not working on the relationship: with a single shared exit there is little to negotiate, and what feeds it is learning to enjoy themselves together through that window.'
       ],
       '7-2': [
-        '**7-2**: two open centers. There is plenty of common ground, but also two different windows to the outside, and each person can head off through one: one toward their own interests, the other toward theirs.',
-        '[Ra Uru Hu](concept:raUruHu) called it "Work to Do". He did not mean a job, nor that the relationship is a burden, but that with two exits it takes attention not to drift apart. Without awareness, when things get tense each person escapes through their own ("I have to work", "I\'m meeting friends").',
+        '**7 Defined Centers, 2 Undefined**: there is plenty of common ground, but also two different windows to the outside, and each person can head off through one: one toward their own interests, the other toward theirs.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Work to Do"**. He did not mean a job, nor that the relationship is a burden, but that with two exits it takes attention not to drift apart. Without awareness, when things get tense each person escapes through their own ("I have to work", "I\'m meeting friends").',
         'With understanding, those different interests stop pulling them apart and become air: each person brings back to the relationship what they find outside.'
       ],
       '6-3': [
-        '**6-3**: three open centers. A lot of space and many possible exits, so it is hard to pay attention to each other all the time: there is always something outside pulling at each person.',
-        '[Ra Uru Hu](concept:raUruHu) called it "Better to Be Free". He did not mean the relationship fails or should end, but that its healthy form is freedom: two people with lives of their own who meet for what the meeting is worth, without trying to hold on to each other.',
+        '**6 Defined Centers, 3 Undefined**: a lot of space and many possible exits, so it is hard to pay attention to each other all the time: there is always something outside pulling at each person.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Better to Be Free"**. He did not mean the relationship fails or should end, but that its healthy form is freedom: two people with lives of their own who meet for what the meeting is worth, without trying to hold on to each other.',
         'For someone who wants constant closeness it can feel distant; for someone who needs space, it is exactly what lets them breathe.'
       ],
       '5-4': [
-        '**5-4**: five centers or fewer defined together. There is little mechanical glue and many exits: different interests, values and rhythms, and a lot of each person on their own.',
-        '[Ra Uru Hu](concept:raUruHu) called it "Not a Relationship Anymore". It is not a verdict on how much they care, but a mechanical description: with so many open centers, what holds the two people together is not the composite but what they choose to share. It tends to be a lighter connection, a friendship or a passing one.',
+        '**5 Defined Centers or Fewer**: there is little mechanical glue and many exits: different interests, values and rhythms, and a lot of each person on their own.',
+        '[Ra Uru Hu](concept:raUruHu) called it **"Not a Relationship Anymore"**. It is not a verdict on how much they care, but a mechanical description: with so many open centers, what holds the two people together is not the composite but what they choose to share. It tends to be a lighter connection, a friendship or a passing one.',
         'With mutual understanding it can also feel very alive and always new, precisely because nothing comes ready-made.'
       ]
     },

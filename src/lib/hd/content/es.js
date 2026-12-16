@@ -3009,7 +3009,6 @@ export default {
       'Al superponer las dos cartas, la relación tiene su propia definición y, con ella, un tipo: en Diseño Humano se dice que dos personas juntas forman *otro ser*. Esta compuesta funciona como un [{name}](type:{key}).',
       'Ese tipo describe el aura y la dinámica de la relación, pero **no tiene estrategia ni autoridad propias**: cada persona sigue tomando sus decisiones con su propia estrategia y su propia autoridad.'
     ],
-    definitionTitle: 'Definición compuesta: {name}',
     // Spanish gloss of the anglicism, in the drawer title only (author, 2026-12-16).
     definitionGloss: { split: 'partida en dos', 'triple-split': 'partida en tres', 'quad-split': 'partida en cuatro' },
     definitionIntro:
@@ -3021,7 +3020,6 @@ export default {
       'triple-split': 'Los centros definidos forman tres grupos separados: la relación tiene varios mundos propios y se nutre de mucho movimiento y de otras personas.',
       'quad-split': 'Los centros definidos forman cuatro grupos separados: una combinación poco frecuente, muy abierta a lo que llega de fuera.'
     },
-    themeTitle: 'Tema de conexión: {theme}',
     theme: [
       'El tema de conexión cuenta cuántos de los nueve centros quedan definidos cuando las dos personas están juntas, frente a cuántos siguen abiertos. Se lee como un par: definidos y abiertos.',
       'No mide la compatibilidad. [Ra Uru Hu](concept:raUruHu) veía los centros abiertos de una compuesta como las vías de salida de la relación: por ahí las dos personas salen al mundo, se distraen y se escapan cuando hay tensión. Leer el tema es mirar cuántas salidas tiene la relación y cómo eso la marca.',
@@ -3041,37 +3039,29 @@ export default {
       '6-3': 'Mejor ser libres',
       '5-4': 'Ya no es una relación'
     },
-    // What the five-theme list shows next to each key.
-    themeCounts: {
-      '9-0': '9 centros definidos, 0 indefinidos',
-      '8-1': '8 centros definidos, 1 indefinido',
-      '7-2': '7 centros definidos, 2 indefinidos',
-      '6-3': '6 centros definidos, 3 indefinidos',
-      '5-4': '5 centros definidos o menos'
-    },
     themeLines: {
       '9-0': [
-        '**9-0**: los nueve centros quedan definidos cuando las dos personas están juntas. No queda ningún centro abierto, así que la relación no tiene ninguna vía de salida hacia fuera: funciona como un circuito cerrado, intenso, completo y autosuficiente, con muy poco hueco para nadie más. Puede vivirse como una unión profunda o como un encierro.',
-        '[Ra Uru Hu](concept:raUruHu) lo llamó «No hay por dónde salir». No hablaba de una relación de la que sea imposible marcharse, sino de su mecánica: sin centros abiertos no hay ninguna ventana por la que las dos personas salgan juntas al mundo ni por la que se vaya la tensión. Todo lo que pasa se queda dentro.',
+        '**9 centros definidos, 0 indefinidos**: cuando las dos personas están juntas no queda ningún centro abierto, así que la relación no tiene ninguna vía de salida hacia fuera: funciona como un circuito cerrado, intenso, completo y autosuficiente, con muy poco hueco para nadie más. Puede vivirse como una unión profunda o como un encierro.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«No hay por dónde salir»**. No hablaba de una relación de la que sea imposible marcharse, sino de su mecánica: sin centros abiertos no hay ninguna ventana por la que las dos personas salgan juntas al mundo ni por la que se vaya la tensión. Todo lo que pasa se queda dentro.',
         'Por eso aquí lo que da aire es separarse un rato de vez en cuando: tiempo a solas de cada persona, fuera del aura de la otra, para volver a sentir su propia carta.'
       ],
       '8-1': [
-        '**8-1**: un solo centro queda abierto, y es la única ventana por la que las dos personas salen juntas al mundo: a ver gente, a compartir aficiones, a disfrutar. Como solo hay una salida, la recorren juntas, y el centro abierto dice por dónde llega esa curiosidad compartida.',
-        '[Ra Uru Hu](concept:raUruHu) lo llamó «A pasarlo bien». No quería decir que sea una relación ligera o poco seria, sino que su tarea no es trabajarse la relación: con una sola salida común hay poco que negociar, y lo que la alimenta es aprender a divertirse juntas por esa ventana.'
+        '**8 centros definidos, 1 indefinido**: ese único centro abierto es la única ventana por la que las dos personas salen juntas al mundo: a ver gente, a compartir aficiones, a disfrutar. Como solo hay una salida, la recorren juntas, y el centro abierto dice por dónde llega esa curiosidad compartida.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«A pasarlo bien»**. No quería decir que sea una relación ligera o poco seria, sino que su tarea no es trabajarse la relación: con una sola salida común hay poco que negociar, y lo que la alimenta es aprender a divertirse juntas por esa ventana.'
       ],
       '7-2': [
-        '**7-2**: dos centros abiertos. Hay mucha base común, pero también dos ventanas distintas hacia fuera, y cada persona puede tirar por una: una hacia sus intereses y la otra hacia los suyos.',
-        '[Ra Uru Hu](concept:raUruHu) lo llamó «Trabajo por hacer». No se refería al trabajo profesional ni a que la relación sea una carga, sino a que con dos salidas hace falta atención para no separarse. Sin conciencia, cuando hay tensión cada persona se escapa por la suya («tengo que trabajar», «he quedado»).',
+        '**7 centros definidos, 2 indefinidos**: hay mucha base común, pero también dos ventanas distintas hacia fuera, y cada persona puede tirar por una: una hacia sus intereses y la otra hacia los suyos.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«Trabajo por hacer»**. No se refería al trabajo profesional ni a que la relación sea una carga, sino a que con dos salidas hace falta atención para no separarse. Sin conciencia, cuando hay tensión cada persona se escapa por la suya («tengo que trabajar», «he quedado»).',
         'Con comprensión, esos intereses distintos dejan de alejar y se convierten en aire: cada persona trae a la relación lo que encuentra fuera.'
       ],
       '6-3': [
-        '**6-3**: tres centros abiertos. Mucho espacio y muchas salidas posibles, así que cuesta prestarse atención todo el tiempo: siempre hay algo fuera que tira de cada persona.',
-        '[Ra Uru Hu](concept:raUruHu) lo llamó «Mejor ser libres». No quería decir que la relación no funcione ni que haya que dejarla, sino que su forma sana es la libertad: dos personas con su propia vida que se encuentran por lo que vale ese encuentro, sin intentar retenerse.',
+        '**6 centros definidos, 3 indefinidos**: mucho espacio y muchas salidas posibles, así que cuesta prestarse atención todo el tiempo: siempre hay algo fuera que tira de cada persona.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«Mejor ser libres»**. No quería decir que la relación no funcione ni que haya que dejarla, sino que su forma sana es la libertad: dos personas con su propia vida que se encuentran por lo que vale ese encuentro, sin intentar retenerse.',
         'Para quien busca fusión constante puede sentirse distante; para quien necesita espacio, es justo lo que le deja respirar.'
       ],
       '5-4': [
-        '**5-4**: cinco centros definidos juntas, o menos. Hay poco «pegamento» mecánico y muchas salidas: intereses, valores y ritmos distintos, y mucho de cada persona por su lado.',
-        '[Ra Uru Hu](concept:raUruHu) lo llamó «Ya no es una relación». No es un juicio sobre el cariño ni una sentencia, sino una descripción mecánica: con tantos centros abiertos, lo que une a las dos personas no lo sostiene la compuesta, sino lo que ellas eligen compartir. Suele ser una conexión más ligera, de amistad o de paso.',
+        '**5 centros definidos o menos**: hay poco «pegamento» mecánico y muchas salidas: intereses, valores y ritmos distintos, y mucho de cada persona por su lado.',
+        '[Ra Uru Hu](concept:raUruHu) lo llamó **«Ya no es una relación»**. No es un juicio sobre el cariño ni una sentencia, sino una descripción mecánica: con tantos centros abiertos, lo que une a las dos personas no lo sostiene la compuesta, sino lo que ellas eligen compartir. Suele ser una conexión más ligera, de amistad o de paso.',
         'Con comprensión mutua también puede sentirse muy viva y siempre por descubrir, precisamente porque nada viene dado.'
       ]
     },

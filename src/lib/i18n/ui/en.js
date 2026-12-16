@@ -148,11 +148,11 @@ export default {
     empty: 'No composite charts yet. Create one from two of your saved charts.',
     noMatches: 'No composites match your search.',
     defShort: {
-      'no-definition': 'No Def.',
-      single: 'Single Def.',
-      split: 'Split Def.',
-      'triple-split': 'Triple Split Def.',
-      'quad-split': 'Quadruple Split Def.'
+      'no-definition': 'No Definition',
+      single: 'Single Definition',
+      split: 'Split Definition',
+      'triple-split': 'Triple Split Definition',
+      'quad-split': 'Quadruple Split Definition'
     },
     themeTip: 'Connection theme: {defined} centers defined together, {open} open',
     newTitle: 'New Composite Chart',
