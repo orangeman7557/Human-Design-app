@@ -61,7 +61,7 @@ export function getReportShell(lang = getLocale()) {
  * @param {any} chart
  * @returns {string[][]}
  */
-function definitionGroups(chart) {
+export function definitionGroups(chart) {
   const defined = chart?.definedCenters ?? [];
   const set = new Set(defined);
   if (set.size === 0) return [];

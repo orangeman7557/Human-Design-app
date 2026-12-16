@@ -17,7 +17,8 @@
   import { computeChart } from '$lib/hd/chart.js';
   import { computeComposite, compositeTitle } from '$lib/hd/composite.js';
   import CompositeNames from '$lib/components/CompositeNames.svelte';
-  import { buildCompositeUrl, decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
+  import { decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
+  import { buildShortCompositeUrl, decodeShort, parseShortPath } from '$lib/hd/short-link.js';
   import { CENTERS, PLANETS, CENTER_BY_GATE, CHANNELS } from '$lib/hd/constants.js';
   import {
     getElementInfo,
@@ -82,13 +83,30 @@
   const ctx = $derived(comp ? { k: comp, A: chartA, B: chartB, na, nb } : null);
   // The composite's own link, appended to "with this chart" prompts so the AI
   // can read the full computed data (piece 8).
-  const shareUrl = $derived(record && typeof location !== 'undefined' ? buildCompositeUrl($state.snapshot(record), location.origin, lang) : null);
+  const shareUrl = $derived(record && typeof location !== 'undefined' ? buildShortCompositeUrl($state.snapshot(record), location.origin, lang) : null);
 
   onMount(async () => {
     try {
       const params = new URLSearchParams(location.search);
       let rec = null;
-      if (hasCompositeParams(params)) {
+      // Short link (/<lang>/c/<code>, 2026-12-16) or the older query string.
+      const short = parseShortPath(location.pathname);
+      if (short?.kind === 'c') {
+        const pair = decodeShort(short.code, 2);
+        const person = (/** @type {any} */ b) => {
+          const { name, ...birth } = b;
+          return { first: (name ?? '').trim() || '?', last: '', birth };
+        };
+        rec = pair ? { name: '', a: person(pair[0]), b: person(pair[1]) } : null;
+        if (rec) {
+          fromLink = true;
+          const existing = await findComposite(rec.a.birth, rec.b.birth).catch(() => null);
+          if (existing) savedId = existing.id ?? null;
+        } else {
+          error = tr('composite.noData');
+          return;
+        }
+      } else if (hasCompositeParams(params)) {
         rec = decodeComposite(params);
         if (rec) {
           fromLink = true;
@@ -427,7 +445,7 @@
     persistSession();
     // A composite opened from a link keeps its address in step, so a reload
     // shows the edited names and order.
-    if (fromLink) replaceState(buildCompositeUrl($state.snapshot(record), location.origin, lang), {});
+    if (fromLink) replaceState(buildShortCompositeUrl($state.snapshot(record), location.origin, lang), {});
     if (savedId) await updateCompositeNames(savedId, { a, b, swap });
   }
   function persistSession() {
@@ -514,7 +532,7 @@
       }
     }
     track('sharelink');
-    const url = buildCompositeUrl($state.snapshot(record), location.origin, lang);
+    const url = buildShortCompositeUrl($state.snapshot(record), location.origin, lang);
     try {
       if (navigator.share) await navigator.share({ title: tr('composite.shareSheetTitle'), url });
       else if (navigator.clipboard?.writeText) {
@@ -1799,10 +1817,6 @@
     cursor: pointer;
     font-size: 1rem;
   }
-  .pf.a .fl b { color: var(--comp-a); }
-  .pf.b .fl b { color: var(--comp-b); }
-  .pf.a .fi:focus { border-color: var(--comp-a); }
-  .pf.b .fi:focus { border-color: var(--comp-b); }
   .mfoot {
     display: flex;
     justify-content: flex-end;

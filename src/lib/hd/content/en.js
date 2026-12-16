@@ -169,6 +169,7 @@ const overrides = {
       gate: 'what gates are',
       activation: 'what planetary activations are',
       iching: 'what the I Ching is and how it relates to Human Design',
+      raUruHu: 'who Ra Uru Hu was and how Human Design began with him',
       quarter: 'what the quarters of the mandala are and their role in the incarnation crosses',
       signal:
         'what the alignment signal and the misalignment signal of each type are (the signature and the not-self theme)',

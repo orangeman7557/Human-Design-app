@@ -2467,9 +2467,6 @@
     align-items: center;
     gap: 0.7rem;
   }
-  .comp-meta .chart-type {
-    font-size: inherit;
-  }
   .comp-theme {
     display: inline-flex;
     align-items: center;

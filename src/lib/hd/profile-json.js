@@ -10,6 +10,8 @@
 
 import { CENTERS } from './constants.js';
 import {
+  definitionGroups,
+  definitionBridges,
   getDisplayLabels,
   getCrossName,
   getChannelName,
@@ -32,6 +34,32 @@ function sideActivations(side) {
     if (a) out[planet] = { gate: a.gate, line: a.line };
   }
   return out;
+}
+
+/**
+ * A split definition's groups of connected centres and the gates that would
+ * join them (HD-D, added to the JSON on 2026-12-16 at an AI reader's request).
+ * Shared with the composite JSON, which reads the pair's definition the same way.
+ * @param {any} chart  anything with definedCenters / activeChannels / activeGates
+ * @param {string} lang
+ */
+export function definitionParts(chart, lang) {
+  const L = getDisplayLabels(lang);
+  const groups = definitionGroups(chart);
+  const bridges = definitionBridges(chart);
+  return {
+    definitionGroups: groups.map((g) => ({ centers: g, labels: g.map((c) => L.center?.[c] ?? c) })),
+    ...(bridges.length
+      ? {
+          // Each gate this chart lacks that would complete a channel between
+          // two groups, joining them (e.g. gate 20 with 10 or 57).
+          definitionBridges: bridges.map(({ gate, channels }) => ({
+            gate,
+            channels: channels.map(([a, b]) => ({ gates: [a, b], name: getChannelName(a, b, lang) }))
+          }))
+        }
+      : {})
+  };
 }
 
 /**
@@ -70,6 +98,7 @@ export function buildProfileJson(chart, birth, lang = getLocale()) {
     profile: chart.profile,
     definition: chart.definition,
     definitionLabel: L.definition?.[chart.definition] ?? chart.definition,
+    ...definitionParts(chart, lang),
     definedCenters: defined,
     definedCentersLabels: defined.map((c) => L.center?.[c] ?? c),
     openCenters: open,

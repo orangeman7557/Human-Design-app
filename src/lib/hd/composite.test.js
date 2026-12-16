@@ -137,4 +137,28 @@ describe('composite JSON for AI (piece 8)', () => {
     expect(j.together.centers).toHaveLength(9);
     expect(JSON.parse(JSON.stringify(j))).toEqual(j);
   });
+  it('says who brings each gate, by name, and carries the definition parts (2026-12-16)', () => {
+    const birth = (d, t, la, lo) => ({ date: d, time: t, timezone: 'Europe/Madrid', latitude: la, longitude: lo });
+    const rec = {
+      name: 'José + María',
+      a: { first: 'José', last: '', birth: birth('1984-03-13', '09:30', 40.4168, -3.7038) },
+      b: { first: 'María', last: '', birth: birth('1987-08-22', '18:15', 41.3874, 2.1686) }
+    };
+    const j = buildCompositeJson(rec, A, B, C, 'es');
+    const comp = j.together.channels.find((c) => c.gates.join('-') === '5-15');
+    expect(comp.who).toMatch(/^María tiene el canal completo; José solo tiene la puerta (5|15)\.$/);
+    const shared = comp.gateOwners.find((g) => g.owner === 'both');
+    expect(comp.who).toContain(`la puerta ${shared.gate}.`);
+    for (const c of j.together.channels.filter((c) => c.connection === 'electromagnetic')) {
+      expect(c.who).toMatch(/^José pone la puerta \d+ y María la \d+\.$/);
+      const a = c.gateOwners.find((g) => g.owner === 'a').gate;
+      expect(c.who).toContain(`José pone la puerta ${a} `);
+    }
+    expect(j.together.centers.some((c) => c.stateLabel === 'definido por José' || c.stateLabel === 'definido por María')).toBe(true);
+    // The author's chart is split (G + Spleen | Throat + Solar Plexus): two
+    // groups and the bridge gates 20, 8 and 48.
+    expect(j.people.a.definitionGroups).toHaveLength(2);
+    expect(j.people.a.definitionBridges.map((b) => b.gate)).toEqual([20, 8, 48]);
+    expect(j.together.definitionGroups.length).toBeGreaterThan(0);
+  });
 });

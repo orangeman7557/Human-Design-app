@@ -2931,6 +2931,7 @@ export default {
       gate: 'qué son las puertas',
       activation: 'qué son las activaciones planetarias',
       iching: 'qué es el I Ching y cómo se relaciona con el Diseño Humano',
+      raUruHu: 'quién fue Ra Uru Hu y cómo dio origen al Diseño Humano',
       quarter: 'qué son los cuartos del mandala y qué papel tienen en las cruces de encarnación',
       signal:
         'qué son la señal de alineamiento y la señal de desalineamiento de cada tipo (la firma y el tema del no-yo)',

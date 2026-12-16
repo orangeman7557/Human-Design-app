@@ -15,7 +15,10 @@
 //                          JS). For a programmatic client following a shared
 //                          link (an AI, a script), serve the full computed
 //                          profile as JSON instead — see the request-kind
-//                          helpers below (aug 2026).
+//                          helpers below (aug 2026). Same for /<lang>/composite
+//                          and, since 2026-12-16, the short /<lang>/i/<code>
+//                          and /<lang>/c/<code> links, whose `.json` variant
+//                          always answers with the raw JSON.
 //   4. any /<lang>/…     → set <html lang> to the page's language.
 //
 // The JSON path decodes the share params and computes the chart edge-side, so
@@ -32,6 +35,7 @@ import { buildProfileJson } from '$lib/hd/profile-json.js';
 import { decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
 import { computeComposite } from '$lib/hd/composite.js';
 import { buildCompositeJson } from '$lib/hd/composite-json.js';
+import { buildShortChartUrl, buildShortCompositeUrl, decodeShort, parseShortPath } from '$lib/hd/short-link.js';
 
 /** Escape a string for use inside an HTML attribute / text node. */
 function esc(s) {
@@ -73,9 +77,8 @@ const OG_COMPOSITE = {
   }
 };
 
-function chartMeta(url, lang, copy = OG) {
+function chartMeta(url, lang, copy = OG, name = '') {
   const s = copy[lang] ?? copy[DEFAULT_LOCALE];
-  const name = (url.searchParams.get('n') || '').trim();
   const T = esc(s.title(name));
   const D = esc(s.desc);
   const U = esc(`${url.origin}${url.pathname}${url.search}`);
@@ -121,16 +124,18 @@ function wantsJsonOnly(req) {
   return accept.includes('application/json') && !accept.includes('text/html');
 }
 
-/** Compute the shared chart's profile object, or null if the params don't
- *  decode to a valid birth. */
-async function chartProfile(url, lang) {
-  const birth = decodeBirth(url.searchParams);
+/** The shared chart's profile plus the short `.json` address of the same
+ *  chart, or null if the link doesn't decode to a valid birth. */
+async function chartProfile(birth, url, lang) {
   if (!birth) return null;
   // Never let a bad link take the page down: without a profile the route still
   // serves the normal shell, and the client shows its own "invalid link" state.
   try {
     const chart = await computeChart(birth);
-    return buildProfileJson(chart, birth, lang);
+    return {
+      profile: buildProfileJson(chart, birth, lang),
+      jsonUrl: `${buildShortChartUrl(birth, url.origin, lang)}.json`
+    };
   } catch {
     return null;
   }
@@ -138,15 +143,39 @@ async function chartProfile(url, lang) {
 
 /** Compute a shared composite (two charts + the overlay) as JSON, or null.
  *  Measured 2026-12-09: ~1.3 ms warm in V8, about twice one chart. */
-async function compositeProfile(url, lang) {
-  const rec = decodeComposite(url.searchParams);
+async function compositeProfile(rec, url, lang) {
   if (!rec) return null;
   try {
     const [a, b] = await Promise.all([computeChart(rec.a.birth), computeChart(rec.b.birth)]);
-    return buildCompositeJson(rec, a, b, computeComposite(a, b), lang);
+    return {
+      profile: buildCompositeJson(rec, a, b, computeComposite(a, b), lang),
+      jsonUrl: `${buildShortCompositeUrl(rec, url.origin, lang)}.json`
+    };
   } catch {
     return null;
   }
+}
+
+/** A short composite code back into a composite record, or null. */
+function shortComposite(code) {
+  const pair = decodeShort(code, 2);
+  if (!pair) return null;
+  const person = ({ name, ...birth }) => ({ first: (name ?? '').trim() || '?', last: '', birth });
+  const a = person(pair[0]);
+  const b = person(pair[1]);
+  return { name: `${a.first} + ${b.first}`, a, b };
+}
+
+/** The raw JSON answer (explicit JSON request or a `.json` address). */
+function jsonResponse(profile) {
+  return new Response(JSON.stringify(profile, null, 2), {
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'public, max-age=3600',
+      'access-control-allow-origin': '*',
+      'x-robots-tag': NOINDEX
+    }
+  });
 }
 
 /** Escape text for safe embedding inside a <pre> / HTML text node. Escaping `<`
@@ -155,47 +184,81 @@ function escHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 }
 
+// Fallback copy per language (the individual block used to be Spanish only).
+const FB = {
+  es: {
+    chartH1: 'Carta de Diseño Humano',
+    compH1: 'Carta compuesta de Diseño Humano',
+    strategy: 'Estrategia', authority: 'Autoridad', profile: 'Perfil', definition: 'Definición', birth: 'Nacimiento',
+    together: 'Juntas', theme: 'tema', channels: 'canales',
+    fullChart: 'Perfil completo calculado (JSON):',
+    fullComp: 'Compuesta completa calculada (JSON):',
+    jsonAt: 'Los mismos datos, solo en JSON:'
+  },
+  en: {
+    chartH1: 'Human Design Chart',
+    compH1: 'Human Design Composite Chart',
+    strategy: 'Strategy', authority: 'Authority', profile: 'Profile', definition: 'Definition', birth: 'Birth',
+    together: 'Together', theme: 'theme', channels: 'channels',
+    fullChart: 'Full computed profile (JSON):',
+    fullComp: 'Full computed composite (JSON):',
+    jsonAt: 'The same data, JSON only:'
+  }
+};
+
+const fbCopy = (lang) => FB[lang] ?? FB.en;
+
+/** The `.json` address line, as a plain link an AI can follow. */
+function jsonLine(F, jsonUrl) {
+  const u = escHtml(jsonUrl).replace(/"/g, '&quot;');
+  return `<p>${F.jsonAt} <a href="${u}">${escHtml(jsonUrl)}</a></p>`;
+}
+
+const REMOVE_FALLBACK =
+  `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e)e.parentNode.removeChild(e);})();<\/script>`;
+
 /** The body fallback block: a human-readable summary + the full JSON, plus an
  *  inline script that removes it immediately so JS clients never see it. */
-function fallbackBlock(profile) {
+function fallbackBlock({ profile, jsonUrl }) {
+  const F = fbCopy(profile.language);
   const b = profile.birth || {};
   const name = b.name ? `${b.name} — ` : '';
   const summary =
     `${escHtml(name)}${escHtml(profile.typeLabel)}. ` +
-    `Estrategia: ${escHtml(profile.strategyLabel)}. Autoridad: ${escHtml(profile.authorityLabel)}. ` +
-    `Perfil: ${escHtml(profile.profile)}. Definición: ${escHtml(profile.definitionLabel)}. ` +
-    `Nacimiento: ${escHtml(b.date ?? '')} ${escHtml(b.time ?? '')} · ${escHtml(b.place ?? '')}.`;
+    `${F.strategy}: ${escHtml(profile.strategyLabel)}. ${F.authority}: ${escHtml(profile.authorityLabel)}. ` +
+    `${F.profile}: ${escHtml(profile.profile)}. ${F.definition}: ${escHtml(profile.definitionLabel)}. ` +
+    `${F.birth}: ${escHtml(b.date ?? '')} ${escHtml(b.time ?? '')} · ${escHtml(b.place ?? '')}.`;
   const json = escHtml(JSON.stringify(profile, null, 2));
   return (
     `<div id="hd-share-fallback">` +
-    `<h1>Carta de Human Design</h1>` +
+    `<h1>${F.chartH1}</h1>` +
     `<p>${summary}</p>` +
-    `<p>Perfil completo calculado (JSON):</p>` +
+    jsonLine(F, jsonUrl) +
+    `<p>${F.fullChart}</p>` +
     `<pre>${json}</pre>` +
     `</div>` +
-    `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e)e.parentNode.removeChild(e);})();<\/script>`
+    REMOVE_FALLBACK
   );
 }
 
 /** Composite version of the fallback block: one line per person, one for the
  *  pair, then the full JSON. Removed at once for JS clients, like the other. */
-function compositeFallbackBlock(k) {
-  const es = k.language === 'es';
+function compositeFallbackBlock({ profile: k, jsonUrl }) {
+  const F = fbCopy(k.language);
   const who = (p) =>
-    `${escHtml(p.birth?.name ?? '')}: ${escHtml(p.typeLabel)}, ${escHtml(p.authorityLabel)}, ${escHtml(p.profile)}.`;
+    `${escHtml(p.birth?.name ?? '')}: ${escHtml(p.typeLabel)}, ${escHtml(p.authorityLabel)}, ${escHtml(p.profile)}, ${escHtml(p.definitionLabel)}.`;
   const t = k.together;
-  const pair = es
-    ? `Juntas: ${escHtml(t.typeLabel)}, ${escHtml(t.definitionLabel)}, tema ${escHtml(t.theme)}, ${t.channels.length} canales.`
-    : `Together: ${escHtml(t.typeLabel)}, ${escHtml(t.definitionLabel)}, theme ${escHtml(t.theme)}, ${t.channels.length} channels.`;
+  const pair = `${F.together}: ${escHtml(t.typeLabel)}, ${escHtml(t.definitionLabel)}, ${F.theme} ${escHtml(t.theme)}, ${t.channels.length} ${F.channels}.`;
   const json = escHtml(JSON.stringify(k, null, 2));
   return (
     `<div id="hd-share-fallback">` +
-    `<h1>${es ? 'Carta compuesta de Human Design' : 'Human Design Composite Chart'}</h1>` +
+    `<h1>${F.compH1}</h1>` +
     `<p>${who(k.people.a)}<br>${who(k.people.b)}<br>${pair}</p>` +
-    `<p>${es ? 'Compuesta completa calculada (JSON):' : 'Full computed composite (JSON):'}</p>` +
+    jsonLine(F, jsonUrl) +
+    `<p>${F.fullComp}</p>` +
     `<pre>${json}</pre>` +
     `</div>` +
-    `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e)e.parentNode.removeChild(e);})();<\/script>`
+    REMOVE_FALLBACK
   );
 }
 
@@ -300,54 +363,40 @@ async function handleRequest({ event, resolve }) {
 
   const lang = langOf(path);
 
-  // 3. Per-chart share link (client-rendered route). Compute the profile once
-  //    and either return it as raw JSON (explicit JSON request) or embed it in
-  //    the page as a non-JS fallback — no client detection (see the note above).
-  if (lang && path === `/${lang}/chart`) {
-    const profile =
-      !building && hasShareParams(url.searchParams) ? await chartProfile(url, lang) : null;
-
-    // 3a. A client that explicitly wants JSON only → give it the raw profile.
-    if (profile && wantsJsonOnly(event.request)) {
-      return new Response(JSON.stringify(profile, null, 2), {
-        headers: {
-          'content-type': 'application/json; charset=utf-8',
-          'cache-control': 'public, max-age=3600',
-          'access-control-allow-origin': '*',
-          'x-robots-tag': NOINDEX
-        }
-      });
+  // 3. Shared links. Three addresses carry a chart, all answered the same way:
+  //    the short `/<lang>/i/<code>` and `/<lang>/c/<code>` (2026-12-16; the
+  //    universal reroute hook sends them to the chart and composite pages) and
+  //    the older `/<lang>/chart?…` and `/<lang>/composite?…`. Compute the data
+  //    once, then either return it as raw JSON (a `.json` address, or an
+  //    explicit JSON request) or embed it in the page as a non-JS fallback —
+  //    no client detection (see the note above).
+  const short = lang && !building ? parseShortPath(path) : null;
+  const isChart = short ? short.kind === 'i' : lang && path === `/${lang}/chart`;
+  const isComposite = short ? short.kind === 'c' : lang && path === `/${lang}/composite`;
+  if (lang && (isChart || isComposite)) {
+    let data = null;
+    if (!building) {
+      if (isChart) {
+        const birth = short ? (decodeShort(short.code, 1)?.[0] ?? null) : hasShareParams(url.searchParams) ? decodeBirth(url.searchParams) : null;
+        data = await chartProfile(birth, url, lang);
+      } else {
+        const rec = short ? shortComposite(short.code) : hasCompositeParams(url.searchParams) ? decodeComposite(url.searchParams) : null;
+        data = await compositeProfile(rec, url, lang);
+      }
     }
 
-    // 3b. Everyone else → the page with chart-specific OG, plus the embedded
-    //     profile fallback (stripped by JS clients, read by non-JS ones).
-    const meta = chartMeta(url, lang);
-    const fallback = profile ? fallbackBlock(profile) : '';
-    const page = await resolve(event, {
-      transformPageChunk: ({ html }) =>
-        setHtmlLang(html.replace('<!--%og%-->', meta).replace('<!--%fallback%-->', fallback), lang)
-    });
-    page.headers.set('x-robots-tag', NOINDEX);
-    return page;
-  }
-
-  // 3c. Composite share link: same scheme as 3a/3b (raw JSON on request,
-  //     embedded fallback otherwise), with fixed OG copy, never indexed.
-  if (lang && path === `/${lang}/composite`) {
-    const profile =
-      !building && hasCompositeParams(url.searchParams) ? await compositeProfile(url, lang) : null;
-    if (profile && wantsJsonOnly(event.request)) {
-      return new Response(JSON.stringify(profile, null, 2), {
-        headers: {
-          'content-type': 'application/json; charset=utf-8',
-          'cache-control': 'public, max-age=3600',
-          'access-control-allow-origin': '*',
-          'x-robots-tag': NOINDEX
-        }
-      });
+    if (short?.json) {
+      if (!data) return new Response('Not found', { status: 404, headers: { 'x-robots-tag': NOINDEX } });
+      return jsonResponse(data.profile);
     }
-    const meta = chartMeta(url, lang, OG_COMPOSITE);
-    const fallback = profile ? compositeFallbackBlock(profile) : '';
+    if (data && wantsJsonOnly(event.request)) return jsonResponse(data.profile);
+
+    // Everyone else → the page with chart-specific OG (a composite keeps fixed
+    // copy, never the two names), plus the embedded fallback.
+    const meta = isChart
+      ? chartMeta(url, lang, OG, (data?.profile.birth?.name ?? url.searchParams.get('n') ?? '').trim())
+      : chartMeta(url, lang, OG_COMPOSITE);
+    const fallback = data ? (isChart ? fallbackBlock(data) : compositeFallbackBlock(data)) : '';
     const page = await resolve(event, {
       transformPageChunk: ({ html }) =>
         setHtmlLang(html.replace('<!--%og%-->', meta).replace('<!--%fallback%-->', fallback), lang)
