@@ -62,17 +62,18 @@ const OG = {
 
 const OG_LOCALE = { en: 'en_US', es: 'es_ES' };
 
-// Composite share preview (Fase 8): a fixed title, never the two names — the
-// link carries both births, and the preview shouldn't spell out who they are.
+// Composite share preview (Fase 8): «A + B · Composite Chart», with the two
+// first names the link already carries (author, 2026-12-16: the individual
+// preview names its person, so the composite should too).
 const OG_COMPOSITE = {
   en: {
     site: 'Human Design Chart',
-    title: () => 'Composite Chart · HDchart.app',
+    title: (name) => (name ? `${name} · Composite Chart` : 'Composite Chart · HDchart.app'),
     desc: 'Two Human Design charts overlaid: the type, definition and channels the pair makes together.'
   },
   es: {
     site: 'Human Design Chart',
-    title: () => 'Carta compuesta · HDchart.app',
+    title: (name) => (name ? `${name} · Carta compuesta` : 'Carta compuesta · HDchart.app'),
     desc: 'Dos cartas de Diseño Humano superpuestas: el tipo, la definición y los canales que forman juntas.'
   }
 };
@@ -391,11 +392,10 @@ async function handleRequest({ event, resolve }) {
     }
     if (data && wantsJsonOnly(event.request)) return jsonResponse(data.profile);
 
-    // Everyone else → the page with chart-specific OG (a composite keeps fixed
-    // copy, never the two names), plus the embedded fallback.
+    // Everyone else → the page with chart-specific OG, plus the embedded fallback.
     const meta = isChart
       ? chartMeta(url, lang, OG, (data?.profile.birth?.name ?? url.searchParams.get('n') ?? '').trim())
-      : chartMeta(url, lang, OG_COMPOSITE);
+      : chartMeta(url, lang, OG_COMPOSITE, (data?.profile.name ?? '').trim());
     const fallback = data ? (isChart ? fallbackBlock(data) : compositeFallbackBlock(data)) : '';
     const page = await resolve(event, {
       transformPageChunk: ({ html }) =>
