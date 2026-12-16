@@ -215,11 +215,15 @@ function jsonLine(F, jsonUrl) {
   return `<p>${F.jsonAt} <a href="${u}">${escHtml(jsonUrl)}</a></p>`;
 }
 
+// JS clients don't remove the block any more (author, 2026-12-17): tools that
+// run the page's JavaScript before reading it (Firecrawl and the like) were
+// left with no data. It is hidden from sight and made inert instead — out of
+// the accessibility tree and the tab order — but stays in the DOM as text.
 const REMOVE_FALLBACK =
-  `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e)e.parentNode.removeChild(e);})();<\/script>`;
+  `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e){e.inert=true;e.setAttribute('aria-hidden','true');e.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';}})();<\/script>`;
 
 /** The body fallback block: a human-readable summary + the full JSON, plus an
- *  inline script that removes it immediately so JS clients never see it. */
+ *  inline script that hides it (but keeps it in the DOM) for JS clients. */
 function fallbackBlock({ profile, jsonUrl }) {
   const F = fbCopy(profile.language);
   const b = profile.birth || {};
@@ -229,7 +233,7 @@ function fallbackBlock({ profile, jsonUrl }) {
     `${F.strategy}: ${escHtml(profile.strategyLabel)}. ${F.authority}: ${escHtml(profile.authorityLabel)}. ` +
     `${F.profile}: ${escHtml(profile.profile)}. ${F.definition}: ${escHtml(profile.definitionLabel)}. ` +
     `${F.birth}: ${escHtml(b.date ?? '')} ${escHtml(b.time ?? '')} · ${escHtml(b.place ?? '')}.`;
-  const json = escHtml(JSON.stringify(profile, null, 2));
+  const json = escHtml(JSON.stringify(profile));
   return (
     `<div id="hd-share-fallback">` +
     `<h1>${F.chartH1}</h1>` +
@@ -243,14 +247,14 @@ function fallbackBlock({ profile, jsonUrl }) {
 }
 
 /** Composite version of the fallback block: one line per person, one for the
- *  pair, then the full JSON. Removed at once for JS clients, like the other. */
+ *  pair, then the full JSON. Hidden for JS clients, like the other. */
 function compositeFallbackBlock({ profile: k, jsonUrl }) {
   const F = fbCopy(k.language);
   const who = (p) =>
     `${escHtml(p.birth?.name ?? '')}: ${escHtml(p.typeLabel)}, ${escHtml(p.authorityLabel)}, ${escHtml(p.profile)}, ${escHtml(p.definitionLabel)}.`;
   const t = k.together;
   const pair = `${F.together}: ${escHtml(t.typeLabel)}, ${escHtml(t.definitionLabel)}, ${F.theme} ${escHtml(t.theme)}, ${t.channels.length} ${F.channels}.`;
-  const json = escHtml(JSON.stringify(k, null, 2));
+  const json = escHtml(JSON.stringify(k));
   return (
     `<div id="hd-share-fallback">` +
     `<h1>${F.compH1}</h1>` +
