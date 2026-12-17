@@ -224,6 +224,22 @@
   const START_HINT_KEY = 'hd:start-hint-done';
   let showStartHint = $state(false);
 
+  // The dismissal is also kept in a server-set cookie (2026-12-17): the hint
+  // kept coming back because browsers can purge localStorage (see
+  // routes/api/pref). Either record is enough to keep it hidden, and an old
+  // localStorage-only dismissal is copied to the cookie on the next visit.
+  const HINT_COOKIE = 'hdp_hint=1';
+  function hintCookieSet() {
+    try {
+      return document.cookie.split('; ').includes(HINT_COOKIE);
+    } catch {
+      return false;
+    }
+  }
+  function saveHintCookie() {
+    fetch('/api/pref?k=hint', { method: 'POST', keepalive: true }).catch(() => {});
+  }
+
   // UX-5 (2026-12-17): "Lo esencial" (open by default) and "Para profundizar"
   // (signals, profile, cross; folded by default) fold, and the reader's choice
   // is remembered for every chart on this device. A chart opened from a shared
@@ -261,8 +277,9 @@
     try {
       localStorage.setItem(START_HINT_KEY, '1');
     } catch {
-      // Private mode / storage disabled: the hint just shows again next time.
+      // Private mode / storage disabled: the cookie below still remembers.
     }
+    if (!hintCookieSet()) saveHintCookie();
   }
   // Its links: `start` opens the report at the top, `handoff` at its AI prompt.
   function onStartHintClick(e) {
@@ -1024,9 +1041,13 @@
 
   onMount(async () => {
     try {
-      showStartHint = localStorage.getItem(START_HINT_KEY) !== '1';
+      const inStorage = localStorage.getItem(START_HINT_KEY) === '1';
+      const inCookie = hintCookieSet();
+      if (inStorage && !inCookie) saveHintCookie();
+      if (inCookie && !inStorage) localStorage.setItem(START_HINT_KEY, '1');
+      showStartHint = !inStorage && !inCookie;
     } catch {
-      showStartHint = false;
+      showStartHint = !hintCookieSet();
     }
     try {
       const seen = localStorage.getItem(REPORT_BADGE_KEY) === '1';
@@ -1290,23 +1311,24 @@
       </p>
     {/if}
 
-    <!-- Newcomer hint (author, 2026-12-10): where to start (the initial report)
-         and how to go further (its AI prompt). On every width; see
-         START_HINT_KEY for when it stops showing. -->
-    {#if showStartHint}
-      <div class="info-hint">
-        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <p onclick={onStartHintClick} onkeydown={onStartHintKeydown}>{#each tr('chart.startHint').split('\n') as line, i}{#if i > 0}{' '}{/if}<span class="hint-line">{@html renderInline(line)}</span>{/each}</p>
-        <div class="hint-foot">
-          <button type="button" class="hint-never" onclick={retireStartHint}>{tr('chart.startHintNever')}</button>
-        </div>
-        <button type="button" class="hint-close" onclick={() => (showStartHint = false)} aria-label={tr('bug.close')}>✕</button>
-      </div>
-    {/if}
 
     <!-- UX-5: the chart in plain words, for someone who knows nothing yet. -->
     {#if essentials && !exportMode}
-      <Essentials label={tr('chart.essentials')} paragraphs={[essentials.type, essentials.authority]} open={essOpen} ontoggle={() => toggleFold('ess')} />
+      <Essentials label={tr('chart.essentials')} paragraphs={[essentials.type, essentials.authority]} open={essOpen} ontoggle={() => toggleFold('ess')}>
+        <!-- Newcomer hint (author, 2026-12-10), inside "Lo esencial" since
+             2026-12-17, under its text and as wide. When it stops showing:
+             see START_HINT_KEY. -->
+        {#if showStartHint}
+          <div class="info-hint no-toggle">
+            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+            <p onclick={onStartHintClick} onkeydown={onStartHintKeydown}>{#each tr('chart.startHint').split('\n') as line, i}{#if i > 0}{' '}{/if}<span class="hint-line">{@html renderInline(line)}</span>{/each}</p>
+            <div class="hint-foot">
+              <button type="button" class="hint-never" onclick={retireStartHint}>{tr('chart.startHintNever')}</button>
+            </div>
+            <button type="button" class="hint-close" onclick={() => (showStartHint = false)} aria-label={tr('bug.close')}>✕</button>
+          </div>
+        {/if}
+      </Essentials>
     {/if}
 
     <div class="graph" bind:this={graphEl}>
@@ -1750,7 +1772,6 @@
             {/if}
           </span>
         </h2>
-        <p class="acts-sub">{@html renderInline(tr('chart.actsSub'))}</p>
         <div class="acts-scroll">
         <table>
           <thead>
@@ -2154,12 +2175,11 @@
      bottom-right one (author, 2026-12-10). */
   .info-hint {
     position: relative;
-    margin: -0.6rem 0 1.4rem;
-    padding: 0.6rem 2rem 0.5rem 0.7rem;
-    border: 1px solid var(--accent-soft);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius);
+    margin-top: 0.85rem;
+    padding: 0.55rem 2rem 0.45rem 0.7rem;
+    border-radius: 8px;
     background: var(--accent-soft);
+    cursor: default;
   }
   .info-hint p {
     margin: 0;
@@ -2427,26 +2447,20 @@
   .deep-head.open .chev {
     transform: rotate(45deg);
   }
+  /* Desktop: its text lines up with the card labels above and below it
+     (card padding + border). */
   .deep-head {
-    margin-top: 0.35rem;
-  }
-  .acts-sub {
-    margin: -0.2rem 0 0.7rem;
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--text-muted);
-  }
-  .acts-sub :global(strong) {
-    font-weight: 500;
-    color: #fff;
-  }
-  .acts-sub :global(strong:nth-of-type(2)) {
-    color: #e84672;
+    margin: 0.35rem 0 0.45rem;
+    padding-left: calc(0.6rem + 1px);
   }
   @media (max-width: 679px) {
+    /* Phones: same type, indent and spacing as the BODYGRAPH title right
+       below it, with equal air above and below (author, 2026-12-17). */
     .deep-head {
       grid-column: 1 / -1;
-      margin-top: 0.15rem;
+      margin: 0.3rem 0 0;
+      padding-left: 0.15rem;
+      font-size: 0.72rem;
     }
   }
   .card {
