@@ -75,7 +75,7 @@
   const ESS_KEY = 'hd_essentials_open';
   let essOpen = $state(true);
   const essentials = $derived(
-    comp && chartA && chartB ? getCompositeEssentials(comp.theme, lang, { A: chartA, B: chartB, na, nb }) : null
+    comp && chartA && chartB ? getCompositeEssentials(comp.theme, lang, { A: chartA, B: chartB, na, nb, k: comp }) : null
   );
   function toggleEss() {
     essOpen = !essOpen;
@@ -791,8 +791,19 @@
     <p class="status"><a href={`/${lang}`}>{tr('chart.backToForm')}</a></p>
   {:else if comp && record}
     {#if essentials && !sharing}
-      <div class="ess-wrap" class:folded={!essOpen}>
-        <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOfComposite')} paragraphs={[essentials.theme, essentials.gives, essentials.decide].filter(Boolean)} open={essOpen} ontoggle={toggleEss} />
+      <div class="ess-wrap">
+        <Essentials
+          label={tr('chart.essentials')}
+          labelMore={tr('chart.essentialsOfComposite')}
+          paragraphs={[essentials.theme, essentials.gives, essentials.joins, essentials.decide].filter(Boolean)}
+          open={essOpen}
+          ontoggle={toggleEss}
+        >
+          {#snippet footer()}
+            <!-- Same place the menu's "ask your AI" goes (author, 2026-12-17). -->
+            <button type="button" class="ess-ai" onclick={() => openInfo('compOverview', 'all')}>{tr('composite.essAskAi')} →</button>
+          {/snippet}
+        </Essentials>
       </div>
     {/if}
     <div class="layout">
@@ -800,13 +811,6 @@
       <div class="area sb">{@render side('b')}</div>
 
       <div class="area mid">
-        <!-- UX-5: folded on desktop, "Lo esencial" shrinks to a slim box over
-             "Juntas" (author, 2026-12-17). -->
-        {#if essentials && !essOpen && !sharing}
-          <div class="ess-mid">
-            <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOfComposite')} paragraphs={[]} open={false} ontoggle={toggleEss} compact />
-          </div>
-        {/if}
         <section class="card strip">
           <button type="button" class="strip-title" onclick={(e) => tapInfo(e, 'compOverview', 'all')}>{tr('composite.together')}</button>
           <!-- Two drawers per line (2026-12-10): the label opens the concept
@@ -1118,17 +1122,26 @@
   /* Mobile: the two sides next to each other, the pair's block across, then
      the two centre cards. Desktop: A column · pair · B column (decision 10). */
   /* UX-5: the same gap below as between the cards (author, 2026-12-17). */
+  .ess-ai {
+    display: block;
+    margin: 0.35rem -0.6rem -0.35rem auto;
+    padding: 0.45rem 0.6rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    text-align: right;
+    cursor: pointer;
+  }
+  .ess-ai:hover {
+    color: var(--accent);
+  }
   .ess-wrap {
     margin-bottom: 0.6rem;
   }
   @media (min-width: 680px) {
     .ess-wrap {
-      margin-bottom: 0.45rem;
-    }
-    .ess-wrap.folded {
-      display: none;
-    }
-    .ess-mid {
       margin-bottom: 0.45rem;
     }
   }
