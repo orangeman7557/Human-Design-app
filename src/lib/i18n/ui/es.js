@@ -13,7 +13,7 @@ export default {
   seo: {
     title: 'Carta de Diseño Humano gratis, sin registro — Human Design Chart',
     description:
-      'Calcula tu carta de Diseño Humano (Human Design) gratis y sin registro: tipo, estrategia, autoridad, perfil, centros y canales, con un bodygraph interactivo.'
+      'Calcula gratis y sin registro tu carta de Diseño Humano (Human Design) y las de quien quieras: tipo, estrategia, autoridad, perfil, centros y canales, con un bodygraph interactivo.'
   },
 
   lang: {
@@ -29,17 +29,40 @@ export default {
   },
 
   home: {
-    tagline: 'Calcula tu carta de Diseño Humano — gratis, sin registro.'
+    // Two sentences, two lines (author, 2026-12-17): what you came to do, then
+    // the promise ("anyone's, for free") — not a list of features.
+    tagline: 'Calcula tu carta de Diseño Humano.',
+    taglineMore: 'Y la de quien quieras, gratis.'
   },
 
-  // "¿Qué es el Diseño Humano?" — discreet link under the tagline that opens a
-  // modal with the initial report's opening (Part A), for someone who lands
-  // without knowing the system.
+  // "¿Qué es el Diseño Humano?" — discreet link under the tagline that jumps to
+  // the first question of the FAQ at the foot of the home, where the initial
+  // report's opening (Part A) is the answer.
   whatHd: {
     link: '¿Qué es el Diseño Humano?',
     inviteLink: 'Rellena el formulario',
     inviteRest:
       ' con tu fecha, hora y lugar de nacimiento para calcular tu propia carta: es la puerta de entrada para explorar y aprender más sobre tu diseño.'
+  },
+
+  // FAQ at the foot of the home (2026-12-17). Folded answers, kept short except
+  // the first ("¿Qué es el Diseño Humano?"), which reuses the report's opening.
+  // Written as sales copy for the page, so the questions are the doubts someone
+  // has in front of the form, in the words they would search with.
+  faq: {
+    heading: 'Preguntas frecuentes',
+    aiQ: '¿Puedo pedirle a una IA que me explique mi carta?',
+    aiA: 'Sí. Al abrir cualquier parte de tu carta, y al final del informe, tienes «Saber más usando IA»: una pregunta ya redactada que se abre en Claude, ChatGPT o Perplexity, o que puedes copiar en la IA que uses. Lleva un enlace con todos los datos de tu carta, así que la IA la lee entera sin que copies nada a mano.',
+    dataQ: '¿Qué necesito para calcular mi carta?',
+    dataA: 'Tu fecha, tu hora y tu lugar de nacimiento. La hora importa: algunas partes de la carta cambian en cuestión de minutos, así que cuanto más exacta, mejor. La de tu partida de nacimiento es la más fiable.',
+    timeQ: '¿Y si no sé mi hora de nacimiento?',
+    timeA: 'Marca «Hora desconocida» y elige una hora aproximada. La app calcula la carta igualmente y te avisa de qué partes podrían cambiar con la hora real y de qué tipos son posibles ese día.',
+    freeQ: '¿Es gratis? ¿Cuántas cartas puedo hacer?',
+    freeA: 'Es gratis y sin límites: calcula todas las cartas que quieras, sin crear una cuenta. Las que guardas se quedan en tu dispositivo.',
+    othersQ: '¿Puedo ver la carta de mi pareja o de mi familia?',
+    othersA: 'Sí. Calcula y guarda las cartas de quien quieras y vuelve a ellas cuando quieras. Con dos cartas guardadas puedes ver además su carta compuesta: cómo funcionan esas dos personas juntas.',
+    accuracyQ: '¿Cómo sé que el cálculo es correcto?',
+    accuracyA: 'Las posiciones de los planetas se calculan con un motor astronómico de código abierto, preciso al minuto de arco, y los resultados se han comprobado contra cartas de referencia de otras calculadoras de Diseño Humano.'
   },
 
   form: {
@@ -488,7 +511,7 @@ export default {
     l3: '**Llevar tu carta a una IA.** Si usas la opción de consultar tu carta con una IA, la app abre el servicio de IA que elijas con un texto de tu carta ya preparado. A partir de ahí tus datos se rigen por la política de privacidad de ese servicio, no por esta.',
     lShare: '**Compartir tu carta.** El enlace para compartir lleva dentro tus datos de nacimiento (fecha, hora y lugar) y el nombre de la carta, si lo tiene: así la otra persona puede ver la carta sin que nada se guarde en un servidor. Quien reciba el enlace puede ver esos datos, y también los servicios por los que pase (por ejemplo, la app de mensajería con la que lo envíes). Compártelo solo con quien quieras. El enlace de una **carta compuesta** lleva los datos de nacimiento y el nombre de **las dos personas**: compártelo solo si a las dos les parece bien.',
     l4: '**Copia de seguridad de tus cartas.** Al crearse o restaurarse la copia descrita arriba, tus cartas guardadas viajan cifradas hasta nuestro servidor, que las devuelve convertidas en la cookie y **no las almacena**: no hay ninguna base de datos ni registro de tus cartas en el servidor. Fuera de esos dos momentos, la cookie con tus cartas no se envía al navegar por la app.',
-    l5: '**Medición de uso anónima.** Para saber cuánta gente usa la app y hacernos una idea general de su uso (visitas, cartas calculadas, idioma), la app envía unos **contadores agregados y anónimos**. No llevan cookies, ni identificadores, ni ningún dato de tu carta o de tu nacimiento: solo suman «esto ha ocurrido una vez». No se puede reconstruir con ellos quién eres ni qué carta miraste, y no intervienen terceros.',
+    l5: '**Medición de uso anónima.** Para saber cuánta gente usa la app y hacernos una idea general de su uso (visitas, cartas calculadas, idioma y de qué tipo de sitio se llega, por ejemplo un buscador o una red social, nunca la dirección exacta), la app envía unos **contadores agregados y anónimos**. No llevan cookies, ni identificadores, ni ningún dato de tu carta o de tu nacimiento: solo suman «esto ha ocurrido una vez». No se puede reconstruir con ellos quién eres ni qué carta miraste, y no intervienen terceros.',
     h3: 'Alojamiento',
     p4: 'La app se sirve a través de **Cloudflare**. Como cualquier servidor web, su red puede registrar de forma temporal datos técnicos de la conexión (como la dirección IP) por seguridad y funcionamiento. No usamos esos registros para identificarte ni para seguirte.',
     h4: 'Lo que no hacemos',
@@ -496,7 +519,7 @@ export default {
     h5: 'Tus derechos',
     p6: 'Como los datos de tu carta viven en tu dispositivo, tienes el control directo: puedes consultarlos, modificarlos o borrarlos en cualquier momento desde la app. Conforme al Reglamento General de Protección de Datos (RGPD) y a la normativa española y europea, tienes derecho de acceso, rectificación, supresión, oposición y portabilidad sobre cualquier dato personal. Para ejercerlos, o para cualquier duda sobre privacidad, escríbenos con el botón **«notificar un fallo»** de aquí abajo.',
     controller: 'Responsable: Javi G.O., autor de la app.',
-    updated: 'Última actualización: 9 de diciembre de 2026.'
+    updated: 'Última actualización: 17 de diciembre de 2026.'
   },
 
   category: {

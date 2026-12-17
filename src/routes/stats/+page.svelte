@@ -1,11 +1,18 @@
-<!-- Private usage dashboard (2026-08). One screen, dark theme, no chrome of its
-     own. Reads /api/stats, which only answers on staging hosts — on production
-     this page loads but the fetch 404s and it shows "unavailable". Reachable
-     from the tiny chart icon on the staging badge (see routes/+layout.svelte).
-     Aggregate numbers only; nothing here identifies anyone. -->
+<!-- Private usage dashboard (2026-08; reorganised 2026-12-17). One screen, dark
+     theme, no chrome of its own. Reads /api/stats, which only answers on staging
+     hosts — on production this page loads but the fetch 404s and it shows
+     "unavailable". Reachable from the tiny chart icon on the staging badge (see
+     routes/+layout.svelte). Aggregate numbers only; nothing here identifies
+     anyone.
+
+     2026-12-17: the time range now filters the WHOLE page (it used to move only
+     the chart while the numbers above stayed all-time), the headline numbers
+     compare with the previous period, and the page reads top-down as questions:
+     how many come, where from, what they do, whether they come back. -->
 <script>
   import { onMount } from 'svelte';
   import { DateTime } from 'luxon';
+  import { SOURCES } from '$lib/analytics-sources.js';
 
   let data = $state(null);
   let error = $state('');
@@ -45,8 +52,6 @@
     load();
   }
 
-  const ratio = $derived(data ? data.chartsPerDevice.toFixed(2) : '0');
-
   // Writes gauge — the binding KV free-tier limit is 1000 writes/day.
   const writePct = $derived(data ? Math.min(100, (data.writesToday / data.writeLimit) * 100) : 0);
   const geoPct = $derived(data?.geoToday ? Math.min(100, (data.geoToday.om / data.geoLimit) * 100) : 0);
@@ -54,30 +59,17 @@
   const writeLevel = $derived(writePct >= 90 ? 'red' : writePct >= 70 ? 'amber' : 'ok');
 
   const fmt = (n) => (n ?? 0).toLocaleString('es-ES');
+  const pct = (n, of) => (of ? Math.round((n / of) * 100) : 0);
 
-  // Daily line chart: three series on one shared y-axis. They're all counts
-  // per day in the same unit (new devices / opens / charts created), so a
-  // single scale keeps them directly comparable — three axes would distort
-  // that comparison rather than help it.
-  const LINES = [
-    { key: 'chart', label: 'cartas', color: 'var(--accent)' },
-    { key: 'open', label: 'aperturas', color: '#6ec48a' },
-    { key: 'device', label: 'dispositivos', color: '#e84672' }
-  ];
-  const CW = 640;
-  const CH = 200;
-  const PAD = { t: 14, r: 12, b: 24, l: 30 };
-  const innerW = CW - PAD.l - PAD.r;
-  const innerH = CH - PAD.t - PAD.b;
-
-  // Time range: each one fixes how far back the window reaches and the unit the
+  // ── Time range: drives every number on the page ─────────────────────────
+  // Each one fixes how far back the window reaches and the unit the chart's
   // daily rows are summed into, so a wider window doesn't turn into a hairball
   // of hundreds of points. 'todo' picks its unit from the history it finds.
   const RANGES = [
-    { key: '1m', label: '1 mes', days: 30, unit: 'day' },
-    { key: '3m', label: '3 meses', days: 91, unit: 'week' },
-    { key: '1y', label: '1 año', days: 365, unit: 'month' },
-    { key: 'all', label: 'todo', days: null, unit: 'auto' }
+    { key: '1m', label: '1 mes', days: 30, unit: 'day', prev: 'los 30 días anteriores' },
+    { key: '3m', label: '3 meses', days: 91, unit: 'week', prev: 'los 3 meses anteriores' },
+    { key: '1y', label: '1 año', days: 365, unit: 'month', prev: 'el año anterior' },
+    { key: 'all', label: 'todo', days: null, unit: 'auto', prev: '' }
   ];
   const UNIT_NAME = { day: 'día', week: 'semana', month: 'mes', year: 'año' };
   let range = $state('1m');
@@ -89,19 +81,138 @@
     hover = null;
   }
 
+  const R = $derived(RANGES.find((x) => x.key === range) ?? RANGES[0]);
+  const today = DateTime.utc().startOf('day');
+  const rows = $derived(data?.series ?? []);
+  const start = $derived.by(() => {
+    if (R.days) return today.minus({ days: R.days - 1 });
+    return rows.length ? DateTime.fromISO(rows[0].date, { zone: 'utc' }) : today;
+  });
+
+  /** Sum every counter over rows whose date is in [from, to]. */
+  function sumRows(from, to) {
+    const out = {};
+    const a = from.toISODate();
+    const b = to.toISODate();
+    for (const row of rows) {
+      if (row.date < a || row.date > b) continue;
+      for (const [k, v] of Object.entries(row)) if (k !== 'date') out[k] = (out[k] || 0) + v;
+    }
+    return out;
+  }
+  const S = $derived(sumRows(start, today));
+  // The same-length window just before, for the "vs." line under each number.
+  // Only when the history actually reaches back that far: a "+400 %" against a
+  // period the app barely existed in would be noise.
+  const P = $derived.by(() => {
+    if (!R.days || !rows.length) return null;
+    const pEnd = start.minus({ days: 1 });
+    const pStart = start.minus({ days: R.days });
+    if (rows[0].date > pStart.toISODate()) return null;
+    return sumRows(pStart, pEnd);
+  });
+  const n = (key) => S[key] || 0;
+
+  function delta(key) {
+    if (!P) return null;
+    const before = P[key] || 0;
+    if (!before) return null;
+    const d = Math.round(((n(key) - before) / before) * 100);
+    return { d, text: `${d > 0 ? '+' : ''}${d} % vs. ${R.prev}` };
+  }
+
+  const KPIS = [
+    {
+      key: 'open',
+      label: 'visitas',
+      tip: 'Cada vez que se carga la app: incluye recargas y volver a abrirla. Una misma persona puede sumar varias.'
+    },
+    {
+      key: 'device',
+      label: 'personas nuevas',
+      tip: 'Navegadores que abren la app por primera vez. Es lo más parecido a «personas nuevas»: quien usa móvil y ordenador cuenta dos veces, y quien borra los datos del navegador vuelve a contar.'
+    },
+    { key: 'chart', label: 'cartas calculadas', tip: 'Cada carta que se calcula y se muestra, incluidas las que se abren desde un enlace compartido.' },
+    { key: 'save', label: 'cartas guardadas', tip: 'Cartas que alguien guarda en su lista para volver a ellas.' }
+  ];
+
+  // ── Where visits come from ────────────────────────────────────────────────
+  const NAMES = {
+    google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', ecosia: 'Ecosia', yahoo: 'Yahoo',
+    chatgpt: 'ChatGPT', claude: 'Claude', perplexity: 'Perplexity', gemini: 'Gemini', copilot: 'Copilot',
+    reddit: 'Reddit', facebook: 'Facebook', instagram: 'Instagram', x: 'X', youtube: 'YouTube',
+    pinterest: 'Pinterest', telegram: 'Telegram', whatsapp: 'WhatsApp'
+  };
+  const GROUPS = [
+    { label: 'Buscadores', ids: ['google', 'bing', 'duckduckgo', 'ecosia', 'yahoo'] },
+    { label: 'Asistentes de IA', ids: ['chatgpt', 'claude', 'perplexity', 'gemini', 'copilot'] },
+    { label: 'Redes y mensajería', ids: ['reddit', 'facebook', 'instagram', 'x', 'youtube', 'pinterest', 'telegram', 'whatsapp'] },
+    { label: 'Otras webs', ids: ['other'] },
+    {
+      label: 'Directo',
+      ids: ['direct'],
+      tip: 'Sin web de origen: la dirección escrita a mano, un marcador, la app instalada o un enlace abierto desde una app que no dice de dónde viene (WhatsApp, Telegram y el correo suelen hacerlo así).'
+    }
+  ];
+  // Every id the classifier knows must sit in some group, or its visits would
+  // vanish from the card; this guard makes a forgotten one show up as its own row.
+  const known = new Set(GROUPS.flatMap((g) => g.ids));
+  const extra = SOURCES.map(([id]) => id).filter((id) => !known.has(id));
+
+  const sources = $derived.by(() => {
+    const groups = [...GROUPS, ...extra.map((id) => ({ label: NAMES[id] ?? id, ids: [id] }))].map((g) => {
+      const parts = g.ids.map((id) => ({ id, name: NAMES[id] ?? '', v: n('src.' + id) })).filter((p) => p.v);
+      return { ...g, v: parts.reduce((s, p) => s + p.v, 0), parts: parts.sort((a, b) => b.v - a.v) };
+    });
+    const total = groups.reduce((s, g) => s + g.v, 0);
+    return { total, groups: groups.filter((g) => g.v).sort((a, b) => b.v - a.v) };
+  });
+
+  // ── What they do ──────────────────────────────────────────────────────────
+  // Per 100 charts, so a busy month and a quiet one read the same way.
+  const ACTIONS = [
+    { key: 'save', label: 'Guardan la carta' },
+    { key: 'report', label: 'Abren el informe inicial' },
+    { key: 'ai', label: 'Usan «Saber más usando IA»' },
+    { key: 'sharelink', label: 'Crean un enlace para compartir' },
+    { key: 'share', label: 'Comparten la imagen' },
+    { key: 'notime', label: 'Calculan con hora desconocida' },
+    { key: 'compsave', label: 'Crean una carta compuesta' },
+    { key: 'comp', label: 'Abren una carta compuesta' },
+    { key: 'install', label: 'Instalan la app' }
+  ];
+  const actions = $derived.by(() => {
+    const charts = n('chart');
+    const list = ACTIONS.map((a) => ({ ...a, v: n(a.key), per100: charts ? (n(a.key) / charts) * 100 : 0 }));
+    const max = Math.max(1, ...list.map((a) => a.v));
+    return list.map((a) => ({ ...a, w: (a.v / max) * 100 }));
+  });
+
+  const MILESTONES = [2, 3, 5, 10];
+  const langTotal = $derived(n('lang.es') + n('lang.en'));
+
+  // ── Daily line chart ──────────────────────────────────────────────────────
+  // Three series on one shared y-axis. They're all counts per day in the same
+  // unit (new devices / opens / charts created), so a single scale keeps them
+  // directly comparable — three axes would distort that comparison.
+  const LINES = [
+    { key: 'chart', label: 'cartas', color: 'var(--accent)' },
+    { key: 'open', label: 'visitas', color: '#6ec48a' },
+    { key: 'device', label: 'personas nuevas', color: '#e84672' }
+  ];
+  const CW = 640;
+  const CH = 200;
+  const PAD = { t: 14, r: 12, b: 24, l: 30 };
+  const innerW = CW - PAD.l - PAD.r;
+  const innerH = CH - PAD.t - PAD.b;
+
   // Dense buckets, zeros included: KV only holds a document for days with
   // traffic, so a chart built from the rows alone would silently close the gaps
   // and draw a quiet week as if it never happened.
   const buckets = $derived.by(() => {
-    const rows = data?.series ?? [];
     if (!rows.length) return { unit: 'day', items: [] };
 
-    const r = RANGES.find((x) => x.key === range) ?? RANGES[0];
-    const today = DateTime.utc().startOf('day');
-    const first = DateTime.fromISO(rows[0].date, { zone: 'utc' }).startOf('day');
-    const start = r.days ? today.minus({ days: r.days - 1 }) : first;
-
-    let unit = r.unit;
+    let unit = R.unit;
     if (unit === 'auto') {
       const months = today.diff(start, 'months').months;
       unit = months > 36 ? 'year' : months > 2 ? 'month' : 'day';
@@ -120,20 +231,18 @@
       if (d < start.startOf(unit) || d > today) continue;
       const i = index.get(d.startOf(unit).toISODate());
       if (i === undefined) continue;
-      items[i].chart += row.chart;
-      items[i].open += row.open;
-      items[i].device += row.device;
+      items[i].chart += row.chart || 0;
+      items[i].open += row.open || 0;
+      items[i].device += row.device || 0;
     }
     return { unit, items };
   });
 
-  const yMax = $derived(
-    Math.max(1, ...buckets.items.flatMap((b) => [b.chart, b.open, b.device]))
-  );
+  const yMax = $derived(Math.max(1, ...buckets.items.flatMap((b) => [b.chart, b.open, b.device])));
 
   const bx = (i) => {
-    const n = buckets.items.length;
-    return PAD.l + (n > 1 ? (i * innerW) / (n - 1) : innerW / 2);
+    const count = buckets.items.length;
+    return PAD.l + (count > 1 ? (i * innerW) / (count - 1) : innerW / 2);
   };
   const by = (v) => PAD.t + innerH - (v / yMax) * innerH;
 
@@ -165,22 +274,22 @@
   // At most ~6 ticks, always including the last bucket, so labels never collide.
   const xLabels = $derived.by(() => {
     const { items, unit } = buckets;
-    const n = items.length;
-    if (!n) return [];
-    const stride = Math.max(1, Math.ceil(n / 6));
+    const count = items.length;
+    if (!count) return [];
+    const stride = Math.max(1, Math.ceil(count / 6));
     const out = [];
-    for (let i = n - 1; i >= 0; i -= stride) out.unshift({ x: bx(i), label: tickLabel(items[i].at, unit) });
+    for (let i = count - 1; i >= 0; i -= stride) out.unshift({ x: bx(i), label: tickLabel(items[i].at, unit) });
     return out;
   });
 
   /** Pointer → nearest bucket. The SVG scales, so map client px through its box. */
   function pointAt(e) {
-    const n = buckets.items.length;
-    if (!n) return;
+    const count = buckets.items.length;
+    if (!count) return;
     const box = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - box.left) / box.width) * CW;
-    const t = n > 1 ? (x - PAD.l) / innerW : 0;
-    hover = Math.max(0, Math.min(n - 1, Math.round(t * (n - 1))));
+    const t = count > 1 ? (x - PAD.l) / innerW : 0;
+    hover = Math.max(0, Math.min(count - 1, Math.round(t * (count - 1))));
   }
 
   // Touch destroys the pointer on lift, which fires pointerleave — so only a
@@ -195,14 +304,13 @@
 
   const hovered = $derived(hover !== null ? buckets.items[hover] : null);
   const partialNote = $derived(`${UNIT_NAME[buckets.unit]} en curso`);
-  const headTitle = $derived.by(() => {
-    const r = RANGES.find((x) => x.key === range) ?? RANGES[0];
-    const per = `Uso por ${UNIT_NAME[buckets.unit]}`;
-    return r.days ? `${per} · ${r.key === '1m' ? 'último mes' : r.label === '3 meses' ? 'últimos 3 meses' : 'último año'}` : `${per} · todo el historial`;
-  });
-
-  const OPEN_TIP =
-    'Cada vez que se carga la app (una visita): incluye recargas y reaperturas. No es lo mismo que dispositivos, que cuenta cada navegador una sola vez.';
+  const periodLabel = $derived(
+    R.days
+      ? `${R.key === '1m' ? 'Últimos 30 días' : R.key === '3m' ? 'Últimos 3 meses' : 'Último año'} · desde el ${start.setLocale('es').toFormat('d LLL yyyy')}`
+      : rows.length
+        ? `Todo el historial · desde el ${start.setLocale('es').toFormat('d LLL yyyy')}`
+        : 'Todo el historial'
+  );
 </script>
 
 <svelte:window onpointerdown={onDocPointerDown} />
@@ -236,28 +344,38 @@
   {:else if error}
     <p class="muted">No se pudieron cargar los datos ({error}).</p>
   {:else if data}
+    <div class="period">
+      <span class="muted small">{periodLabel}</span>
+      <div class="toggle range" role="group" aria-label="Periodo">
+        {#each RANGES as r}
+          <button class:active={range === r.key} onclick={() => setRange(r.key)}>{r.label}</button>
+        {/each}
+      </div>
+    </div>
+
+    <!-- 1 · How many -->
     <section class="big">
-      <div class="stat"><span class="num">{fmt(data.devices)}</span><span class="lbl">dispositivos</span></div>
-      <div class="stat"><span class="num">{fmt(data.charts)}</span><span class="lbl">cartas</span></div>
-      <div class="stat"><span class="num">{ratio}</span><span class="lbl">cartas / dispositivo</span></div>
+      {#each KPIS as k}
+        {@const dl = delta(k.key)}
+        <div class="stat">
+          <span class="num">{fmt(n(k.key))}</span>
+          <span class="lbl"><span class="tip" data-tip={k.tip}>{k.label}</span></span>
+          {#if dl}
+            <span class="delta" class:up={dl.d > 0} class:down={dl.d < 0}>{dl.text}</span>
+          {/if}
+        </div>
+      {/each}
     </section>
 
     <section class="card">
-      <div class="card-head">
-        <span>{headTitle}</span>
-        <div class="toggle range" role="group" aria-label="Rango de tiempo">
-          {#each RANGES as r}
-            <button class:active={range === r.key} onclick={() => setRange(r.key)}>{r.label}</button>
-          {/each}
-        </div>
-      </div>
+      <div class="card-head"><span>Evolución por {UNIT_NAME[buckets.unit]}</span></div>
       {#if buckets.items.length}
         <div class="chart-wrap">
           <svg
             class="chart"
             viewBox="0 0 {CW} {CH}"
             role="img"
-            aria-label={`Uso por ${UNIT_NAME[buckets.unit]}: cartas, aperturas y dispositivos`}
+            aria-label={`Evolución por ${UNIT_NAME[buckets.unit]}: cartas, visitas y personas nuevas`}
             onpointermove={pointAt}
             onpointerdown={pointAt}
             onpointerleave={onChartLeave}
@@ -291,11 +409,7 @@
           </svg>
 
           {#if hovered}
-            <div
-              class="readout"
-              class:flip={bx(hover) > CW * 0.62}
-              style="left:{(bx(hover) / CW) * 100}%"
-            >
+            <div class="readout" class:flip={bx(hover) > CW * 0.62} style="left:{(bx(hover) / CW) * 100}%">
               <span class="ro-when">{fullLabel(hovered.at, buckets.unit)}{hover === lastIdx ? ' · en curso' : ''}</span>
               {#each LINES as l}
                 <span class="ro-row">
@@ -316,54 +430,90 @@
       {/if}
     </section>
 
-    <section class="grid">
-      <div class="col">
-        <div class="card">
-          <div class="card-head"><span>Recurrencia (dispositivos que…)</span></div>
-          <ul class="rows">
-            <li><span>≥ 2 cartas</span><b>{fmt(data.milestones.m2)}</b></li>
-            <li><span>≥ 3 cartas</span><b>{fmt(data.milestones.m3)}</b></li>
-            <li><span>≥ 5 cartas</span><b>{fmt(data.milestones.m5)}</b></li>
-            <li><span>≥ 10 cartas</span><b>{fmt(data.milestones.m10)}</b></li>
-          </ul>
-        </div>
+    <!-- 2 · Where from -->
+    <section class="card">
+      <div class="card-head"><span>¿De dónde llegan?</span><span class="head-note">{fmt(sources.total)} llegadas</span></div>
+      {#if sources.total}
+        <ul class="bars">
+          {#each sources.groups as g}
+            <li>
+              <div class="bar-top">
+                <span>{#if g.tip}<span class="tip" data-tip={g.tip}>{g.label}</span>{:else}{g.label}{/if}</span>
+                <b>{fmt(g.v)} <em>· {pct(g.v, sources.total)} %</em></b>
+              </div>
+              <div class="track"><div class="fill accent" style="width:{pct(g.v, sources.total)}%"></div></div>
+              {#if g.parts.length > 1 || (g.parts[0] && g.parts[0].name)}
+                <p class="parts">{g.parts.map((p) => `${p.name || p.id} ${fmt(p.v)}`).join(' · ')}</p>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+        <p class="muted small note">
+          {fmt(n('land.link'))} de esas llegadas abrieron directamente una carta compartida por enlace.
+          Cada pestaña cuenta una sola vez, aunque se recargue.
+        </p>
+      {:else}
+        <p class="muted small">Sin datos en este periodo. Se mide desde el 17 de diciembre de 2026.</p>
+      {/if}
+    </section>
 
-        <div class="card lang-box">
-          <div class="card-head">
-            <span class="tip" data-tip="Aperturas contadas según el idioma activo en cada carga de la app.">Idioma <em>· aperturas</em></span>
-          </div>
-          <span class="chips">
-            <span class="chip">es · {fmt(data.langs.es)}</span>
-            <span class="chip">en · {fmt(data.langs.en)}</span>
-          </span>
+    <!-- 3 · What they do -->
+    <section class="card">
+      <div class="card-head">
+        <span>¿Qué hacen?</span>
+        <span class="head-note"><span class="tip tip-right" data-tip="Veces que pasa cada cosa por cada 100 cartas calculadas en el periodo. Puede pasar de 100: una misma carta se puede compartir o llevar a la IA varias veces.">por cada 100 cartas</span></span>
+      </div>
+      <ul class="bars">
+        {#each actions as a}
+          <li>
+            <div class="bar-top">
+              <span>{a.label}</span>
+              <b>{fmt(a.v)} <em>· {Math.round(a.per100)}/100</em></b>
+            </div>
+            <div class="track"><div class="fill accent" style="width:{a.w}%"></div></div>
+          </li>
+        {/each}
+      </ul>
+    </section>
+
+    <section class="grid">
+      <!-- 4 · Do they come back -->
+      <div class="card">
+        <div class="card-head">
+          <span class="tip" data-tip="Navegadores que en este periodo llegaron a su 2.ª, 3.ª, 5.ª o 10.ª carta calculada. El porcentaje es sobre las personas nuevas del periodo, así que es aproximado: alguien puede llegar a su 5.ª carta meses después de la primera.">¿Vuelven?</span>
         </div>
+        <ul class="rows">
+          {#each MILESTONES as m}
+            <li><span>Llegan a {m} cartas</span><b>{fmt(n('m' + m))} <em>· {pct(n('m' + m), n('device'))} %</em></b></li>
+          {/each}
+        </ul>
       </div>
 
+      <!-- 5 · Language -->
       <div class="card">
-        <div class="card-head"><span>Otros</span></div>
-        <ul class="rows">
-          <li><span class="tip" data-tip={OPEN_TIP}>Aperturas</span><b>{fmt(data.totals.open)}</b></li>
-          <li><span>Guardadas</span><b>{fmt(data.totals.save)}</b></li>
-          <li><span>Instalaciones (PWA)</span><b>{fmt(data.installs)}</b></li>
-          <li><span>Informe abierto</span><b>{fmt(data.totals.report)}</b></li>
-          <li><span>Compartir imagen</span><b>{fmt(data.totals.share)}</b></li>
-          <li><span>Enlace compartible</span><b>{fmt(data.totals.sharelink)}</b></li>
-          <li><span>Handoff a IA</span><b>{fmt(data.totals.ai)}</b></li>
-          <li><span>Hora desconocida</span><b>{fmt(data.totals.notime)}</b></li>
-          <li><span>Compuestas abiertas</span><b>{fmt(data.totals.comp)}</b></li>
-          <li><span>Compuestas creadas</span><b>{fmt(data.totals.compsave)}</b></li>
+        <div class="card-head"><span class="tip" data-tip="Visitas según el idioma activo al cargar la app.">Idioma</span></div>
+        <ul class="bars">
+          {#each [['es', 'Español'], ['en', 'Inglés']] as [code, label]}
+            <li>
+              <div class="bar-top"><span>{label}</span><b>{fmt(n('lang.' + code))} <em>· {pct(n('lang.' + code), langTotal)} %</em></b></div>
+              <div class="track"><div class="fill accent" style="width:{pct(n('lang.' + code), langTotal)}%"></div></div>
+            </li>
+          {/each}
         </ul>
       </div>
     </section>
 
+    <!-- 6 · Service health (always today) -->
+    <h2 class="section">Salud del servicio · hoy</h2>
+
     <section class="card gauge {writeLevel}">
       <div class="gauge-top">
-        <span>Escrituras KV hoy</span>
+        <span>Escrituras de estadísticas</span>
         <b>{fmt(data.writesToday)} / {fmt(data.writeLimit)}</b>
       </div>
       <div class="track"><div class="fill" style="width:{writePct}%"></div></div>
       <p class="muted small">
-        Límite del plan gratuito, compartido por toda la cuenta (también el contador «amor»).
+        Límite diario del plan gratuito de Cloudflare (KV), compartido por toda la cuenta (también el contador «amor»).
         {#if writeLevel === 'red'}<b class="warn">⚠ Cerca del límite.</b>{:else if writeLevel === 'amber'}<b class="warn">Vigila el margen.</b>{/if}
       </p>
     </section>
@@ -371,7 +521,7 @@
     {#if data.geoToday}
       <section class="card gauge {geoLevel}">
         <div class="gauge-top">
-          <span>Consultas al buscador de lugares hoy</span>
+          <span>Consultas al buscador de lugares</span>
           <b>{fmt(data.geoToday.om)} / {fmt(data.geoLimit)}</b>
         </div>
         <div class="track"><div class="fill" style="width:{geoPct}%"></div></div>
@@ -379,13 +529,16 @@
           Open-Meteo (principal): {fmt(data.geoToday.om)} · Photon (reserva): {fmt(data.geoToday.photon)} · búsquedas fallidas: {fmt(data.geoToday.fail)}.
         </p>
         <p class="muted small">
-          Open-Meteo gratis admite 10.000 consultas al día, pero las cuenta <b>por IP</b> (cada visitante consulta desde su navegador), no sumando a todos. Esta cifra es la suma de todos, así que por debajo de 10.000 no hay ningún riesgo, y por encima tampoco implica pasarse. Es aproximada: solo cuenta las sesiones que envían sus datos al cerrarse.
+          Open-Meteo gratis admite 10.000 consultas al día, pero las cuenta <b>por IP</b> (cada visitante consulta desde su navegador), no sumando a todos. Esta cifra es la suma de todos, así que por debajo de 10.000 no hay ningún riesgo, y por encima tampoco implica pasarse.
           {#if geoLevel === 'red'}<b class="warn">⚠ Mucho tráfico: conviene revisar.</b>{/if}
         </p>
       </section>
     {/if}
 
-    <p class="muted small foot">Actualizado {new Date(data.generatedAt).toLocaleString('es-ES')}</p>
+    <p class="muted small foot">
+      Cifras aproximadas: cada sesión envía sus datos al cerrarse o pasar a segundo plano, y alguna se pierde.
+      Actualizado {new Date(data.generatedAt).toLocaleString('es-ES')}.
+    </p>
   {/if}
 </main>
 
@@ -621,11 +774,6 @@
     text-underline-offset: 3px;
     cursor: help;
   }
-  .tip em {
-    font-style: normal;
-    color: #82828a;
-    text-decoration: none;
-  }
   /* Own hover tooltip — the native `title` only appears after a long delay. */
   .tip::after {
     content: attr(data-tip);
@@ -663,27 +811,10 @@
     gap: 1rem;
     align-items: stretch;
   }
-  .col {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
   /* Inside the two-column grid, cards use the grid `gap`, not their own
      bottom margin — the leftover margin would stop a card from stretching to
      the row height (the "Otros" column ends up short of the left column). */
   .grid .card {
-    margin-bottom: 0;
-  }
-  /* The language box fills the leftover height so the recurrence + language
-     column ends level with the taller "Otros" column. */
-  .lang-box {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.7rem;
-  }
-  .lang-box .card-head {
     margin-bottom: 0;
   }
   .rows {
@@ -706,19 +837,6 @@
   .rows b {
     color: var(--text);
     font-variant-numeric: tabular-nums;
-  }
-  .chips {
-    display: inline-flex;
-    gap: 0.4rem;
-  }
-  .chip {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.2rem 0.55rem;
-    color: var(--text);
-    letter-spacing: 0;
-    text-transform: none;
   }
   .gauge-top {
     display: flex;
@@ -766,9 +884,106 @@
     text-align: center;
   }
   @media (max-width: 480px) {
-    .big,
     .grid {
       grid-template-columns: 1fr;
+    }
+  }
+  /* ── 2026-12-17 reorganisation ─────────────────────────────────────── */
+  .period {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .big {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .delta {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+  .delta.up {
+    color: var(--success, #6ec48a);
+  }
+  .delta.down {
+    color: var(--danger);
+  }
+  .head-note {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.75rem;
+  }
+  .bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+  .bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+  .bar-top b,
+  .rows b {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .bar-top em,
+  .rows em {
+    font-style: normal;
+    font-weight: 400;
+    color: #82828a;
+  }
+  .bars .track {
+    height: 6px;
+  }
+  .fill.accent {
+    background: var(--accent);
+  }
+  .parts {
+    margin: 0.3rem 0 0;
+    font-size: 0.74rem;
+    color: #82828a;
+  }
+  .note {
+    margin: 0.9rem 0 0;
+  }
+  h2.section {
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin: 1.75rem 0 0.6rem;
+  }
+  /* Tooltips near the right edge open leftwards so they stay on screen. */
+  .tip.tip-right::after {
+    left: auto;
+    right: 0;
+  }
+  .stat .tip::after {
+    left: 50%;
+    transform: translateX(-50%) translateY(-2px);
+    text-align: left;
+  }
+  .stat .tip:hover::after,
+  .stat .tip:focus-visible::after {
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (max-width: 600px) {
+    .big {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 </style>

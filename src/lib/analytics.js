@@ -6,6 +6,7 @@
 // routes/api/stat/+server.js). Missing/blocked storage must never throw, so
 // every localStorage touch is guarded.
 import { browser } from '$app/environment';
+import { classifySource } from './analytics-sources.js';
 
 // Simple, no-argument events the app fires directly. `open`, `device` and the
 // language/milestone counters are derived here, not called by name.
@@ -106,6 +107,38 @@ export function track(event) {
   arm();
 }
 
+// Where this visit came from (2026-12-17): one bucket from a fixed list, never
+// the URL. Counted once per tab session (sessionStorage), so reloads and the
+// app's own navigations don't count the same arrival twice. A same-site
+// referrer is an internal hop, not an arrival. utm_source wins over the
+// referrer: AI assistants tag their links (?utm_source=chatgpt.com) and some
+// apps send no referrer at all.
+function recordSource() {
+  try {
+    if (sessionStorage.getItem('hd_src')) return;
+    sessionStorage.setItem('hd_src', '1');
+  } catch {
+    return; // no session storage → we can't de-duplicate, so don't count
+  }
+  const url = new URL(location.href);
+  const utm = url.searchParams.get('utm_source');
+  let ref = '';
+  try {
+    ref = document.referrer ? new URL(document.referrer).hostname : '';
+  } catch {
+    ref = '';
+  }
+  if (utm) bump('src.' + classifySource(utm));
+  else if (!ref) bump('src.direct');
+  else if (ref !== location.hostname) bump('src.' + classifySource(ref));
+  else return; // internal hop: not an arrival
+  // A shared chart link: the short /<lang>/i/… and /<lang>/c/… forms and the
+  // older /<lang>/chart?… and /<lang>/composite?… ones.
+  if (/^\/[a-z]{2}\/(i|c)\//.test(url.pathname) || (/\/(chart|composite)$/.test(url.pathname) && url.search)) {
+    bump('land.link');
+  }
+}
+
 /**
  * Record an app open: a visit, a first-seen device (once ever) and the active
  * language. Call once per app load.
@@ -116,5 +149,6 @@ export function trackOpen(lang) {
   bump('open');
   markDeviceOnce();
   if (lang === 'es' || lang === 'en') bump('lang.' + lang);
+  recordSource();
   arm();
 }

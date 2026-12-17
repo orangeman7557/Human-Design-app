@@ -58,7 +58,11 @@ export async function GET({ url, platform }) {
       if (k === '_puts') continue;
       totals[k] = nz(totals[k]) + nz(v);
     }
-    series.push({ date: d.date, chart: nz(doc.chart), open: nz(doc.open), device: nz(doc.device) });
+    // Every counter of the day (2026-12-17): the dashboard's range selector now
+    // filters the whole page, not just the chart, so it needs them all.
+    const row = { date: d.date };
+    for (const [k, v] of Object.entries(doc)) if (k !== '_puts') row[k] = nz(v);
+    series.push(row);
     if (d.date === today) {
       writesToday = nz(doc._puts);
       geoToday = { om: nz(doc['geo.om']), photon: nz(doc['geo.photon']), fail: nz(doc['geo.fail']) };
