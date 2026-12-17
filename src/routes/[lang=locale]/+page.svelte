@@ -1561,13 +1561,17 @@
     /* Same size as the tagline; 0.8rem on mobile below. */
     font-size: 0.9rem;
   }
-  /* Discreet entry point: the tagline's muted colour, accent on hover. */
+  /* Entry point in the accent (author, 2026-12-17): set apart from the two
+     tagline sentences above and clearly clickable, without shouting. */
   .what-link {
     position: relative;
     display: inline-block;
     padding: 0.2rem 0.4rem;
-    color: var(--text-muted);
-    text-decoration: none;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease, color 0.15s ease;
   }
   /* Invisible touch area (UX-3): 12px above and below the line. */
   .what-link::after {
@@ -1577,7 +1581,8 @@
   }
   .what-link:hover,
   .what-link:focus-visible {
-    color: var(--accent);
+    color: #e6bd72;
+    text-decoration-color: currentColor;
     outline: none;
   }
   form {

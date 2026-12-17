@@ -18,6 +18,18 @@
   const blocks = $derived(whatIsBlocks(lang));
   const items = $derived(faqItems(lang));
 
+  // Accordion (author, 2026-12-17): opening one closes the others. The shared
+  // name attribute does it natively in current browsers; this covers older
+  // ones (Safari before 17.2, Firefox before 130).
+  /** @param {Event} e */
+  function onToggle(e) {
+    const el = /** @type {HTMLDetailsElement} */ (e.currentTarget);
+    if (!el.open) return;
+    for (const d of el.parentElement?.querySelectorAll('details[open]') ?? []) {
+      if (d !== el) d.removeAttribute('open');
+    }
+  }
+
   // "Rellena el formulario": back up to the form, focus on the first field.
   function toForm(e) {
     e.preventDefault();
@@ -31,7 +43,7 @@
 <section class="faq" aria-labelledby="faq-heading">
   <h2 id="faq-heading">{tr('faq.heading')}</h2>
 
-  <details id={WHAT_IS_ID}>
+  <details id={WHAT_IS_ID} name="home-faq" ontoggle={onToggle}>
     <summary>{tr('whatHd.link')}</summary>
     <div class="answer">
       {#each blocks as b}
@@ -46,7 +58,7 @@
   </details>
 
   {#each items as it (it.key)}
-    <details>
+    <details name="home-faq" ontoggle={onToggle}>
       <summary>{it.q}</summary>
       <div class="answer"><p>{it.a}</p></div>
     </details>
@@ -102,7 +114,9 @@
   }
   summary:hover,
   summary:hover::after,
-  summary:focus-visible {
+  summary:focus-visible,
+  details[open] > summary,
+  details[open] > summary::after {
     color: var(--accent);
   }
   summary:focus-visible {
