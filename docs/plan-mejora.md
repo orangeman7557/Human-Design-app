@@ -55,7 +55,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 
 **Diseño y UX**
 - [ ] **UX-2** · S · Microtexto y estados apagados hasta 4,5:1 de contraste.
-- [ ] **UX-5** · M · Carta para novatos: frase en llano arriba, «En tu carta: definido/indefinido» al abrir un centro, encabezados claros en Activaciones.
+- [ ] **UX-5** · M · Carta para novatos: frase en llano arriba, «En tu carta: definido/indefinido» al abrir un centro, encabezados claros en Activaciones. — mockup hecho el 2026-12-17 (rama `claude/ux5-mockup`), pendiente del visto bueno del autor
 - [ ] **UX-6** · S · Cabecera compacta fija (volver + ☰) y confirmación de guardado que no tape el título.
 - [ ] **UX-8** · S · Ciudades en el idioma de la ruta y sin duplicar ciudad/provincia. — hecha 2026-11-13 la deduplicación ciudad/provincia; queda pedir a Photon el idioma de la ruta
 - [x] **UX-4** ⚠ · S · Nombre accesible de la «i» («Información: Garganta») y marca en la chip del tipo propio. *(Abrir el drawer al primer toque discrepa de la decisión de la 1.5.5.)* — hecha 2026-11-13 la parte de accesibilidad (nombre accesible «Información: X»); 2026-12-09: ✓ en la chip del tipo propio, sin frase debajo (decisión del autor), validado por el autor (1.5.8)
@@ -72,10 +72,12 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 - [ ] **TXT-EN** · M · Repaso del inglés de la carta compuesta (Fase 8): drawers, prompts y textos de conexión, escritos desde el significado y no calcados del español. Anotado por el autor el 2026-12-10.
 
 **Marketing**
-- [ ] **MKT-2** · S–M · 300–400 palabras visibles en la home + 4–5 preguntas frecuentes.
-- [ ] **MKT-P** · S · Nuevo mensaje de la home (sin registro, sin correo, datos en el dispositivo, enlace para IA).
-- [ ] **UX-11** · S · (autor, 2026-12-10) En el móvil, el modal «¿Qué es el Diseño Humano?» de la home queda demasiado pegado arriba y abajo y choca con la barra de navegación del teléfono: darle más margen vertical (respetando `env(safe-area-inset-*)`). Hacerlo cuando se toque la home con MKT-2 / MKT-P.
-- [ ] **MKT-7** · S · Página que explique el enlace legible por IA, con carta de ejemplo.
+- [x] **MKT-2** · S–M · 300–400 palabras visibles en la home + 4–5 preguntas frecuentes. — hecho en la 1.6.6 (2026-12-17): 10 preguntas en acordeón al pie de la home, prerenderizadas, con FAQPage
+- [x] **MKT-P** · S · Nuevo mensaje de la home. — hecho en la 1.6.6 (2026-12-17): «Calcula tu carta de Diseño Humano. / Y la de quien quieras, gratis y sin registro.» (el autor descartó destacar «sin correo» y la IA)
+- [x] **UX-11** · S · (autor, 2026-12-10) En el móvil, el modal «¿Qué es el Diseño Humano?» de la home queda demasiado pegado arriba y abajo y choca con la barra de navegación del teléfono: darle más margen vertical (respetando `env(safe-area-inset-*)`). Hacerlo cuando se toque la home con MKT-2 / MKT-P. — resuelto en la 1.6.6: el modal desaparece (su texto es la primera pregunta frecuente)
+- [x] **MKT-7** · S · Página que explique el enlace legible por IA, con carta de ejemplo. — sustituida en la 1.6.6 por una pregunta frecuente (decisión del autor, 2026-12-17)
+- [ ] **MKT-D** · S · Directorios (AlternativeTo, PWA) y comunidad HD. — aparcado por el autor el 2026-12-17 (no lo hará a mano por ahora)
+- [x] **MKT-R** · S · Origen de las visitas en la analítica propia y `/stats` más claro. — hecho en la 1.6.6 (2026-12-17)
 
 **Código y robustez**
 - [x] **PRO-5** · M · Plan B si cae Photon: entrada manual de coordenadas/zona o segundo proveedor. (Photon se volvió lentísimo el 2026-12-10: Open-Meteo pasa a principal y Photon a reserva, con aviso si fallan los dos; la entrada manual queda sin hacer) — hecho en la 1.6.2 (2026-12-10)
