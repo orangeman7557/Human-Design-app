@@ -8,8 +8,9 @@ import { WHAT_IS } from '$lib/hd/content/what-is.js';
 export const WHAT_IS_ID = 'what-is-human-design';
 
 // Order agreed with the author (2026-12-17): what HD is, then the AI question,
-// then the doubts someone has in front of the form.
-const KEYS = ['ai', 'data', 'time', 'free', 'others', 'accuracy'];
+// then the way in for someone overwhelmed (start, types, strategy and
+// authority), then the doubts someone has in front of the form.
+const KEYS = ['ai', 'start', 'types', 'strat', 'data', 'time', 'free', 'others', 'accuracy'];
 
 const stripLinks = (s) => String(s).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 const plain = (s) => stripLinks(s).replace(/\*\*?([^*]+)\*\*?/g, '$1');
