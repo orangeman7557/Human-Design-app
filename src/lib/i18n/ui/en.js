@@ -291,7 +291,7 @@ export default {
     hCross: 'Cross',
     hHangingGates: 'Hanging Gates',
     hangingTip: '{a} gates in undefined centers\n{b} gates in defined centers',
-    essentials: 'The Essentials',
+    essentials: 'Essential Info',
     essentialsOf: 'of Your Chart',
     essentialsOfComposite: 'of the Relationship',
     hActivations: 'Planetary Activations',
