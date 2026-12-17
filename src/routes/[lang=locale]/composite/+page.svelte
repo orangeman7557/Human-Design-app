@@ -791,12 +791,19 @@
     <p class="status"><a href={`/${lang}`}>{tr('chart.backToForm')}</a></p>
   {:else if comp && record}
     {#if essentials && !sharing}
-      <div class="ess-wrap">
+      <div class="ess-wrap" class:folded={!essOpen}>
         <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOfComposite')} paragraphs={[essentials.theme, essentials.gives, essentials.decide].filter(Boolean)} open={essOpen} ontoggle={toggleEss} />
       </div>
     {/if}
     <div class="layout">
-      <div class="area sa">{@render side('a')}</div>
+      <div class="area sa">
+        <!-- UX-5: folded on desktop, "Lo esencial" shrinks into this column,
+             as on the individual chart (author, 2026-12-17). -->
+        {#if essentials && !essOpen && !sharing}
+          <Essentials label={tr('chart.essentials')} paragraphs={[]} open={false} ontoggle={toggleEss} compact />
+        {/if}
+        {@render side('a')}
+      </div>
       <div class="area sb">{@render side('b')}</div>
 
       <div class="area mid">
@@ -1117,6 +1124,14 @@
   @media (min-width: 680px) {
     .ess-wrap {
       margin-bottom: 0.45rem;
+    }
+    .ess-wrap.folded {
+      display: none;
+    }
+    .sa {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
     }
   }
   .layout {
