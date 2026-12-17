@@ -32,7 +32,7 @@ export default {
     // Two sentences, two lines (author, 2026-12-17): what you came to do, then
     // the promise ("anyone's, for free") — not a list of features.
     tagline: 'Calcula tu carta de Diseño Humano.',
-    taglineMore: 'Y la de quien quieras, gratis.'
+    taglineMore: 'Y la de quien quieras, gratis y sin registro.'
   },
 
   // "¿Qué es el Diseño Humano?" — discreet link under the tagline that jumps to

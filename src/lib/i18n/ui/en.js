@@ -22,7 +22,7 @@ export default {
 
   home: {
     tagline: 'Calculate your Human Design chart.',
-    taglineMore: 'And anyone else’s, for free.'
+    taglineMore: 'And anyone else’s, free and without signing up.'
   },
 
   // "What is Human Design?" — discreet link under the tagline that jumps to the
