@@ -124,8 +124,13 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+  /* Each open answer sits in a box of its own (author, 2026-12-17). */
   .answer {
-    padding: 0 0 1rem;
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
   }
   .answer p {
     font-size: 0.88rem;

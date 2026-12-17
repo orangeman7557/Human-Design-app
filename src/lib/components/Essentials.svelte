@@ -1,13 +1,19 @@
 <script>
-  // "Lo esencial" (UX-5, 2026-12-17): the chart in plain words, folding.
-  // Shared by the individual chart and the composite; the page owns the
-  // open state (it is remembered across charts and reset by shared links).
-  // A click anywhere on the box folds or unfolds it (author, 2026-12-17),
-  // except on links and buttons inside it (the newcomer hint, as `children`).
+  // "Lo esencial de tu carta" (UX-5, 2026-12-17): the chart in plain words,
+  // folding. Shared by the individual chart and the composite; the page owns
+  // the open state (remembered across charts, reset by shared links).
+  //
+  // - A click anywhere on the box folds or unfolds it, except on links and
+  //   buttons inside it (the newcomer hint, passed as `children`, sits on top).
+  // - `wide`: the full-width box. Open, it spans the page; folded on desktop it
+  //   hides, because the page shows a `compact` copy in its left column
+  //   instead, so the bodygraph and the centres can start at the top. On
+  //   phones the wide box stays, folded or not.
+  // - The title stays put when folding: same padding in both states.
   import { renderInline } from '$lib/markup.js';
 
-  /** @type {{ label: string, paragraphs: string[], open: boolean, ontoggle: () => void, children?: import('svelte').Snippet }} */
-  let { label, paragraphs, open, ontoggle, children } = $props();
+  /** @type {{ label: string, labelMore?: string, paragraphs: string[], open: boolean, ontoggle: () => void, wide?: boolean, compact?: boolean, children?: import('svelte').Snippet }} */
+  let { label, labelMore = '', paragraphs, open, ontoggle, wide = false, compact = false, children } = $props();
 
   /** @param {MouseEvent} e */
   function onBoxClick(e) {
@@ -21,16 +27,18 @@
 
 <!-- The box click is a mouse/touch shortcut; keyboard users have the header button. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<section class="essentials" class:open onclick={onBoxClick}>
+<section class="essentials" class:open class:wide class:compact onclick={onBoxClick}>
   <button type="button" class="head" aria-expanded={open} onclick={ontoggle}>
-    <span class="label">{label}</span><span class="chev" aria-hidden="true"></span>
+    <span class="label"
+      >{label}{#if labelMore && !compact}<span class="more">{" "}{labelMore}<span class="chev" aria-hidden="true"></span></span>{:else}<span class="chev" aria-hidden="true"></span>{/if}</span
+    >
   </button>
   {#if open}
     <div class="body">
+      {#if children}{@render children()}{/if}
       {#each paragraphs as p}
         <p>{@html renderInline(p)}</p>
       {/each}
-      {#if children}{@render children()}{/if}
     </div>
   {/if}
 </section>
@@ -38,10 +46,9 @@
 <style>
   .essentials {
     display: grid;
-    grid-template-columns: 6.4rem 1fr;
+    grid-template-columns: max-content 1fr;
     column-gap: 1.1rem;
-    margin: 0 0 1.1rem;
-    padding: 0.95rem 1.4rem 0.95rem 1.1rem;
+    padding: 0.8rem 1.4rem 0.8rem 1.1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     cursor: pointer;
@@ -54,41 +61,56 @@
   .essentials:hover {
     border-color: #3a3a40;
   }
+  /* Same width as the graph block below (its side cards line up with it) and
+     the same gap the cards keep between them. */
+  .wide {
+    max-width: 660px;
+    margin: 0 auto 0.45rem;
+  }
   .essentials:not(.open) {
-    padding-top: 0.7rem;
-    padding-bottom: 0.7rem;
+    grid-template-columns: 1fr;
+  }
+  /* Same top and left padding as the wide box, so the title does not move
+     when it folds into the column. */
+  .compact {
+    padding: 0.8rem 0.6rem 0.8rem 1.1rem;
+    /* The folded graph sits 0.2rem lower than the open box (its top margin
+       wins over the header's): lift the compact box to match. */
+    margin-top: -0.2rem;
   }
   .head {
     all: unset;
     cursor: pointer;
     align-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding-top: 0.18rem;
   }
   .label {
+    display: inline;
     font-size: 0.66rem;
     font-weight: 500;
     letter-spacing: 0.12em;
-    line-height: 1.5;
+    line-height: 1.6;
     text-transform: uppercase;
     color: var(--accent);
-    white-space: nowrap;
+  }
+  /* Desktop, open: "Lo esencial" / "de tu carta" on two lines, so the label
+     column keeps its width; folded, one line. */
+  .open .more {
+    display: block;
   }
   .chev {
-    flex: none;
+    display: inline-block;
     width: 0.36rem;
     height: 0.36rem;
-    margin-top: -0.12rem;
+    margin-left: 0.5rem;
+    vertical-align: 0.18em;
     border-right: 1.5px solid var(--accent);
     border-bottom: 1.5px solid var(--accent);
-    transform: rotate(45deg);
+    transform: rotate(-45deg);
     transition: transform 0.18s ease;
   }
-  .essentials:not(.open) .chev {
-    margin-top: 0;
-    transform: rotate(-45deg);
+  .open .chev {
+    vertical-align: 0.3em;
+    transform: rotate(45deg);
   }
   .head:focus-visible .label {
     text-decoration: underline;
@@ -110,15 +132,39 @@
     font-weight: 500;
     color: var(--text);
   }
-  /* Phones: the label goes on top and the text keeps its indent and rule. */
+  /* Desktop: folded, the wide box gives way to the compact one. */
+  @media (min-width: 680px) {
+    .wide:not(.open) {
+      display: none;
+    }
+    /* The graph below carries a 1.7rem top margin that collapses with this
+       one: -1.25rem leaves the 0.45rem the side cards keep between them. */
+    .wide {
+      margin-bottom: -1.25rem;
+    }
+  }
+  @media (max-width: 679px) {
+    .compact {
+      display: none;
+    }
+    .wide {
+      margin-bottom: 0.5rem;
+    }
+  }
+  /* Phones: the label goes on top, on one line, and the text runs full width
+     without the side rule (author, 2026-12-17). */
   @media (max-width: 559px) {
     .essentials {
       grid-template-columns: 1fr;
       row-gap: 0.55rem;
-      padding: 0.85rem 1rem 0.9rem;
+      padding: 0.8rem 1rem;
+    }
+    .open .more {
+      display: inline;
     }
     .body {
-      padding-left: 0.9rem;
+      padding-left: 0;
+      border-left: none;
     }
   }
 </style>
