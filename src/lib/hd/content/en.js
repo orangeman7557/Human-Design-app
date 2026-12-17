@@ -273,6 +273,22 @@ const overrides = {
         '6-3': 'Together, the two people define **6 of the 9 centers**: lots of space and many exits. The relationship works best with freedom: two lives of their own that meet without holding on.',
         '5-4': 'Together, the two people define **{defined} of the 9 centers**: there is little that binds them mechanically. What they share is held up by what they choose, not by the chart.'
       },
+      gives: {
+        solarPlexus: 'feels emotions more strongly',
+        sacral: 'has more energy to get things done',
+        root: 'feels more rush and pressure to finish things',
+        heart: 'feels more willpower and more need to prove something',
+        throat: 'talks more and wants to express themselves more',
+        spleen: 'feels more at ease and more secure',
+        g: 'has a clearer sense of where to go',
+        ajna: 'feels more certain and holds firmer opinions',
+        head: 'gets more questions and ideas, and more pressure to think them through'
+      },
+      givesLine: 'When **{a}** is with **{b}**, **{a}** {list}.',
+      givesNone: '**{b}**, on the other hand, takes on no centers from **{a}**: around **{a}**, **{b}**’s energy isn’t amplified.',
+      givesEnd: 'That energy comes from the other person: worth enjoying without mistaking it for one’s own.',
+      givesSame: '**{a}** and **{b}** define the same centers: neither amplifies the other, and each brings their own energy to the relationship. They recognise each other easily, but what neither of them has defined, they don’t find together either.',
+      and: 'and',
       decide: 'Even so, **each person still decides with their own strategy and authority**: the composite describes the relationship, it doesn’t decide for anyone.'
     },
     themeNames: {

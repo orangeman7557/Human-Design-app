@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('$lib/i18n/index.svelte.js', () => ({ getLocale: () => 'es', DEFAULT_LOCALE: 'en' }));
 import { computeChart } from './chart.js';
 import { computeComposite } from './composite.js';
-import { getCompositeInfo, buildCompositePrompts } from './content/composite-info.js';
+import { getCompositeInfo, buildCompositePrompts, getCompositeEssentials } from './content/composite-info.js';
 
 const A = await computeChart({ date: '1984-03-13', time: '09:30', timezone: 'Europe/Madrid', latitude: 40.4168, longitude: -3.7038 });
 const B = await computeChart({ date: '1987-08-22', time: '18:15', timezone: 'Europe/Madrid', latitude: 41.3874, longitude: 2.1686 });
@@ -83,5 +83,20 @@ describe('composite prompts', () => {
       expect(p.split('\n- ')).toHaveLength(9);
       expect(p).not.toMatch(/\{\w+\}/);
     }
+  });
+});
+
+describe('composite essentials (UX-5)', () => {
+  it('says what each person picks up from the other, names only', () => {
+    const e = getCompositeEssentials(ctx.k.theme, 'es', ctx);
+    expect(e.gives).toMatch(/^Cuando \*\*José\*\* está con \*\*María\*\*, /);
+    expect(e.gives).toMatch(/conviene disfrutarla sin confundirla con la propia\.$/);
+    expect(e.gives).not.toMatch(/\b(él|ella)\b/);
+  });
+  it('covers the same-centres and one-sided cases', () => {
+    expect(getCompositeEssentials('5-4', 'es', { A, B: A, na: 'José', nb: 'María' }).gives).toMatch(/definen los mismos centros/);
+    const one = getCompositeEssentials('5-4', 'en', { A, B: { definedCenters: [] }, na: 'José', nb: 'María' }).gives;
+    expect(one).toMatch(/^When \*\*María\*\* is with \*\*José\*\*/);
+    expect(one).toMatch(/\*\*José\*\*, on the other hand, takes on no centers from \*\*María\*\*/);
   });
 });
