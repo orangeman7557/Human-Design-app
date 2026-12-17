@@ -167,10 +167,6 @@ export default {
     save: 'Guardar compuesta',
     saved: 'Compuesta guardada',
     shareSheetTitle: 'Carta compuesta de Diseño Humano',
-    shareWarnTitle: 'Antes de compartir',
-    shareWarn:
-      'El enlace lleva los datos de nacimiento de las dos personas (fecha, hora y lugar). Compártelo solo si las dos están de acuerdo.',
-    shareWarnConfirm: 'Compartir',
     category: {
       compType: 'Tipo compuesto',
       compDefinition: 'Definición compuesta',

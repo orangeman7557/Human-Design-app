@@ -267,11 +267,11 @@ const overrides = {
     // paragraph, explained, never as its opening (author, 2026-12-16).
     essentials: {
       theme: {
-        '9-0': 'Together, the two people define **all 9 centers**: the relationship has no way out to the world. It is intense and complete, and what gives it air is each of them spending some time alone now and then.',
-        '8-1': 'Together, the two people define **8 of the 9 centers**: there is a single window to the outside, and they go through it together. What feeds the relationship is having fun through that window.',
-        '7-2': 'Together, the two people define **7 of the 9 centers**: plenty of common ground and two different windows to the outside. It takes attention so that, when things get tense, each of them doesn’t slip away through their own.',
-        '6-3': 'Together, the two people define **6 of the 9 centers**: lots of space and many exits. The relationship works best with freedom: two lives of their own that meet without holding on.',
-        '5-4': 'Together, the two people define **{defined} of the 9 centers**: there is little that binds them mechanically. What they share is held up by what they choose, not by the chart.'
+        '9-0': 'Together, the two people define **all 9 centers**: the relationship has no opening to the outside world. It’s intense and complete, and what gives it room to breathe is each person spending some time alone now and then.',
+        '8-1': 'Together, the two people define **8 of the 9 centers**: there’s a single window onto the outside world, and they go through it together. What keeps the relationship alive is enjoying themselves through that window.',
+        '7-2': 'Together, the two people define **7 of the 9 centers**: plenty of common ground and two separate windows onto the world. It takes some care so that, when things get tense, they don’t each slip out through their own.',
+        '6-3': 'Together, the two people define **6 of the 9 centers**: plenty of space and plenty of ways out. The relationship works best with freedom: two people with lives of their own who come together without clinging.',
+        '5-4': 'Together, the two people define **{defined} of the 9 centers**: very little ties them together mechanically. What they share rests on what they choose, not on the chart.'
       },
       gives: {
         solarPlexus: 'feels emotions more strongly',
@@ -281,17 +281,33 @@ const overrides = {
         throat: 'expresses themselves more',
         spleen: 'feels safer',
         g: 'has a clearer sense of direction',
-        ajna: 'feels surer of what they think',
-        head: 'gets more questions and ideas'
+        ajna: 'feels more certain in their thinking',
+        head: 'comes up with more questions and ideas'
       },
-      givesBoth: 'Around **{b}**, **{a}** {listA}. And around **{a}**, **{b}** {listB}. Either way, that energy comes from the other person: worth enjoying without mistaking it for one’s own.',
-      givesOne: 'Around **{b}**, **{a}** {list}. That energy comes from **{b}**: **{a}** can enjoy it without mistaking it for their own. **{b}**, on the other hand, has no open center that **{a}** defines, so being with **{a}** doesn’t amplify **{b}**’s energy.',
-      givesSame: '**{a}** and **{b}** define the same centers, so neither amplifies the other: each brings their own energy. They recognise each other easily, though what neither of them has defined doesn’t show up in the relationship either.',
-      joinsOne: '**{a}** has a split definition, and when with **{b}** it becomes whole: this often feels like finding a missing piece, but **{a}** would do well to remember that the feeling is borrowed while they are together.',
-      joinsBoth: '**{a}** and **{b}** both have a split definition, and together both definitions become whole: this often feels like finding a missing piece, but both would do well to remember that the feeling is borrowed while they are together.',
-      joinsLead: { usual: 'What’s more, ', afterSame: 'What does change: ' },
+      givesBoth: 'Around **{b}**, **{a}** {listA}. And around **{a}**, **{b}** {listB}. In both cases, that energy comes from the other person: it’s there to enjoy, not to mistake for their own.',
+      givesOne: 'Around **{b}**, **{a}** {list}. That energy comes from **{b}**: **{a}** can enjoy it without mistaking it for their own. **{b}**, for their part, has no open center that **{a}** defines, so being around **{a}** doesn’t amplify anything in them.',
+      givesSame: '**{a}** {y} **{b}** define the same centers, so neither amplifies the other: each brings their own energy. They feel familiar to each other, though whatever neither of them has defined is missing from the relationship too.',
+      givesSameTogether: '**{a}** {y} **{b}** define the same centers, so neither amplifies the other: each brings their own energy. They feel familiar to each other.',
+      givesTogether: {
+        solarPlexus: 'feel emotions more strongly',
+        sacral: 'have more energy to get things done',
+        root: 'feel more pressure to finish what they start',
+        heart: 'find more willpower',
+        throat: 'express themselves more',
+        spleen: 'feel safer',
+        g: 'have a clearer sense of direction',
+        ajna: 'feel more certain in their thinking',
+        head: 'come up with more questions and ideas'
+      },
+      together: {
+        centers: 'And there’s something that only shows up when the two of them are together: they {list}. Both would do well to remember that this comes from being together, not from either person’s own chart.',
+        centersJoinsOne: 'And there’s something that only shows up when the two of them are together: they {list}. On top of that, **{a}**’s split definition joins up, which often feels like finding a missing piece. Both would do well to remember that all of this comes from being together, not from either person’s own chart.',
+        centersJoinsBoth: 'And there’s something that only shows up when the two of them are together: they {list}. On top of that, both **{a}**’s and **{b}**’s split definitions join up, which often feels like finding a missing piece. Both would do well to remember that all of this comes from being together, not from either person’s own chart.',
+        joinsOne: 'And there’s something that only shows up when the two of them are together: **{a}**’s split definition joins up, which often feels like finding a missing piece. But **{a}** would do well to remember that the feeling comes from being together, not from their own chart.',
+        joinsBoth: 'And there’s something that only shows up when the two of them are together: both **{a}**’s and **{b}**’s split definitions join up, which often feels like finding a missing piece. But both would do well to remember that the feeling comes from being together, not from their own charts.'
+      },
       and: 'and',
-      decide: 'Even so, **each person still decides with their own strategy and authority**: the composite describes the relationship, it doesn’t decide for anyone.'
+      decide: 'Even so, **each person should go on living by their own strategy and authority**: the composite describes the relationship, not how either of them should live.'
     },
     themeNames: {
       '9-0': 'Nowhere to Go',
@@ -414,20 +430,20 @@ const overrides = {
   // UX-5 (2026-12-17): written from the meaning, not from the Spanish.
   essentials: {
     type: {
-      generator: 'You’re a **Generator**. You have steady working energy that recharges when you do what fulfils you and drains when you don’t. Your strategy is **to respond**: you don’t need to force things or start from scratch; life keeps putting things in front of you, and your response tells you which ones to say yes to.',
+      generator: 'You’re a **Generator**. You have steady working energy that recharges when you do what fulfills you and drains when you don’t. Your strategy is **to respond**: you don’t have to force things or start from nothing. Life keeps bringing things to you, and your gut response tells you which ones to say yes to.',
       'manifesting-generator': 'You’re a **Manifesting Generator**. You have a Generator’s steady energy plus speed: you juggle several things at once and find shortcuts. Your strategy is **to respond, then inform**: wait to feel your response before you jump in and, when you do, tell the people it affects.',
-      manifestor: 'You’re a **Manifestor**. Your energy isn’t built for steady work but for starting things: opening the way and setting in motion what others carry on. Your strategy is **to inform before acting**: telling the people it affects isn’t asking permission, it’s what saves you resistance.',
-      projector: 'You’re a **Projector**. Your gift isn’t energy but insight: you see others clearly and know how to guide them. Your strategy is **to wait for the invitation**: your advice is valuable, and it truly lands when it’s asked for.',
+      manifestor: 'You’re a **Manifestor**. Your energy isn’t built for steady work but for getting things going: you open doors and start what others then carry forward. Your strategy is **to inform before acting**: telling the people it affects isn’t asking for permission; it’s what spares you a lot of pushback.',
+      projector: 'You’re a **Projector**. Your gift isn’t energy but insight: you see others clearly and know how to guide them. Your strategy is **to wait for the invitation**: your advice is valuable, and it lands best when someone asks for it.',
       reflector: 'You’re a **Reflector**. None of your centers is defined: like a mirror, you reflect the people and places around you, which is why where you are and who you’re with matter so much. Your strategy is **to wait a lunar cycle** before big decisions.'
     },
     authority: {
-      emotional: 'Your authority is **emotional**: your feelings move in waves, and from the top or the bottom of a wave nothing looks the same. Before anything important, don’t decide in the heat of the moment; give it time and decide once you feel calm about it.',
+      emotional: 'Your authority is **emotional**: your feelings move in waves, and things look different at the crest than in the trough. With anything important, don’t decide in the heat of the moment: give it time, and decide once you feel calm and clear.',
       sacral: 'Your authority is **sacral**: your body answers before your head does, with an almost audible "uh-huh" or "uh-uh". To decide, let someone ask you yes-or-no questions and trust that first sound.',
       splenic: 'Your authority is **splenic**: a quiet, instant intuition that speaks once, in the moment. If something doesn’t feel right, listen the first time, even if you can’t explain why.',
-      ego: 'Your authority is **ego**, the heart’s: you decide well when you ask yourself what you truly want and whether you’ll commit to it. If you don’t want it, don’t promise it.',
+      ego: 'Your authority is the **ego**, the heart: you decide well when you ask yourself what you really want and whether you’re willing to commit to it. If you don’t want it, don’t promise it.',
       'self-projected': 'Your authority is **self-projected**: your truth comes out as you speak. Talk it through with someone you trust, without asking for advice, and listen to what your own voice says.',
       mental: '**You have no inner authority**: your clarity comes from outside. Talk your decisions through with people you trust, in places where you feel good, and notice how it all sounds when you say it out loud.',
-      lunar: 'Your authority is **lunar**: over those 28 days the Moon passes through all your centers, so you see a decision from every angle. Talk it over with people you trust during that time and don’t settle it before.'
+      lunar: 'Your authority is **lunar**: over a lunar cycle of about 28 days, the Moon moves through all your centers, so you get to see a decision from every angle. Talk it over with people you trust during that time, and don’t rush to settle it.'
     },
     centerDefined: '**In your chart, this center is defined.**',
     centerOpen: '**In your chart, this center is open.**'
