@@ -268,7 +268,7 @@ const overrides = {
     essentials: {
       theme: {
         '9-0': 'Together, the two people define **all 9 centers**: the relationship has no way out to the world. It is intense and complete, and what gives it air is each of them spending some time alone now and then.',
-        '8-1': 'Together, the two people define **8 of the 9 centers**: there is a single window to the outside, and they go through it together. What feeds the relationship is having fun through it.',
+        '8-1': 'Together, the two people define **8 of the 9 centers**: there is a single window to the outside, and they go through it together. What feeds the relationship is having fun through that window.',
         '7-2': 'Together, the two people define **7 of the 9 centers**: plenty of common ground and two different windows to the outside. It takes attention so that, when things get tense, each of them doesn’t slip away through their own.',
         '6-3': 'Together, the two people define **6 of the 9 centers**: lots of space and many exits. The relationship works best with freedom: two lives of their own that meet without holding on.',
         '5-4': 'Together, the two people define **{defined} of the 9 centers**: there is little that binds them mechanically. What they share is held up by what they choose, not by the chart.'
@@ -287,8 +287,8 @@ const overrides = {
       givesBoth: 'Around **{b}**, **{a}** {listA}. And around **{a}**, **{b}** {listB}. Either way, that energy comes from the other person: worth enjoying without mistaking it for one’s own.',
       givesOne: 'Around **{b}**, **{a}** {list}. That energy comes from **{b}**: **{a}** can enjoy it without mistaking it for their own. **{b}**, on the other hand, has no open center that **{a}** defines, so being with **{a}** doesn’t amplify **{b}**’s energy.',
       givesSame: '**{a}** and **{b}** define the same centers, so neither amplifies the other: each brings their own energy. They recognise each other easily, though what neither of them has defined doesn’t show up in the relationship either.',
-      joinsOne: '**{a}** has a split definition, and with **{b}** it becomes whole: **{b}** connects the parts **{a}** carries separately. It often feels like finding a missing piece.',
-      joinsBoth: '**{a}** and **{b}** both have a split definition, and in the relationship both definitions become whole: each person connects the parts the other carries separately. It often feels like finding a missing piece.',
+      joinsOne: '**{a}** has a split definition, and when with **{b}** it becomes whole: this often feels like finding a missing piece, but **{a}** would do well to remember that the feeling is borrowed while they are together.',
+      joinsBoth: '**{a}** and **{b}** both have a split definition, and together both definitions become whole: this often feels like finding a missing piece, but both would do well to remember that the feeling is borrowed while they are together.',
       joinsLead: { usual: 'What’s more, ', afterSame: 'What does change: ' },
       and: 'and',
       decide: 'Even so, **each person still decides with their own strategy and authority**: the composite describes the relationship, it doesn’t decide for anyone.'
@@ -328,7 +328,6 @@ const overrides = {
     },
     themeNote: 'The composite\'s open centers are the two people\'s windows: that is where they explore together, learn from each other and are influenced by the world around them. No theme is better than another; they describe the rhythm of the relationship, not its fate, and each person still decides by their own strategy and authority.',
     themeIndexHeading: 'The Five Connection Themes',
-    themeCurrent: 'In this composite: {defined} centers defined together and {open} open.',
     overviewTitle: 'This Composite Chart',
     overview: [
       'A composite chart overlays two people’s charts to see what they form together: which channels complete between them, which centers become defined and what kind of dynamic the relationship brings to life.',
