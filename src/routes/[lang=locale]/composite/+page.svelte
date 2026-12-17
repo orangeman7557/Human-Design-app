@@ -796,17 +796,17 @@
       </div>
     {/if}
     <div class="layout">
-      <div class="area sa">
-        <!-- UX-5: folded on desktop, "Lo esencial" shrinks into this column,
-             as on the individual chart (author, 2026-12-17). -->
-        {#if essentials && !essOpen && !sharing}
-          <Essentials label={tr('chart.essentials')} paragraphs={[]} open={false} ontoggle={toggleEss} compact />
-        {/if}
-        {@render side('a')}
-      </div>
+      <div class="area sa">{@render side('a')}</div>
       <div class="area sb">{@render side('b')}</div>
 
       <div class="area mid">
+        <!-- UX-5: folded on desktop, "Lo esencial" shrinks to a slim box over
+             "Juntas" (author, 2026-12-17). -->
+        {#if essentials && !essOpen && !sharing}
+          <div class="ess-mid">
+            <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOfComposite')} paragraphs={[]} open={false} ontoggle={toggleEss} compact />
+          </div>
+        {/if}
         <section class="card strip">
           <button type="button" class="strip-title" onclick={(e) => tapInfo(e, 'compOverview', 'all')}>{tr('composite.together')}</button>
           <!-- Two drawers per line (2026-12-10): the label opens the concept
@@ -1128,10 +1128,8 @@
     .ess-wrap.folded {
       display: none;
     }
-    .sa {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
+    .ess-mid {
+      margin-bottom: 0.45rem;
     }
   }
   .layout {
