@@ -1359,7 +1359,7 @@
         <!-- UX-5 (author, 2026-12-17): folded on desktop, "Lo esencial" shrinks
              into this column so the graph and the centres start at the top. -->
         {#if essentials && !essOpen && !exportMode}
-          <Essentials label={tr('chart.essentials')} paragraphs={[]} open={false} ontoggle={() => toggleFold('ess')} compact />
+          <Essentials label={tr('chart.essentials')} paragraphs={[]} open={false} ontoggle={() => toggleFold('ess')} compact lift />
         {/if}
         <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div

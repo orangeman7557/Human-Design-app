@@ -12,8 +12,8 @@
   // - The title stays put when folding: same padding in both states.
   import { renderInline } from '$lib/markup.js';
 
-  /** @type {{ label: string, labelMore?: string, paragraphs: string[], open: boolean, ontoggle: () => void, wide?: boolean, compact?: boolean, children?: import('svelte').Snippet }} */
-  let { label, labelMore = '', paragraphs, open, ontoggle, wide = false, compact = false, children } = $props();
+  /** @type {{ label: string, labelMore?: string, paragraphs: string[], open: boolean, ontoggle: () => void, wide?: boolean, compact?: boolean, lift?: boolean, children?: import('svelte').Snippet }} */
+  let { label, labelMore = '', paragraphs, open, ontoggle, wide = false, compact = false, lift = false, children } = $props();
 
   /** @param {MouseEvent} e */
   function onBoxClick(e) {
@@ -27,7 +27,7 @@
 
 <!-- The box click is a mouse/touch shortcut; keyboard users have the header button. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<section class="essentials" class:open class:wide class:compact onclick={onBoxClick}>
+<section class="essentials" class:open class:wide class:compact class:lift onclick={onBoxClick}>
   <button type="button" class="head" aria-expanded={open} onclick={ontoggle}>
     <span class="label"
       >{label}{#if labelMore && !compact}<span class="more">{" "}{labelMore}<span class="chev" aria-hidden="true"></span></span>{:else}<span class="chev" aria-hidden="true"></span>{/if}</span
@@ -74,8 +74,10 @@
      when it folds into the column. */
   .compact {
     padding: 0.8rem 0.6rem 0.8rem 1.1rem;
-    /* The folded graph sits 0.2rem lower than the open box (its top margin
-       wins over the header's): lift the compact box to match. */
+  }
+  /* Individual chart: the folded graph sits 0.2rem lower than the open box
+     (its top margin wins over the header's), so the compact box is lifted. */
+  .compact.lift {
     margin-top: -0.2rem;
   }
   .head {

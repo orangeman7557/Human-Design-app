@@ -10,7 +10,8 @@ export const WHAT_IS_ID = 'what-is-human-design';
 // Order agreed with the author (2026-12-17): what HD is, then the AI question,
 // then the way in for someone overwhelmed (start, types, strategy and
 // authority), then the doubts someone has in front of the form.
-const KEYS = ['ai', 'start', 'types', 'strat', 'data', 'time', 'free', 'others', 'accuracy'];
+// "¿Cómo sé que el cálculo es correcto?" dropped by the author (2026-12-17).
+const KEYS = ['ai', 'start', 'types', 'strat', 'data', 'time', 'free', 'others'];
 
 const stripLinks = (s) => String(s).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 const plain = (s) => stripLinks(s).replace(/\*\*?([^*]+)\*\*?/g, '$1');
@@ -38,7 +39,28 @@ export function whatIsBlocks(lang) {
  * @param {string} lang
  */
 export function faqItems(lang) {
-  return KEYS.map((key) => ({ key, q: t(`faq.${key}Q`, null, lang), a: t(`faq.${key}A`, null, lang) }));
+  return KEYS.map((key) => {
+    const a = t(`faq.${key}A`, null, lang);
+    return { key, q: t(`faq.${key}Q`, null, lang), a, blocks: answerBlocks(a) };
+  });
+}
+
+/**
+ * An answer is prose lines separated by \n; lines starting with "- " are list
+ * items (author, 2026-12-17: the types and the three essentials as lists).
+ * @param {string} a
+ * @returns {({ p: string } | { list: string[] })[]}
+ */
+export function answerBlocks(a) {
+  const out = [];
+  for (const line of String(a).split('\n')) {
+    if (line.startsWith('- ')) {
+      const last = out[out.length - 1];
+      if (last && 'list' in last) last.list.push(line.slice(2));
+      else out.push({ list: [line.slice(2)] });
+    } else if (line.trim()) out.push({ p: line });
+  }
+  return out;
 }
 
 /**
@@ -50,7 +72,8 @@ export function faqJsonLd(lang) {
     .filter((b) => 'text' in b)
     .map((b) => plain(b.text))
     .join(' ');
-  const entries = [{ q: t('whatHd.link', null, lang), a: whatIs }, ...faqItems(lang)];
+  const flat = (a) => plain(String(a).split('\n').map((l) => l.replace(/^- /, '')).join(' '));
+  const entries = [{ q: t('whatHd.link', null, lang), a: whatIs }, ...faqItems(lang).map((e) => ({ q: e.q, a: flat(e.a) }))];
   return {
     '@type': 'FAQPage',
     inLanguage: lang,
