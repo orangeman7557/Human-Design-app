@@ -19,7 +19,7 @@
   import { install, promptInstall } from '$lib/pwa/install.svelte.js';
   import { dialog } from '$lib/components/dialog.svelte.js';
   import { cityCountry } from '$lib/geo/place.js';
-  import { getElementInfo, getProfileInfo, getGateInfo, getChannelInfo, getConceptInfo, getPlanetInfo, getSignalInfo, getSignalNames, getCrossInfo, getCrossInfoByKey, getCrossName, formatCrossGates, getActivationWeight, getDisplayLabels } from '$lib/hd/content/index.js';
+  import { getElementInfo, getProfileInfo, getGateInfo, getChannelInfo, getConceptInfo, getPlanetInfo, getSignalInfo, getSignalNames, getCrossInfo, getCrossInfoByKey, getCrossName, formatCrossGates, getActivationWeight, getDisplayLabels, getEssentials, getCenterInfoMine } from '$lib/hd/content/index.js';
   import { t } from '$lib/i18n/index.svelte.js';
   import { renderInline } from '$lib/markup.js';
   import { buildPrompts } from '$lib/hd/prompts.js';
@@ -194,7 +194,8 @@
       : kind === 'cross' ? (String(key).includes('|') ? getCrossInfoByKey(key) : getCrossInfo(chart))
       // A centre lists its channels/gates; pass the chart so the ones active
       // here show gold and the rest grey (the general centre drawer does too).
-      : kind === 'center' ? getElementInfo('center', key, undefined, chart)
+      // UX-5: it also opens by saying whether the centre is defined or open here.
+      : kind === 'center' ? getCenterInfoMine(key, chart)
       // Definition: pass the chart so a split drawer lists which centres form
       // each group (same bullets the report shows).
       : kind === 'definition' ? getElementInfo('definition', key, undefined, chart)
@@ -221,6 +222,39 @@
   // key, so people who closed the old "tap the i" hint see this one too.
   const START_HINT_KEY = 'hd:start-hint-done';
   let showStartHint = $state(false);
+
+  // UX-5 (2026-12-17): "Lo esencial" (open by default) and "Para profundizar"
+  // (signals, profile, cross; folded by default) fold, and the reader's choice
+  // is remembered for every chart on this device. A chart opened from a shared
+  // link always lands with the defaults, whatever the stored choice: the
+  // person who receives it is most likely new to all this.
+  const ESS_KEY = 'hd_essentials_open';
+  const DEEP_KEY = 'hd_deeper_open';
+  let essOpen = $state(true);
+  let deepOpen = $state(false);
+  // While capturing the PNG / PDF cover: everything the image always carried
+  // (signals, profile, cross) shows, and the essentials stay out of it.
+  let exportMode = $state(false);
+  const essentials = $derived(chart ? getEssentials(chart, lang) : null);
+
+  function readFold(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v === '1';
+    } catch {
+      return fallback;
+    }
+  }
+  function toggleFold(which) {
+    const next = which === 'ess' ? !essOpen : !deepOpen;
+    if (which === 'ess') essOpen = next;
+    else deepOpen = next;
+    try {
+      localStorage.setItem(which === 'ess' ? ESS_KEY : DEEP_KEY, next ? '1' : '0');
+    } catch {
+      // Storage disabled: the choice holds for this page only.
+    }
+  }
   function retireStartHint() {
     showStartHint = false;
     try {
@@ -636,10 +670,12 @@
     // The PNG carries every planet, as if "Mostrar más" were open (2026-12-10).
     const shownBefore = showAllPlanets;
     showAllPlanets = true;
+    exportMode = true;
     try {
       return await captureBlobInner(summaryOnly);
     } finally {
       showAllPlanets = shownBefore;
+      exportMode = false;
     }
   }
   async function captureBlobInner(summaryOnly) {
@@ -1020,6 +1056,11 @@
         birth = decodeBirth(params);
       }
       if (birth) sessionStorage.setItem('birthData', JSON.stringify(birth));
+      // UX-5: own charts follow the stored fold choice; shared links don't.
+      if (!birth) {
+        essOpen = readFold(ESS_KEY, true);
+        deepOpen = readFold(DEEP_KEY, false);
+      }
       if (!birth) {
         const raw = sessionStorage.getItem('birthData');
         if (!raw) {
@@ -1262,6 +1303,19 @@
       </div>
     {/if}
 
+    <!-- UX-5: the chart in plain words, for someone who knows nothing yet. -->
+    {#if essentials && !exportMode}
+      <section class="essentials" class:open={essOpen}>
+        <button type="button" class="fold-head" aria-expanded={essOpen} onclick={() => toggleFold('ess')}>
+          {tr('chart.essentials')}<span class="chev" aria-hidden="true"></span>
+        </button>
+        {#if essOpen}
+          <p>{@html renderInline(essentials.type)}</p>
+          <p>{@html renderInline(essentials.authority)}</p>
+        {/if}
+      </section>
+    {/if}
+
     <div class="graph" bind:this={graphEl}>
       <!-- Bodygraph label + concept "i". Absolute over the head on desktop;
            on mobile it rides the graph's empty top-left corner (see the
@@ -1375,6 +1429,13 @@
              concept "i" explains what signals are). They sit right after
              Authority because they close that chain — type → strategy →
              authority → "how do I know I'm getting it right?". -->
+        <!-- UX-5: signals, profile and cross fold under "Para profundizar". -->
+        {#if !exportMode}
+          <button type="button" class="fold-head deep-head" class:open={deepOpen} aria-expanded={deepOpen} onclick={() => toggleFold('deep')}>
+            {tr('chart.deeper')}<span class="chev" aria-hidden="true"></span>
+          </button>
+        {/if}
+        {#if deepOpen || exportMode}
         {#if signalNames}
           <!-- svelte-ignore a11y_mouse_events_have_key_events -->
           <div
@@ -1478,6 +1539,7 @@
               ><InfoDot active={infoIsOpen('cross', chart.cross.angle)} label={tr('chart.moreCross')} /></span>{/if}</span>
             {@render dayAlsoLine('cross')}
           </div>
+        {/if}
         {/if}
       </div>
 
@@ -1695,6 +1757,7 @@
             {/if}
           </span>
         </h2>
+        <p class="acts-sub">{@html renderInline(tr('chart.actsSub'))}</p>
         <div class="acts-scroll">
         <table>
           <thead>
@@ -2336,6 +2399,85 @@
     z-index: 40;
   }
 
+  /* ── UX-5: folding blocks ─────────────────────────────────────────── */
+  .essentials {
+    margin: 0 0 1.1rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .essentials.open {
+    padding-bottom: 0.8rem;
+  }
+  .essentials p {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #c4c4ca;
+  }
+  .essentials :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  /* The fold header reads as the cards' own uppercase label, plus a chevron. */
+  .fold-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0.2rem 0;
+    margin: 0;
+    font: inherit;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-align: left;
+    cursor: pointer;
+  }
+  .fold-head:hover,
+  .fold-head:focus-visible {
+    color: var(--accent);
+    outline: none;
+  }
+  .chev {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+  .essentials.open .chev,
+  .deep-head.open .chev {
+    transform: rotate(45deg);
+  }
+  .deep-head {
+    margin-top: 0.35rem;
+  }
+  .acts-sub {
+    margin: -0.2rem 0 0.7rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .acts-sub :global(strong) {
+    font-weight: 500;
+    color: #fff;
+  }
+  .acts-sub :global(strong:nth-of-type(2)) {
+    color: #e84672;
+  }
+  @media (max-width: 679px) {
+    .deep-head {
+      grid-column: 1 / -1;
+      margin-top: 0.15rem;
+    }
+  }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);

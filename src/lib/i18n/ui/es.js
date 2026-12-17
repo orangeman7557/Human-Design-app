@@ -315,6 +315,10 @@ export default {
     hHangingGates: 'Puertas colgantes',
     hangingTip: '{a} puertas en centros indefinidos\n{b} puertas en centros definidos',
     hActivations: 'Activaciones planetarias',
+    // UX-5 (2026-12-17): the two folding blocks and the activations key.
+    essentials: 'Lo esencial',
+    deeper: 'Para profundizar',
+    actsSub: 'Cada planeta activa una puerta y una línea. Lo **blanco** (personalidad) es la parte de ti que reconoces; lo **rojo** (diseño), la que actúa sin que la notes.',
     definedCenters: 'Centros definidos',
     completeChannels: 'Canales completos',
     noneM: 'Ninguno',

@@ -384,6 +384,28 @@ const overrides = {
     }
   },
 
+  // UX-5 (2026-12-17): written from the meaning, not from the Spanish.
+  essentials: {
+    type: {
+      generator: 'You’re a **Generator**: you have lasting energy for what lights you up. Your strategy is **to respond**: instead of forcing things, let life bring them to you and notice which ones spark you.',
+      'manifesting-generator': 'You’re a **Manifesting Generator**: plenty of energy, speed, and several things at once. Your strategy is **to respond, then inform**: wait for something to light you up before you jump in, and tell the people it affects.',
+      manifestor: 'You’re a **Manifestor**: your energy is for starting things and opening the way. Your strategy is **to inform before acting**: letting the people it affects know saves you a lot of resistance.',
+      projector: 'You’re a **Projector**: your gift is seeing other people and knowing how to guide them. Your strategy is **to wait for the invitation**: your advice lands better when it’s asked for.',
+      reflector: 'You’re a **Reflector**: like a mirror, you reflect the environment around you. Your strategy is **to wait a lunar cycle**, about 28 days, before big decisions.'
+    },
+    authority: {
+      emotional: 'You decide **with your emotions**: don’t decide in the heat of the moment. Let the wave pass and decide once you’re calm.',
+      sacral: 'You decide **with your sacral**: notice your body’s response in the moment, the "uh-huh" or "uh-uh" that comes before you think.',
+      splenic: 'You decide **with your intuition**: a quiet, instant hunch. Trust it the first time, because it doesn’t repeat itself.',
+      ego: 'You decide **with your heart**: ask yourself what you truly want and whether you’ll commit. If you don’t feel it, don’t promise it.',
+      'self-projected': 'You decide **with your identity**: talk it through out loud and listen to what you say. You’ll recognise the right direction when you hear it.',
+      mental: 'You have no fixed inner authority: **talk your decisions through** with people you trust, in places where you feel good, and listen to yourself.',
+      lunar: 'You decide **with the lunar cycle**: give yourself about 28 days and talk the decision through with people you trust before you settle it.'
+    },
+    centerDefined: '**In your chart, this center is defined.**',
+    centerOpen: '**In your chart, this center is open.**'
+  },
+
   drawer: {
     factCenter: 'Center',
     factCenters: 'Centers',
