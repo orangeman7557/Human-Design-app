@@ -265,6 +265,16 @@ const overrides = {
     // Ra Uru Hu's five theme names (Valentine's lecture, 2010). Five or fewer
     // defined centers all read as 5-4. The name goes in the drawer's second
     // paragraph, explained, never as its opening (author, 2026-12-16).
+    essentials: {
+      theme: {
+        '9-0': 'Together, the two people define **all 9 centers**: the relationship has no way out to the world. It is intense and complete, and what gives it air is each of them spending some time alone now and then.',
+        '8-1': 'Together, the two people define **8 of the 9 centers**: there is a single window to the outside, and they go through it together. What feeds the relationship is enjoying themselves together there.',
+        '7-2': 'Together, the two people define **7 of the 9 centers**: plenty of common ground and two different windows to the outside. It takes attention so that, when things get tense, each of them doesn’t slip away through their own.',
+        '6-3': 'Together, the two people define **6 of the 9 centers**: lots of space and many exits. The relationship works best with freedom: two lives of their own that meet without holding on.',
+        '5-4': 'Together, the two people define **{defined} of the 9 centers**: there is little that binds them mechanically. What they share is held up by what they choose, not by the chart.'
+      },
+      decide: 'Even so, **each person still decides with their own strategy and authority**: the composite describes the relationship, it doesn’t decide for anyone.'
+    },
     themeNames: {
       '9-0': 'Nowhere to Go',
       '8-1': 'Have Some Fun',

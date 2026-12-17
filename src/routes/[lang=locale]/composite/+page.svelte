@@ -30,7 +30,8 @@
     getCrossInfoByKey,
     getDisplayLabels
   } from '$lib/hd/content/index.js';
-  import { getCompositeInfo, buildCompositePrompts, COMPOSITE_KINDS } from '$lib/hd/content/composite-info.js';
+  import { getCompositeInfo, buildCompositePrompts, COMPOSITE_KINDS, getCompositeEssentials } from '$lib/hd/content/composite-info.js';
+  import { renderInline } from '$lib/markup.js';
   import { buildPrompts } from '$lib/hd/prompts.js';
   import { getComposite, updateCompositeNames, saveComposite, findComposite } from '$lib/db/charts.js';
   import CompositeBodygraph from '$lib/components/CompositeBodygraph.svelte';
@@ -68,6 +69,20 @@
   let chartB = $state(null);
   /** @type {import('$lib/hd/composite.js').Composite | null} */
   let comp = $state(null);
+
+  // UX-5 (2026-12-17): "Lo esencial" folds, sharing the individual chart's
+  // remembered choice; a shared link always lands with it open.
+  const ESS_KEY = 'hd_essentials_open';
+  let essOpen = $state(true);
+  const essentials = $derived(comp ? getCompositeEssentials(comp.theme, lang) : null);
+  function toggleEss() {
+    essOpen = !essOpen;
+    try {
+      localStorage.setItem(ESS_KEY, essOpen ? '1' : '0');
+    } catch {
+      // Storage disabled: the choice holds for this page only.
+    }
+  }
   let loading = $state(true);
   /** @type {string | null} */
   let error = $state(null);
@@ -127,6 +142,13 @@
       if (!rec) {
         error = tr('composite.noData');
         return;
+      }
+      if (!fromLink) {
+        try {
+          essOpen = localStorage.getItem(ESS_KEY) !== '0';
+        } catch {
+          essOpen = true;
+        }
       }
       record = { ...rec, name: compositeTitle(rec.a, rec.b) };
       const [ca, cb] = await Promise.all([computeChart(rec.a.birth), computeChart(rec.b.birth)]);
@@ -766,6 +788,17 @@
     <p class="status error">{error}</p>
     <p class="status"><a href={`/${lang}`}>{tr('chart.backToForm')}</a></p>
   {:else if comp && record}
+    {#if essentials && !sharing}
+      <section class="essentials" class:open={essOpen}>
+        <button type="button" class="fold-head" aria-expanded={essOpen} onclick={toggleEss}>
+          {tr('chart.essentials')}<span class="chev" aria-hidden="true"></span>
+        </button>
+        {#if essOpen}
+          <p>{@html renderInline(essentials.theme)}</p>
+          <p>{@html renderInline(essentials.decide)}</p>
+        {/if}
+      </section>
+    {/if}
     <div class="layout">
       <div class="area sa">{@render side('a')}</div>
       <div class="area sb">{@render side('b')}</div>
@@ -1873,5 +1906,60 @@
     left: auto;
     right: -9px;
     margin: 0;
+  }
+  /* ── UX-5: "Lo esencial" (same look as the individual chart's) ── */
+  .essentials {
+    margin: 0 0 1.1rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .essentials.open {
+    padding-bottom: 0.8rem;
+  }
+  .essentials p {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #c4c4ca;
+  }
+  .essentials :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .fold-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0.2rem 0;
+    margin: 0;
+    font: inherit;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-align: left;
+    cursor: pointer;
+  }
+  .fold-head:hover,
+  .fold-head:focus-visible {
+    color: var(--accent);
+    outline: none;
+  }
+  .chev {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+  .essentials.open .chev {
+    transform: rotate(45deg);
   }
 </style>

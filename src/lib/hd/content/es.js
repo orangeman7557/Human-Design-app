@@ -3051,6 +3051,19 @@ export default {
     },
     themeNote: 'Los centros abiertos de la compuesta son las ventanas de las dos personas: por ahí exploran juntas, aprenden la una de la otra y les influye el entorno. Ningún tema es mejor que otro; describen el ritmo de la relación, no su destino, y cada persona sigue decidiendo con su estrategia y su autoridad.',
     themeIndexHeading: 'Los cinco temas de conexión',
+    // UX-5 (2026-12-17): "Lo esencial" of a composite. The theme in plain words
+    // plus a reminder that each person still decides with their own strategy
+    // and authority (author: the composite type is not "essential").
+    essentials: {
+      theme: {
+        '9-0': 'Juntas, las dos personas definen **los 9 centros**: la relación no tiene ninguna salida hacia fuera. Es intensa y completa, y lo que le da aire es que cada una pase tiempo a solas de vez en cuando.',
+        '8-1': 'Juntas, las dos personas definen **8 de los 9 centros**: queda una sola ventana hacia fuera y la recorren juntas. Lo que alimenta la relación es disfrutar juntas por ahí.',
+        '7-2': 'Juntas, las dos personas definen **7 de los 9 centros**: mucha base común y dos ventanas distintas hacia fuera. Hace falta atención para que, cuando hay tensión, cada una no se escape por la suya.',
+        '6-3': 'Juntas, las dos personas definen **6 de los 9 centros**: mucho espacio y muchas salidas. La relación funciona mejor con libertad, dos vidas propias que se encuentran sin retenerse.',
+        '5-4': 'Juntas, las dos personas definen **{defined} de los 9 centros**: hay poco que las una de forma mecánica. Lo que comparten lo sostiene lo que ellas eligen, no la carta.'
+      },
+      decide: 'Aun así, **cada persona sigue decidiendo con su propia estrategia y su propia autoridad**: la carta compuesta describe la relación, no decide por nadie.'
+    },
     themeCurrent: 'En esta carta compuesta: {defined} centros definidos juntas y {open} abiertos.',
     overviewTitle: 'Esta carta compuesta',
     overview: [

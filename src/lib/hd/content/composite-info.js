@@ -93,6 +93,18 @@ function centerInfo(key, ctx, C, lang) {
   return { ...base, paragraphs: [fn, line, st === 'none' ? open : defined] };
 }
 
+/**
+ * "Lo esencial" of a composite (UX-5): the connection theme in plain words and
+ * the reminder that each person decides with their own strategy and authority.
+ * @returns {{ theme: string, decide: string } | null}
+ */
+export function getCompositeEssentials(theme, lang = getLocale()) {
+  const e = getCompositeText(lang)?.essentials;
+  const line = e?.theme?.[themeBucket(theme)];
+  if (!line) return null;
+  return { theme: line.replace('{defined}', String(theme).split('-')[0]), decide: e.decide };
+}
+
 /** Ra's five themes run from 9 defined centres down to 5; fewer read as 5-4. */
 function themeBucket(theme) {
   const d = Number(String(theme).split('-')[0]);
