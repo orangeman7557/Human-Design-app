@@ -693,6 +693,35 @@ export function getReportSection(id, lang = getLocale()) {
   return pack(lang).report?.[id] ?? null;
 }
 
+/**
+ * "Lo esencial" (UX-5): the plain-language type/strategy and authority lines
+ * for an individual chart, or null if either is missing.
+ * @returns {{ type: string, authority: string } | null}
+ */
+export function getEssentials(chart, lang = getLocale()) {
+  const e = pack(lang).essentials;
+  const type = e?.type?.[chart?.type];
+  const authority = e?.authority?.[chart?.authority];
+  return type && authority ? { type, authority } : null;
+}
+
+/**
+ * A centre drawer opened from an individual chart (UX-5): it first says which
+ * state THIS chart has, then gives that state's paragraph before the other.
+ * Kept apart from getElementInfo, which the composite also uses.
+ */
+export function getCenterInfoMine(key, chart, lang = getLocale()) {
+  const base = getElementInfo('center', key, lang, chart);
+  const entry = pack(lang).center?.[key];
+  const e = pack(lang).essentials;
+  if (!base || !entry || !chart?.definedCenters || !e) return base;
+  const on = chart.definedCenters.includes(key);
+  return {
+    ...base,
+    paragraphs: [on ? e.centerDefined : e.centerOpen, entry.fn, ...(on ? [entry.defined, entry.open] : [entry.open, entry.defined])]
+  };
+}
+
 /** Short connective lead-in string for a personalised report section, or null. */
 export function getReportLeadIn(id, lang = getLocale()) {
   return pack(lang).report?.leadIn?.[id] ?? null;
