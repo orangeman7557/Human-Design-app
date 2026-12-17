@@ -971,7 +971,7 @@
 <main>
   <header>
     <div class="brand">
-      <h1>Human Design Chart</h1>
+      <h1>HD Chart</h1>
       <!-- The app icon doubles as the "instalar como app" affordance. -->
       <button class="app-icon" type="button" onclick={onInstallClick} aria-label={tr('install.aria')} title={tr('install.aria')}>
         <img src="/favicon.svg" alt="" width="28" height="28" />
