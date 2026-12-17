@@ -3,8 +3,8 @@
 // centre it reaches glows for a moment. A decorative touch, so it is built to
 // cost nothing when idle:
 //   - one bolt at a time per bodygraph, whatever the number of channels; the
-//     next is only scheduled once the current one is home (1.5-5 s apart,
-//     now and then a quick echo or a long silence), so a busy composite is
+//     next is only scheduled once the current one is home (6-18 s apart,
+//     now and then a quicker echo or a longer silence), so a busy composite is
 //     no busier than a two-channel chart;
 //   - a requestAnimationFrame loop runs only while a bolt is travelling;
 //   - nothing runs when the user asks for reduced motion, while the graph is
@@ -65,9 +65,11 @@ function nearestCentre(x, y) {
 
 function nextDelay() {
   const r = Math.random();
-  if (r < 0.2) return 500 + Math.random() * 700; // quick echo
-  if (r < 0.85) return 1400 + Math.random() * 3800; // the usual pause
-  return 6000 + Math.random() * 4000; // a long silence
+  // A bolt every ~14 s on average (bolt included): a third of the first
+  // release's pace, which the author found too busy once in the real app.
+  if (r < 0.2) return 2000 + Math.random() * 2500; // quick echo
+  if (r < 0.85) return 6000 + Math.random() * 12000; // the usual pause
+  return 22000 + Math.random() * 12000; // a long silence
 }
 
 let instances = 0;
