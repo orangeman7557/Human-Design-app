@@ -532,29 +532,9 @@
   }
 
   // Share link: both births travel in it, so the first copy on a device warns.
-  const SHARE_WARN_KEY = 'hd:comp-share-warned';
   async function shareLink() {
     if (!record) return;
     actionError = null;
-    let warned = false;
-    try {
-      warned = localStorage.getItem(SHARE_WARN_KEY) === '1';
-    } catch {
-      warned = false;
-    }
-    if (!warned) {
-      const ok = await dialog.confirm({
-        title: tr('composite.shareWarnTitle'),
-        message: tr('composite.shareWarn'),
-        confirmLabel: tr('composite.shareWarnConfirm')
-      });
-      if (!ok) return;
-      try {
-        localStorage.setItem(SHARE_WARN_KEY, '1');
-      } catch {
-        // the warning simply shows again next time
-      }
-    }
     track('sharelink');
     const url = buildShortCompositeUrl($state.snapshot(record), location.origin, lang);
     try {
@@ -795,7 +775,7 @@
         <Essentials
           label={tr('chart.essentials')}
           labelMore={tr('chart.essentialsOfComposite')}
-          paragraphs={[essentials.theme, essentials.gives, essentials.joins, essentials.decide].filter(Boolean)}
+          paragraphs={[essentials.theme, essentials.gives, essentials.together, essentials.decide].filter(Boolean)}
           open={essOpen}
           ontoggle={toggleEss}
         >

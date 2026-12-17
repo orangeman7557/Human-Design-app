@@ -3080,14 +3080,35 @@ export default {
       // closing line read oddly after "receives nothing").
       givesBoth: 'Cuando **{a}** está con **{b}**, {listA}. Y cuando **{b}** está con **{a}**, {listB}. En los dos casos, esa energía viene de la otra persona: conviene disfrutarla sin confundirla con la propia.',
       givesOne: 'Cuando **{a}** está con **{b}**, {list}. Esa energía viene de **{b}**: a **{a}** le conviene disfrutarla sin confundirla con la propia. **{b}**, en cambio, no tiene abierto ningún centro que **{a}** defina, así que con **{a}** su energía no se amplifica.',
-      givesSame: '**{a}** y **{b}** definen los mismos centros, así que ninguna de las dos personas amplifica a la otra: cada una aporta su propia energía. Se reconocen con facilidad, aunque lo que ninguna tiene definido tampoco aparece en la relación.',
-      // A split definition that the composite joins into one (author, 2026-12-17).
-      joinsOne: '**{a}** tiene la definición partida, y estando con **{b}** queda unida: esto suele vivirse como encontrar una pieza que faltaba, pero a **{a}** le conviene no olvidar que esa sensación es algo prestado cuando están juntas.',
-      joinsBoth: '**{a}** y **{b}** tienen la definición partida, y juntas las dos definiciones quedan unidas: esto suele vivirse como encontrar una pieza que faltaba, pero a las dos les conviene no olvidar que esa sensación es algo prestado cuando están juntas.',
-      // After "same centres", "Además" would contradict it: the joined definition is the change.
-      joinsLead: { usual: 'Además, ', afterSame: 'Lo que sí cambia: ' },
+      givesSame: '**{a}** {y} **{b}** definen los mismos centros, así que ninguna de las dos personas amplifica a la otra: cada una aporta su propia energía. Se reconocen con facilidad, aunque lo que ninguna tiene definido tampoco aparece en la relación.',
+      // Same centres but some defined only together: the last clause above
+      // would be false, so it goes.
+      givesSameTogether: '**{a}** {y} **{b}** definen los mismos centros, así que ninguna de las dos personas amplifica a la otra: cada una aporta su propia energía. Se reconocen con facilidad.',
+      // A centre neither defines alone but both do together (an
+      // electromagnetic channel), as what the two feel: givesTogether is the
+      // plural of gives. Fused with the split definition the composite joins
+      // into one (author, 2026-12-17), so the section doesn't grow; whole
+      // paragraphs per case, never glued pieces.
+      givesTogether: {
+        solarPlexus: 'sienten las emociones con más fuerza',
+        sacral: 'tienen más energía para hacer cosas',
+        root: 'sienten más presión por acabar lo que empiezan',
+        heart: 'sacan más fuerza de voluntad',
+        throat: 'se expresan más',
+        spleen: 'se sienten más a salvo',
+        g: 'tienen más claro hacia dónde ir',
+        ajna: 'piensan con más certeza',
+        head: 'les vienen más preguntas e ideas'
+      },
+      together: {
+        centers: 'Y hay algo que solo aparece cuando las dos personas están juntas: {list}. A las dos les conviene no olvidar que eso nace de estar juntas, no de la carta de cada una.',
+        centersJoinsOne: 'Y hay algo que solo aparece cuando las dos personas están juntas: {list}. Además, la definición partida de **{a}** queda unida, y eso suele vivirse como encontrar una pieza que faltaba. A las dos les conviene no olvidar que todo eso nace de estar juntas, no de la carta de cada una.',
+        centersJoinsBoth: 'Y hay algo que solo aparece cuando las dos personas están juntas: {list}. Además, las definiciones partidas de **{a}** y de **{b}** quedan unidas, y eso suele vivirse como encontrar una pieza que faltaba. A las dos les conviene no olvidar que todo eso nace de estar juntas, no de la carta de cada una.',
+        joinsOne: 'Y hay algo que solo aparece cuando las dos personas están juntas: la definición partida de **{a}** queda unida, y eso suele vivirse como encontrar una pieza que faltaba. Pero a **{a}** le conviene no olvidar que esa sensación nace de estar juntas, no de su propia carta.',
+        joinsBoth: 'Y hay algo que solo aparece cuando las dos personas están juntas: las definiciones partidas de **{a}** y de **{b}** quedan unidas, y eso suele vivirse como encontrar una pieza que faltaba. Pero a las dos les conviene no olvidar que esa sensación nace de estar juntas, no de la carta de cada una.'
+      },
       and: 'y',
-      decide: 'Aun así, **cada persona sigue decidiendo con su propia estrategia y su propia autoridad**: la carta compuesta describe la relación, no decide por nadie.'
+      decide: 'Aun así, **cada persona debe seguir viviendo según su propia estrategia y autoridad**: la carta compuesta describe la relación, no la manera de vivir.'
     },
     overviewTitle: 'Esta carta compuesta',
     overview: [

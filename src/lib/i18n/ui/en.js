@@ -42,7 +42,7 @@ export default {
     aiQ: 'Can I ask an AI to explain my chart?',
     aiA: 'Yes. Open any part of your chart, or get to the end of the report, and you’ll find "Learn More Using AI": a ready-made question that opens in Claude, ChatGPT or Perplexity, or that you can paste into whichever AI you use. It carries a link with all of your chart’s data, so the AI reads the whole chart without you copying anything by hand.',
     startQ: 'There’s so much information. Where do I start?',
-    startA: 'Stick to three things, the essentials of your chart:\n- **Your type**: how your energy works.\n- **Your strategy**: how to move so things flow.\n- **Your authority**: how to make decisions.\nEverything else can wait. In your chart, tap any of them to see what it means. Read your initial report, which is written for beginners, and if you still have questions, ask your AI.',
+    startA: 'Start with just three things, the essentials of your chart:\n- **Your type**: how your energy works.\n- **Your strategy**: how to move through life so things flow.\n- **Your authority**: how to make decisions.\nEverything else can wait. In your chart, tap any of them to see what it means. Then read your initial report, written for beginners, and if you still have questions, ask your AI.',
     typesQ: 'What types of people are there in Human Design?',
     typesA: 'Five, depending on how each one uses energy:\n- **Generators**: lasting energy for what lights them up.\n- **Manifesting Generators**: the same, but faster and juggling several things at once.\n- **Manifestors**: they start things and set them in motion.\n- **Projectors**: they see other people clearly and know how to guide them.\n- **Reflectors**: they mirror the environment around them.\nIn Human Design, type is the broadest description of your design. Then, within each type, everyone is their own world, and the rest of the chart is what fills in the detail.',
     stratQ: 'What are strategy and authority?',
@@ -154,10 +154,6 @@ export default {
     save: 'Save Composite',
     saved: 'Composite Saved',
     shareSheetTitle: 'Human Design Composite Chart',
-    shareWarnTitle: 'Before You Share',
-    shareWarn:
-      'The link carries both people’s birth data (date, time and place). Share it only if both of them are fine with that.',
-    shareWarnConfirm: 'Share',
     category: {
       compType: 'Type of the Pair',
       compDefinition: 'Definition of the Pair',

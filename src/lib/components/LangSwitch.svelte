@@ -9,8 +9,9 @@
   // one I'd switch to?"); the menu removes that and scales to a third language.
   //
   // Placement: aligned to the right edge of the page's CONTENT column (not the
-  // viewport), hence the `contentMax` prop. Deliberately thin, and inset from
-  // the right so it hangs beside the chart header's menu button, not over it.
+  // viewport), hence the `contentMax` prop; on desktop, the window's right
+  // edge. Deliberately thin, and inset from the right so it hangs beside the
+  // chart header's menu button, not over it.
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { LOCALES, getLocale } from '$lib/i18n/index.svelte.js';
@@ -121,6 +122,16 @@
     padding-inline: 0.75rem 4rem;
     display: flex;
     justify-content: flex-end;
+  }
+  /* Desktop (author, 2026-12-17): beside a narrow column the tab sat too close
+     to the middle of the window, next to the centred staging badge. With room
+     to spare it moves to the window's right edge, well clear of the chart's
+     menu button. */
+  @media (min-width: 900px) {
+    .row {
+      max-width: none;
+      padding-inline: 0 1.5rem;
+    }
   }
   .anchor {
     position: relative;
