@@ -31,7 +31,7 @@ export default {
   home: {
     // Two sentences, two lines (author, 2026-12-17): what you came to do, then
     // the promise ("anyone's, for free") — not a list of features.
-    tagline: 'Calcula tu carta de Diseño Humano.',
+    tagline: 'Calcula y entiende tu carta de Diseño Humano.',
     taglineMore: 'Y la de quien quieras, gratis y sin registro.'
   },
 
@@ -54,15 +54,15 @@ export default {
     aiQ: '¿Puedo pedirle a una IA que me explique mi carta?',
     aiA: 'Sí. Al abrir cualquier parte de tu carta, y al final del informe, tienes «Saber más usando IA»: una pregunta ya redactada que se abre en Claude, ChatGPT o Perplexity, o que puedes copiar en la IA que uses. Lleva un enlace con todos los datos de tu carta, así que la IA la lee entera sin que copies nada a mano.',
     startQ: 'Me pierdo con tanta información. ¿Por dónde empiezo?',
-    startA: 'Quédate con tres cosas, que son lo esencial de tu carta:\n- **Tu tipo**: cómo funciona tu energía.\n- **Tu estrategia**: cómo moverte para que las cosas fluyan.\n- **Tu autoridad**: cómo tomar decisiones.\nLo demás puede esperar. Pulsa en cualquiera de ellas en tu carta para ver qué significa, lee tu informe inicial, que está escrito para quien empieza, y si te quedan dudas, pregúntale a tu IA.',
+    startA: 'Quédate con tres cosas, que son lo esencial de tu carta:\n- **Tu tipo**: cómo funciona tu energía.\n- **Tu estrategia**: cómo moverte para que las cosas fluyan.\n- **Tu autoridad**: cómo tomar decisiones.\nLo demás puede esperar. En tu carta, pulsa en cualquiera de esos elementos para ver qué significa. Lee tu informe inicial, que está escrito para quien empieza, y si te quedan dudas, pregúntale a tu IA.',
     typesQ: '¿Qué tipos de persona hay según el Diseño Humano?',
-    typesA: 'Cinco, según cómo usa cada una su energía:\n- **Generadores**: energía sostenida para lo que les entusiasma.\n- **Generadores Manifestantes**: también, pero más rápidos y con varias cosas a la vez.\n- **Manifestadores**: inician y ponen las cosas en marcha.\n- **Proyectores**: ven a los demás y saben guiarlos.\n- **Reflectores**: reflejan el ambiente que los rodea.\nEs solo una mirada general, como la de las hormigas: dentro de cada tipo, cada persona es un mundo, y el resto de la carta es lo que lo matiza.',
+    typesA: 'Cinco, según cómo usa cada una su energía:\n- **Generadores**: energía sostenida para lo que les entusiasma.\n- **Generadores Manifestantes**: también, pero más rápidos y con varias cosas a la vez.\n- **Manifestadores**: inician y ponen las cosas en marcha.\n- **Proyectores**: ven a los demás y saben guiarlos.\n- **Reflectores**: reflejan el ambiente que los rodea.\nEn Diseño Humano, el tipo es la explicación más general de tu diseño. Luego, dentro de cada tipo, cada persona es un mundo, y el resto de la carta es lo que lo matiza.',
     stratQ: '¿Qué son la estrategia y la autoridad?',
-    stratA: 'La estrategia es la manera de actuar que mejor encaja con tu tipo: cómo entrar en las cosas sin forzarlas. La autoridad es tu forma más fiable de decidir: según la carta, en el cuerpo, en las emociones con tiempo o en la intuición del momento, entre otras. Juntas son el experimento práctico del Diseño Humano: decidir con ellas y observar qué cambia.',
+    stratA: 'La **estrategia** es la manera de actuar que mejor encaja con tu tipo: cómo entrar en las cosas sin forzarlas. La **autoridad** es tu forma más fiable de decidir: según la carta, en el cuerpo, en las emociones con tiempo o en la intuición del momento, entre otras. Juntas son el experimento práctico del Diseño Humano: prueba a vivir según tu estrategia y autoridad y observa qué cambia.',
     dataQ: '¿Qué necesito para calcular mi carta?',
-    dataA: 'Tu fecha, tu hora y tu lugar de nacimiento. La hora importa: algunas partes de la carta cambian en cuestión de minutos, así que cuanto más exacta, mejor. La de tu partida de nacimiento es la más fiable.',
+    dataA: 'Tu fecha, tu hora y tu lugar de nacimiento. La hora importa: algunas partes de la carta cambian en cuestión de minutos, así que cuanto más exacta, mejor.',
     timeQ: '¿Y si no sé mi hora de nacimiento?',
-    timeA: 'Marca «Hora desconocida» y elige una hora aproximada. La app calcula la carta igualmente y te avisa de qué partes podrían cambiar con la hora real y de qué tipos son posibles ese día. Aun así, si quieres información precisa y fiable, es importante saber la hora: merece la pena buscarla.',
+    timeA: 'Marca «Hora desconocida» y elige una hora aproximada. La app calcula la carta igualmente y te avisa de qué partes podrían cambiar con la hora real y de qué tipos son posibles ese día. Aun así, si quieres información precisa y fiable de tu Diseño Humano, es importante saber la hora: merece la pena buscarla.',
     freeQ: '¿Es gratis? ¿Cuántas cartas puedo hacer?',
     freeA: 'Es gratis y sin límites: calcula todas las cartas que quieras, sin crear una cuenta. Las que guardas se quedan en tu dispositivo.',
     othersQ: '¿Puedo ver la carta de mi pareja o de mi familia?',
@@ -163,6 +163,7 @@ export default {
     firstName: 'Nombre',
     saveNames: 'Guardar',
     askAi: 'Preguntar a tu IA sobre esta compuesta',
+    essAskAi: 'Pregunta a tu IA sobre esta carta compuesta',
     save: 'Guardar compuesta',
     saved: 'Compuesta guardada',
     shareSheetTitle: 'Carta compuesta de Diseño Humano',

@@ -288,6 +288,8 @@ const overrides = {
       givesNone: '**{b}**, on the other hand, takes on no centers from **{a}**: around **{a}**, **{b}**’s energy isn’t amplified.',
       givesEnd: 'That energy comes from the other person: worth enjoying without mistaking it for one’s own.',
       givesSame: '**{a}** and **{b}** define the same centers: neither amplifies the other, and each brings their own energy to the relationship. They recognise each other easily, but what neither of them has defined, they don’t find together either.',
+      joinsOne: 'What’s more, **{a}** has a split definition, and in the composite it becomes whole: **{b}** connects the parts **{a}** carries separately. It’s usually felt as something that completes.',
+      joinsBoth: 'What’s more, **{a}** and **{b}** both have a split definition, and in the composite both become whole: each person connects the parts the other carries separately. It’s usually felt as something that completes.',
       and: 'and',
       decide: 'Even so, **each person still decides with their own strategy and authority**: the composite describes the relationship, it doesn’t decide for anyone.'
     },

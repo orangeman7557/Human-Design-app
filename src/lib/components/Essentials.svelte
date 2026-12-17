@@ -12,8 +12,8 @@
   // - The title stays put when folding: same padding in both states.
   import { renderInline } from '$lib/markup.js';
 
-  /** @type {{ label: string, labelMore?: string, paragraphs: string[], open: boolean, ontoggle: () => void, wide?: boolean, compact?: boolean, lift?: boolean, children?: import('svelte').Snippet }} */
-  let { label, labelMore = '', paragraphs, open, ontoggle, wide = false, compact = false, lift = false, children } = $props();
+  /** @type {{ label: string, labelMore?: string, paragraphs: string[], open: boolean, ontoggle: () => void, wide?: boolean, compact?: boolean, lift?: boolean, children?: import('svelte').Snippet, footer?: import('svelte').Snippet }} */
+  let { label, labelMore = '', paragraphs, open, ontoggle, wide = false, compact = false, lift = false, children, footer } = $props();
 
   /** @param {MouseEvent} e */
   function onBoxClick(e) {
@@ -39,6 +39,7 @@
       {#each paragraphs as p}
         <p>{@html renderInline(p)}</p>
       {/each}
+      {#if footer}{@render footer()}{/if}
     </div>
   {/if}
 </section>

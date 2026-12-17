@@ -3080,6 +3080,9 @@ export default {
       givesNone: '**{b}**, en cambio, no recibe ningún centro de **{a}**: con **{a}**, su energía no se ve amplificada.',
       givesEnd: 'Esa energía es de la otra persona: conviene disfrutarla sin confundirla con la propia.',
       givesSame: '**{a}** y **{b}** definen los mismos centros: ninguna amplifica a la otra, y cada una lleva a la relación su propia energía. Se reconocen con facilidad, pero lo que ninguna de las dos tiene definido tampoco lo encuentran juntas.',
+      // A split definition that the composite joins into one (author, 2026-12-17).
+      joinsOne: 'Además, **{a}** tiene la definición partida, y en la compuesta queda unida: **{b}** conecta las partes que **{a}** lleva por separado. Suele vivirse como algo que completa.',
+      joinsBoth: 'Además, **{a}** y **{b}** tienen la definición partida, y en la compuesta las dos definiciones quedan unidas: cada persona conecta las partes que la otra lleva por separado. Suele vivirse como algo que completa.',
       and: 'y',
       decide: 'Aun así, **cada persona sigue decidiendo con su propia estrategia y su propia autoridad**: la carta compuesta describe la relación, no decide por nadie.'
     },

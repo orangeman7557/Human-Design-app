@@ -100,3 +100,12 @@ describe('composite essentials (UX-5)', () => {
     expect(one).toMatch(/\*\*José\*\*, on the other hand, takes on no centers from \*\*María\*\*/);
   });
 });
+
+describe('composite essentials: joined definition (UX-5)', () => {
+  it('says so only when a split definition becomes one group', () => {
+    const e = getCompositeEssentials(ctx.k.theme, 'es', ctx);
+    expect(e.joins === null || /definición partida/.test(e.joins)).toBe(true);
+    // A chart joined with itself never joins anything new.
+    expect(getCompositeEssentials('5-4', 'es', { A, B: A, na: 'José', nb: 'María' }).joins).toBeNull();
+  });
+});

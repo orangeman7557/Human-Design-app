@@ -17,6 +17,7 @@ import {
   fillTpl,
   getLocale
 } from './index.js';
+import { centerGroups, computeComposite } from '../composite.js';
 
 /**
  * @typedef {Object} CompositeCtx
@@ -105,8 +106,33 @@ export function getCompositeEssentials(theme, lang = getLocale(), pair = null) {
   return {
     theme: line.replace('{defined}', String(theme).split('-')[0]),
     gives: pair ? givesLine(e, pair) : null,
+    joins: pair ? joinsLine(e, pair) : null,
     decide: e.decide
   };
+}
+
+/**
+ * A person whose definition is split in their own chart and becomes a single
+ * group in the composite: the other bridges every gap.
+ * @param {any} chart @param {any} comp
+ */
+function joinedBy(chart, comp) {
+  const own = new Set(Object.values(centerGroups(chart.definedCenters, chart.activeChannels)));
+  if (own.size < 2) return false;
+  const together = centerGroups(comp.definedCenters, comp.activeChannels);
+  return new Set(chart.definedCenters.map((c) => together[c])).size === 1;
+}
+
+/** @param {any} e @param {{ A: any, B: any, na: string, nb: string, k?: any }} pair */
+function joinsLine(e, { A, B, na, nb, k }) {
+  if (!A.activeChannels || !B.activeChannels) return null;
+  const comp = k ?? computeComposite(A, B);
+  const a = joinedBy(A, comp);
+  const b = joinedBy(B, comp);
+  if (a && b) return fillTpl(e.joinsBoth, { a: na, b: nb });
+  if (a) return fillTpl(e.joinsOne, { a: na, b: nb });
+  if (b) return fillTpl(e.joinsOne, { a: nb, b: na });
+  return null;
 }
 
 // Order the centres read best in: feelings and energy first, mind last.
