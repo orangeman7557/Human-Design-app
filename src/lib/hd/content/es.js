@@ -17,6 +17,7 @@
 // self-discovery angle for readers new to Human Design.
 
 import { LABELS } from './labels-es.js';
+import { WHAT_IS } from './what-is.js';
 
 export default {
   // ── Concept level (the card / cajetín "i"): what each category is. ──
@@ -2035,19 +2036,8 @@ export default {
   // definition, centres) is reused from the blocks above; buildReport (report.js)
   // assembles everything in order.
   report: {
-    intro: {
-      title: 'Qué es el Diseño Humano',
-      paragraphs: [
-        'El Diseño Humano es un sistema de autoconocimiento que combina astrología, el *I Ching*, el árbol de la vida cabalístico, los chakras y algo de lenguaje físico-cuántico. A partir de tu fecha, hora y lugar de nacimiento genera una "carta" (el gráfico o [*bodygraph*](section:chart)) que describe cómo está diseñada tu energía: cómo tomas decisiones bien, cómo gastas y recuperas energía, y cómo interactúas mejor con el mundo. No se considera ciencia —conviene decirlo claro— sino un marco simbólico; su valor está en si te resulta útil como espejo, no en que sea demostrable.'
-      ]
-    },
-    ants: {
-      title: 'La analogía de las hormigas',
-      paragraphs: [
-        'Para explicar el Diseño Humano, podemos usar a las hormigas como símil: en un hormiguero no hay una "hormiga genérica", hay exploradoras que salen a rastrear, soldados construidas para defender, obreras que mantienen el nido y una reina cuya función es otra por completo. Ninguna es mejor; cada una está hecha para una forma de operar distinta, y el hormiguero funciona precisamente porque no son todas iguales. Pedirle a una exploradora que haga el trabajo de una soldado es agotarla en algo para lo que no está diseñada.',
-        'Con las personas pasa algo parecido: tenemos maneras distintas de actuar y de relacionarnos en función de nuestra propia energía y diseño. El error habitual es suponer que todos deberíamos rendir, decidir o arrancar igual. El Diseño Humano propone lo contrario, y a esas diferentes maneras las llama [tipos](section:type). Lo valioso del marco es esa mirada: **deja de medirte con la vara de otro diseño**.'
-      ]
-    },
+    intro: WHAT_IS.es.intro,
+    ants: WHAT_IS.es.ants,
     chart: {
       title: 'El bodygraph',
       paragraphs: [
@@ -2062,13 +2052,7 @@ export default {
         'A todo lo que nos aparta de vivir según nuestro diseño, el Diseño Humano lo llama **condicionamiento**: las capas que acumulamos —por educación, cultura, miedos o lo que se espera de nosotros— y que nos llevan a actuar como en realidad no somos. Tus centros abiertos son la vía de entrada principal de estos condicionamientos. Reconocerlo es el primer paso del [desacondicionamiento](section:experiment) del que hablábamos antes: ir soltando lo prestado para volver a ti, manteniendo especial atención en dejar de compararte con cómo funcionan otras personas y otros diseños.'
       ]
     },
-    experiment: {
-      title: 'El Diseño Humano como experimento vital',
-      paragraphs: [
-        'El Diseño Humano no se presenta necesariamente como una verdad en la que creer ciegamente, sino como un **experimento para probar**: en lugar de adoptarlo como dogma, la propuesta es que vivas según tu diseño y observes, en tu propia vida, si las cosas fluyen mejor.',
-        'El experimento es fácil de enunciar (aunque lleve su tiempo ponerlo en práctica): **tomar tus decisiones según [tu estrategia](section:strategy) y [tu autoridad](section:authority)** —las dos herramientas que verás más adelante— en vez de dejarte llevar por lo que se espera de ti, por la prisa, por la cabeza o por los mecanismos y patrones que llevas aplicando toda tu vida. Poco a poco, esto te devuelve a tu manera natural de funcionar. A este proceso se le llama **desacondicionamiento**, y es, en el fondo, de lo que va todo lo demás.'
-      ]
-    },
+    experiment: WHAT_IS.es.experiment,
     // The five type lines render as a bulleted list in the report (buildReport
     // composes intro + bullets + outro); the intro/outro stay as paragraphs.
     collective: {

@@ -76,7 +76,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
         │   ├── locales.js · index.svelte.js ← FUENTE ÚNICA de idiomas (la usa el Worker) · locale activo + t(clave, params, locale?)
         │   ├── route-t.svelte.js ← routeT(): t() atado al idioma de la RUTA (obligatorio en prerender)
         │   └── ui/es.js · ui/en.js ← textos de chrome por idioma
-        ├── analytics.js      ← analítica propia sin cookies: contadores agregados, un único sendBeacon por sesión (→ /api/stat)
+        ├── analytics.js · analytics-sources.js ← analítica propia sin cookies: contadores agregados, un único sendBeacon por sesión (→ /api/stat) · origen de la visita en una lista cerrada de categorías
         ├── hd/
         │   ├── constants.js           ← GATE_WHEEL, CENTERS, CHANNELS, GATES_BY_CENTER, etc.
         │   ├── ephemeris.js           ← cálculo astronómico (Julian Day, longitudes planetarias)
@@ -107,7 +107,7 @@ El usuario introduce su fecha, hora y lugar de nacimiento → la app calcula su 
         ├── markup.js         ← renderInline: **negrita**/*cursiva*/[enlaces] → HTML (compartido)
         └── components/        ← Svelte: Bodygraph y CompositeBodygraph (SVG), CompositeCreate (diálogo de crear compuesta),
                                   CompositeNames (nombres A/B; el título es siempre «A + B»), LabelManager, CityAutocomplete, DateField, Dialog (+ dialog.svelte.js), ElementInfo ("i" + handoff IA),
-                                  InitialReport (overlay del informe), InfoDot, PencilIcon, About, ReportBug, StorageInfo, WhatIsHD, LangSwitch;
+                                  InitialReport (overlay del informe), InfoDot, PencilIcon, About, ReportBug, StorageInfo, HomeFaq (preguntas frecuentes del pie de la home; sustituye al modal WhatIsHD), LangSwitch;
                                   acciones compartidas: focus-trap, scroll-lock, select-on-focus
 ```
 

@@ -9,6 +9,7 @@
 // worker sets STATS_KEY_SUFFIX=":staging" (like the love counter), so test
 // traffic never touches the real numbers.
 import { json } from '@sveltejs/kit';
+import { SOURCE_KEYS } from '$lib/analytics-sources.js';
 
 // The only counters we persist. Derived server-side nowhere else — the client
 // sends these names verbatim (lib/analytics.js).
@@ -33,7 +34,9 @@ const ALLOW = new Set([
   'm5',
   'm10',
   'lang.es',
-  'lang.en'
+  'lang.en',
+  // Where visits come from: a fixed list of buckets (lib/analytics-sources.js).
+  ...SOURCE_KEYS
 ]);
 
 // Per-field clamp: a genuine session fires a handful of each; this caps what a

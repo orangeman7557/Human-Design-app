@@ -6,7 +6,7 @@ export default {
   seo: {
     title: 'Human Design Chart — Calculate Your Chart Free, No Signup',
     description:
-      'Calculate your Human Design chart free and without signing up: type, strategy, authority, profile, centers and channels, with an interactive bodygraph.'
+      'Calculate your Human Design chart, and anyone else’s, free and without signing up: type, strategy, authority, profile, centers and channels, with an interactive bodygraph.'
   },
 
   lang: {
@@ -21,17 +21,36 @@ export default {
   },
 
   home: {
-    tagline: 'Calculate your Human Design chart — free, no signup.'
+    tagline: 'Calculate your Human Design chart.',
+    taglineMore: 'And anyone else’s, for free.'
   },
 
-  // "What is Human Design?" — discreet link under the tagline that opens a modal
-  // with the initial report's opening (Part A), for someone who lands without
-  // knowing the system.
+  // "What is Human Design?" — discreet link under the tagline that jumps to the
+  // first question of the FAQ at the foot of the home, where the initial report's
+  // opening (Part A) is the answer.
   whatHd: {
     link: 'What is Human Design?',
     inviteLink: 'Fill in the form',
     inviteRest:
       ' with your date, time and place of birth to calculate your own chart — it’s the way in to explore and learn more about your design.'
+  },
+
+  // FAQ at the foot of the home (2026-12-17). Written from the meaning, not from
+  // the Spanish: short answers to the doubts someone has in front of the form.
+  faq: {
+    heading: 'Frequently Asked Questions',
+    aiQ: 'Can I ask an AI to explain my chart?',
+    aiA: 'Yes. Open any part of your chart, or get to the end of the report, and you’ll find "Learn More Using AI": a ready-made question that opens in Claude, ChatGPT or Perplexity, or that you can paste into whichever AI you use. It carries a link with all of your chart’s data, so the AI reads the whole chart without you copying anything by hand.',
+    dataQ: 'What do I need to calculate my chart?',
+    dataA: 'Your date, time and place of birth. The time matters: some parts of the chart change within minutes, so the more exact, the better. The time on your birth certificate is the most reliable.',
+    timeQ: 'What if I don’t know my birth time?',
+    timeA: 'Tick "Unknown Time" and pick an approximate hour. The app still calculates the chart, and tells you which parts could change with the real time and which types are possible that day.',
+    freeQ: 'Is it free? How many charts can I make?',
+    freeA: 'It’s free, with no limits: calculate as many charts as you like, without creating an account. The ones you save stay on your device.',
+    othersQ: 'Can I look at my partner’s or my family’s charts?',
+    othersA: 'Yes. Calculate and save charts for anyone you like, and come back to them whenever you want. With two saved charts you can also see their composite chart: how those two people work together.',
+    accuracyQ: 'How do I know the calculation is right?',
+    accuracyA: 'Planet positions come from an open-source astronomy engine accurate to the arcminute, and the results have been checked against reference charts from other Human Design calculators.'
   },
 
   form: {
@@ -469,7 +488,7 @@ export default {
     l3: '**Taking your chart to an AI.** If you use the option to explore your chart with an AI, the app opens the AI service you choose with a text of your chart already prepared. From that point on, your data is governed by that service’s privacy policy, not by this one.',
     lShare: '**Sharing your chart.** The share link carries your birth details (date, time and place) and the chart’s name, if it has one: that is how the other person can see your chart without anything being stored on a server. Anyone who gets the link can see those details, and so can the services it passes through (such as the messaging app you send it with). Share it only with people you choose. A **composite chart** link carries the birth details and first names of **both people**: share it only if both are happy with that.',
     l4: '**Backup of your charts.** When the backup described above is created or restored, your saved charts travel encrypted to our server, which returns them converted into the cookie and **does not store them**: there is no database and no record of your charts on the server. Outside those two moments, the cookie holding your charts is not sent as you browse the app.',
-    l5: '**Anonymous usage measurement.** To know roughly how many people use the app and get a general sense of how it is used (visits, charts calculated, language), the app sends a few **aggregate, anonymous counters**. They carry no cookies, no identifiers and nothing from your chart or your birth details: they only add up "this happened once". They cannot be used to work out who you are or which chart you looked at, and no third parties are involved.',
+    l5: '**Anonymous usage measurement.** To know roughly how many people use the app and get a general sense of how it is used (visits, charts calculated, language, and what kind of site people arrive from, such as a search engine or a social network, never the exact address), the app sends a few **aggregate, anonymous counters**. They carry no cookies, no identifiers and nothing from your chart or your birth details: they only add up "this happened once". They cannot be used to work out who you are or which chart you looked at, and no third parties are involved.',
     h3: 'Hosting',
     p4: 'The app is served through **Cloudflare**. Like any web server, its network may temporarily log technical connection data (such as the IP address) for security and operational purposes. We do not use those logs to identify or track you.',
     h4: 'What We Don’t Do',
@@ -477,7 +496,7 @@ export default {
     h5: 'Your Rights',
     p6: 'Because your chart data lives on your device, you are in direct control: you can view, change or delete it at any time from within the app. Under the EU General Data Protection Regulation (GDPR) and Spanish data protection law, you have the right to access, rectify and erase your personal data, to object to and restrict its processing, and to data portability. To exercise those rights, or for any privacy question, write to us using the **“report a bug”** button below.',
     controller: 'Data controller: Javi G.O., the author of the app.',
-    updated: 'Last updated: 9 December 2026.'
+    updated: 'Last updated: 17 December 2026.'
   },
 
   category: {
