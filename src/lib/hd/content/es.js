@@ -3057,7 +3057,7 @@ export default {
     essentials: {
       theme: {
         '9-0': 'Juntas, las dos personas definen **los 9 centros**: la relación no tiene ninguna salida hacia fuera. Es intensa y completa, y lo que le da aire es que cada una pase tiempo a solas de vez en cuando.',
-        '8-1': 'Juntas, las dos personas definen **8 de los 9 centros**: queda una sola ventana hacia fuera, y la recorren juntas. Lo que alimenta la relación es pasarlo bien a través de ella.',
+        '8-1': 'Juntas, las dos personas definen **8 de los 9 centros**: queda una sola ventana hacia fuera, y la recorren juntas. Lo que alimenta la relación es pasarlo bien a través de esa ventana.',
         '7-2': 'Juntas, las dos personas definen **7 de los 9 centros**: mucha base común y dos ventanas distintas hacia fuera. Hace falta atención para que, cuando hay tensión, cada una no se escape por la suya.',
         '6-3': 'Juntas, las dos personas definen **6 de los 9 centros**: mucho espacio y muchas salidas. La relación funciona mejor con libertad, dos vidas propias que se encuentran sin retenerse.',
         '5-4': 'Juntas, las dos personas definen **{defined} de los 9 centros**: hay poco que las una de forma mecánica. Lo que comparten lo sostiene lo que ellas eligen, no la carta.'
@@ -3082,14 +3082,13 @@ export default {
       givesOne: 'Cuando **{a}** está con **{b}**, {list}. Esa energía viene de **{b}**: a **{a}** le conviene disfrutarla sin confundirla con la propia. **{b}**, en cambio, no tiene abierto ningún centro que **{a}** defina, así que con **{a}** su energía no se amplifica.',
       givesSame: '**{a}** y **{b}** definen los mismos centros, así que ninguna de las dos personas amplifica a la otra: cada una aporta su propia energía. Se reconocen con facilidad, aunque lo que ninguna tiene definido tampoco aparece en la relación.',
       // A split definition that the composite joins into one (author, 2026-12-17).
-      joinsOne: '**{a}** tiene la definición partida, y con **{b}** queda unida: **{b}** conecta las partes que **{a}** lleva por separado. Suele vivirse como encontrar una pieza que faltaba.',
-      joinsBoth: '**{a}** y **{b}** tienen la definición partida, y en la relación las dos definiciones quedan unidas: cada persona conecta las partes que la otra lleva por separado. Suele vivirse como encontrar una pieza que faltaba.',
+      joinsOne: '**{a}** tiene la definición partida, y estando con **{b}** queda unida: esto suele vivirse como encontrar una pieza que faltaba, pero a **{a}** le conviene no olvidar que esa sensación es algo prestado cuando están juntos.',
+      joinsBoth: '**{a}** y **{b}** tienen la definición partida, y juntos las dos definiciones quedan unidas: esto suele vivirse como encontrar una pieza que faltaba, pero a ambos les conviene no olvidar que esa sensación es algo prestado cuando están juntos.',
       // After "same centres", "Además" would contradict it: the joined definition is the change.
       joinsLead: { usual: 'Además, ', afterSame: 'Lo que sí cambia: ' },
       and: 'y',
       decide: 'Aun así, **cada persona sigue decidiendo con su propia estrategia y su propia autoridad**: la carta compuesta describe la relación, no decide por nadie.'
     },
-    themeCurrent: 'En esta carta compuesta: {defined} centros definidos juntas y {open} abiertos.',
     overviewTitle: 'Esta carta compuesta',
     overview: [
       'Una carta compuesta superpone las cartas de dos personas para ver qué forman juntas: qué canales se completan entre las dos, qué centros quedan definidos y qué tipo de dinámica nace de la relación.',
