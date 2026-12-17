@@ -38,6 +38,7 @@
     INTEGRATION_CHANNEL_PATHS,
     centerPoints,
   } from '$lib/hd/bodygraph-geometry.js';
+  import { channelBolts } from './channel-bolts.js';
 
   /**
    * `highlight`: granular emphasis driven by the chart page —
@@ -232,6 +233,7 @@
     xmlns="http://www.w3.org/2000/svg"
     role="img"
     aria-label="Bodygraph Human Design"
+    use:channelBolts={{ channels: chart.activeChannels.map(([a, b]) => `${a}-${b}`), paused: dimming }}
   >
     <!-- ── 0. Human bust (decorative, behind everything) ─────────────────── -->
     <!-- Ethereal head + shoulders: earless dome wrapping Head+Ajna, neck at
@@ -362,6 +364,9 @@
       {/each}
     </g>
 
+    <!-- Channel bolts (1.6.8), drawn by channel-bolts.js; skipped by the export. -->
+    <g class="bolts" data-bolts="flow" pointer-events="none" aria-hidden="true"></g>
+
     <!-- ── 2. Centres ────────────────────────────────────────────────────── -->
     <g>
       {#each CENTERS as center}
@@ -401,6 +406,8 @@
         {/if}
       {/each}
     </g>
+
+    <g class="bolts" data-bolts="top" pointer-events="none" aria-hidden="true"></g>
 
     <!-- ── 3. Gate markers + numbers (Phase 1.4.K — uniform style) ────────── -->
     <g>

@@ -22,6 +22,7 @@
     INTEGRATION_CHANNEL_PATHS,
     centerPoints
   } from '$lib/hd/bodygraph-geometry.js';
+  import { channelBolts } from './channel-bolts.js';
 
   /**
    * @type {{
@@ -173,7 +174,13 @@
       return { g, pos, color, level, split: splitGates.has(g), centreDefined };
     });
 
-    return { halves, centers, gates };
+    // Channel bolts run only along channels drawn at full strength: in one
+    // person's view, the other's own channels are dimmed and stay quiet.
+    const bolts = composite.activeChannels
+      .filter(([g1, g2]) => gate(g1).level === 'full' && gate(g2).level === 'full')
+      .map(([g1, g2]) => `${g1}-${g2}`);
+
+    return { halves, centers, gates, bolts };
   });
 
   const bust =
@@ -195,7 +202,8 @@
 </script>
 
 <div class="bodygraph-wrap">
-  <svg viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bodygraph">
+  <svg viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bodygraph"
+    use:channelBolts={{ channels: model.bolts, paused: dimming }}>
     <defs>
       <!-- Stripes twice as wide as at first (18 units each): thinner ones blurred
            into a muddy mix of the two colours. -->
@@ -277,6 +285,9 @@
       {/each}
     </g>
 
+    <!-- Channel bolts (1.6.8), drawn by channel-bolts.js; skipped by the export. -->
+    <g class="bolts" data-bolts="flow" pointer-events="none" aria-hidden="true"></g>
+
     <g>
       {#each model.centers as m}
         {@const pos = CENTER_POS[m.c]}
@@ -303,6 +314,8 @@
         {/if}
       {/each}
     </g>
+
+    <g class="bolts" data-bolts="top" pointer-events="none" aria-hidden="true"></g>
 
     <g pointer-events="none">
       {#each model.gates as g}

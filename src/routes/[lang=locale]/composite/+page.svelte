@@ -613,7 +613,7 @@
           backgroundColor: '#0b0b0d',
           pixelRatio: 2,
           style: { margin: '0' },
-          filter: (n) => !(n.classList?.contains('back') || n.classList?.contains('menu-wrap') || n.classList?.contains('pencil') || n.tagName === 'FOOTER')
+          filter: (n) => !(n.classList?.contains('back') || n.classList?.contains('menu-wrap') || n.classList?.contains('pencil') || n.classList?.contains('bolts') || n.tagName === 'FOOTER')
         }),
         new Promise((_, rej) => setTimeout(() => rej(new Error(tr('chart.errImageTimeout'))), 30000))
       ]);
