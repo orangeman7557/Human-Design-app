@@ -789,7 +789,9 @@
     <p class="status"><a href={`/${lang}`}>{tr('chart.backToForm')}</a></p>
   {:else if comp && record}
     {#if essentials && !sharing}
-      <Essentials label={tr('chart.essentials')} paragraphs={[essentials.theme, essentials.decide]} open={essOpen} ontoggle={toggleEss} />
+      <div class="ess-wrap">
+        <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOfComposite')} paragraphs={[essentials.theme, essentials.decide]} open={essOpen} ontoggle={toggleEss} />
+      </div>
     {/if}
     <div class="layout">
       <div class="area sa">{@render side('a')}</div>
@@ -1106,6 +1108,15 @@
 
   /* Mobile: the two sides next to each other, the pair's block across, then
      the two centre cards. Desktop: A column · pair · B column (decision 10). */
+  /* UX-5: the same gap below as between the cards (author, 2026-12-17). */
+  .ess-wrap {
+    margin-bottom: 0.6rem;
+  }
+  @media (min-width: 680px) {
+    .ess-wrap {
+      margin-bottom: 0.45rem;
+    }
+  }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

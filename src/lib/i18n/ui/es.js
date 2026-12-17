@@ -317,7 +317,8 @@ export default {
     hActivations: 'Activaciones planetarias',
     // UX-5 (2026-12-17): the two folding blocks.
     essentials: 'Lo esencial',
-    deeper: 'Para profundizar',
+    essentialsOf: 'de tu carta',
+    essentialsOfComposite: 'de la relación',
     definedCenters: 'Centros definidos',
     completeChannels: 'Canales completos',
     noneM: 'Ninguno',

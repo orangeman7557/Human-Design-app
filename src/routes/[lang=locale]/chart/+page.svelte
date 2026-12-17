@@ -1314,7 +1314,7 @@
 
     <!-- UX-5: the chart in plain words, for someone who knows nothing yet. -->
     {#if essentials && !exportMode}
-      <Essentials label={tr('chart.essentials')} paragraphs={[essentials.type, essentials.authority]} open={essOpen} ontoggle={() => toggleFold('ess')}>
+      <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOf')} paragraphs={[essentials.type, essentials.authority]} open={essOpen} ontoggle={() => toggleFold('ess')} wide>
         <!-- Newcomer hint (author, 2026-12-10), inside "Lo esencial" since
              2026-12-17, under its text and as wide. When it stops showing:
              see START_HINT_KEY. -->
@@ -1356,6 +1356,11 @@
       </div>
       <!-- svelte-ignore a11y_mouse_events_have_key_events -->
       <div class="overlay left">
+        <!-- UX-5 (author, 2026-12-17): folded on desktop, "Lo esencial" shrinks
+             into this column so the graph and the centres start at the top. -->
+        {#if essentials && !essOpen && !exportMode}
+          <Essentials label={tr('chart.essentials')} paragraphs={[]} open={false} ontoggle={() => toggleFold('ess')} compact />
+        {/if}
         <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="card type-card"
@@ -1445,11 +1450,6 @@
              Authority because they close that chain — type → strategy →
              authority → "how do I know I'm getting it right?". -->
         <!-- UX-5: signals, profile and cross fold under "Para profundizar". -->
-        {#if !exportMode}
-          <button type="button" class="fold-head deep-head" class:open={deepOpen} aria-expanded={deepOpen} onclick={() => toggleFold('deep')}>
-            {tr('chart.deeper')}<span class="chev" aria-hidden="true"></span>
-          </button>
-        {/if}
         {#if deepOpen || exportMode}
         {#if signalNames}
           <!-- svelte-ignore a11y_mouse_events_have_key_events -->
@@ -1555,6 +1555,13 @@
             {@render dayAlsoLine('cross')}
           </div>
         {/if}
+        {/if}
+        <!-- UX-5: signals, profile and cross behind "Mostrar más", like the
+             activations (author, 2026-12-17). -->
+        {#if !exportMode}
+          <button type="button" class="show-more deep-more" aria-expanded={deepOpen} onclick={() => toggleFold('deep')}>
+            {deepOpen ? tr('chart.showLess') + ' ▴' : tr('chart.showMore') + ' ▾'}
+          </button>
         {/if}
       </div>
 
@@ -2175,7 +2182,7 @@
      bottom-right one (author, 2026-12-10). */
   .info-hint {
     position: relative;
-    margin-top: 0.85rem;
+    margin-bottom: 0.85rem;
     padding: 0.55rem 2rem 0.45rem 0.7rem;
     border-radius: 8px;
     background: var(--accent-soft);
@@ -2412,55 +2419,15 @@
     z-index: 40;
   }
 
-  /* ── UX-5: folding blocks ─────────────────────────────────────────── */
-  /* The fold header reads as the cards' own uppercase label, plus a chevron. */
-  .fold-head {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    width: 100%;
-    background: none;
-    border: none;
-    padding: 0.2rem 0;
-    margin: 0;
-    font: inherit;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    text-align: left;
-    cursor: pointer;
-  }
-  .fold-head:hover,
-  .fold-head:focus-visible {
-    color: var(--accent);
-    outline: none;
-  }
-  .chev {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: rotate(-45deg);
-    transition: transform 0.15s ease;
-  }
-  .deep-head.open .chev {
-    transform: rotate(45deg);
-  }
-  /* Desktop: its text lines up with the card labels above and below it
-     (card padding + border). */
-  .deep-head {
-    margin: 0.35rem 0 0.45rem;
-    padding-left: calc(0.6rem + 1px);
+  /* ── UX-5: "Mostrar más" for signals, profile and cross ───────────── */
+  .deep-more {
+    align-self: flex-end;
+    margin-top: -0.2rem;
   }
   @media (max-width: 679px) {
-    /* Phones: same type, indent and spacing as the BODYGRAPH title right
-       below it, with equal air above and below (author, 2026-12-17). */
-    .deep-head {
+    .deep-more {
       grid-column: 1 / -1;
-      margin: 0.3rem 0 0;
-      padding-left: 0.15rem;
-      font-size: 0.72rem;
+      justify-self: end;
     }
   }
   .card {
@@ -2788,7 +2755,7 @@
       margin-bottom: 0.75rem;
       order: 1;
     }
-    .overlay.left .card:first-child {
+    .overlay.left .type-card {
       grid-column: 1 / -1;
     }
     .x-long {
@@ -2914,7 +2881,7 @@
     gap: 0.45rem;
     margin-bottom: 0;
   }
-  main.pdf-shot .overlay.left .card:first-child,
+  main.pdf-shot .overlay.left .type-card,
   main.pdf-shot .overlay.left .cross-card {
     grid-column: auto;
   }
