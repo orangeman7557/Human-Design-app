@@ -95,18 +95,21 @@ function centerInfo(key, ctx, C, lang) {
 }
 
 /**
- * "Lo esencial" of a composite (UX-5): the connection theme in plain words and
- * the reminder that each person decides with their own strategy and authority.
- * @returns {{ theme: string, decide: string } | null}
+ * "Lo esencial" of a composite (UX-5): the connection theme in plain words,
+ * what each person brings the other, what only appears together (centres
+ * defined only between the two, a split definition joined) and the reminder
+ * that each person lives by their own strategy and authority.
+ * @returns {{ theme: string, gives: string | null, together: string | null, decide: string } | null}
  */
 export function getCompositeEssentials(theme, lang = getLocale(), pair = null) {
   const e = getCompositeText(lang)?.essentials;
   const line = e?.theme?.[themeBucket(theme)];
   if (!line) return null;
+  const k = pair && (pair.k ?? (pair.A.activeChannels && pair.B.activeChannels ? computeComposite(pair.A, pair.B) : null));
   return {
     theme: line.replace('{defined}', String(theme).split('-')[0]),
-    gives: pair ? givesLine(e, pair) : null,
-    joins: pair ? joinsLine(e, pair) : null,
+    gives: pair ? givesLine(e, pair, k, lang) : null,
+    together: pair ? togetherLine(e, pair, k) : null,
     decide: e.decide
   };
 }
@@ -117,45 +120,69 @@ export function getCompositeEssentials(theme, lang = getLocale(), pair = null) {
  * @param {any} chart @param {any} comp
  */
 function joinedBy(chart, comp) {
+  if (!comp || !chart.activeChannels) return false;
   const own = new Set(Object.values(centerGroups(chart.definedCenters, chart.activeChannels)));
   if (own.size < 2) return false;
   const together = centerGroups(comp.definedCenters, comp.activeChannels);
   return new Set(chart.definedCenters.map((c) => together[c])).size === 1;
 }
 
-/** @param {any} e @param {{ A: any, B: any, na: string, nb: string, k?: any }} pair */
-function joinsLine(e, { A, B, na, nb, k }) {
-  if (!A.activeChannels || !B.activeChannels) return null;
-  const comp = k ?? computeComposite(A, B);
-  const a = joinedBy(A, comp);
-  const b = joinedBy(B, comp);
-  if (!a && !b) return null;
-  const same = A.definedCenters.length === B.definedCenters.length && A.definedCenters.every((c) => B.definedCenters.includes(c));
-  const lead = same ? e.joinsLead.afterSame : e.joinsLead.usual;
-  if (a && b) return lead + fillTpl(e.joinsBoth, { a: na, b: nb });
-  return lead + (a ? fillTpl(e.joinsOne, { a: na, b: nb }) : fillTpl(e.joinsOne, { a: nb, b: na }));
-}
-
 // Order the centres read best in: feelings and energy first, mind last.
 const GIVES_ORDER = ['solarPlexus', 'sacral', 'root', 'heart', 'throat', 'spleen', 'g', 'ajna', 'head'];
+
+/** Centres the composite defines that neither person defines alone. */
+function onlyTogether(A, B, comp) {
+  if (!comp) return [];
+  return GIVES_ORDER.filter(
+    (c) => comp.definedCenters.includes(c) && !A.definedCenters.includes(c) && !B.definedCenters.includes(c)
+  );
+}
+
+/** @param {any} e @param {string[]} items */
+function joinList(e, items) {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${e.and} ${items[items.length - 1]}`;
+}
+
+/**
+ * Spanish "y" turns into "e" before an /i/ sound (Irene, Hilda), but not
+ * before a diphthong (Iago, Hielo).
+ */
+function andBefore(e, word, lang) {
+  return lang === 'es' && /^h?[ií](?![aeoáéó])/i.test(word) ? 'e' : e.and;
+}
+
+/**
+ * What only appears with the two together (author, 2026-12-17): centres
+ * neither defines alone, fused with a split definition the composite joins,
+ * in one paragraph so the section doesn't grow.
+ * @param {any} e @param {{ A: any, B: any, na: string, nb: string }} pair @param {any} comp
+ */
+function togetherLine(e, { A, B, na, nb }, comp) {
+  const centers = onlyTogether(A, B, comp).map((c) => e.givesTogether[c]);
+  const a = joinedBy(A, comp);
+  const b = joinedBy(B, comp);
+  const joins = a && b ? 'JoinsBoth' : a || b ? 'JoinsOne' : '';
+  if (!centers.length && !joins) return null;
+  const key = centers.length ? `centers${joins}` : joins.charAt(0).toLowerCase() + joins.slice(1);
+  return fillTpl(e.together[key], { list: joinList(e, centers), a: b && !a ? nb : na, b: nb });
+}
 
 /**
  * "What each person brings" (UX-5, author 2026-12-17): every centre one
  * defines and the other has open, as what the receiver feels around the giver.
  * @param {any} e  the composite essentials texts
- * @param {{ A: any, B: any, na: string, nb: string }} pair
+ * @param {{ A: any, B: any, na: string, nb: string }} pair @param {any} comp @param {string} lang
  */
-function givesLine(e, { A, B, na, nb }) {
-  const list = (items) =>
-    items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${e.and} ${items[items.length - 1]}`;
+function givesLine(e, { A, B, na, nb }, comp, lang) {
   const from = (giver, taker) =>
     GIVES_ORDER.filter((c) => giver.definedCenters.includes(c) && !taker.definedCenters.includes(c)).map((c) => e.gives[c]);
   const toA = from(B, A); // what A picks up around B
   const toB = from(A, B);
-  if (toA.length && toB.length) return fillTpl(e.givesBoth, { a: na, b: nb, listA: list(toA), listB: list(toB) });
-  if (toA.length) return fillTpl(e.givesOne, { a: na, b: nb, list: list(toA) });
-  if (toB.length) return fillTpl(e.givesOne, { a: nb, b: na, list: list(toB) });
-  return fillTpl(e.givesSame, { a: na, b: nb });
+  if (toA.length && toB.length) return fillTpl(e.givesBoth, { a: na, b: nb, listA: joinList(e, toA), listB: joinList(e, toB) });
+  if (toA.length) return fillTpl(e.givesOne, { a: na, b: nb, list: joinList(e, toA) });
+  if (toB.length) return fillTpl(e.givesOne, { a: nb, b: na, list: joinList(e, toB) });
+  const same = onlyTogether(A, B, comp).length ? e.givesSameTogether : e.givesSame;
+  return fillTpl(same, { a: na, b: nb, y: andBefore(e, nb, lang) });
 }
 
 /** Ra's five themes run from 9 defined centres down to 5; fewer read as 5-4. */

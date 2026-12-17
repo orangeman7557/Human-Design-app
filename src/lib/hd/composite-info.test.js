@@ -97,15 +97,24 @@ describe('composite essentials (UX-5)', () => {
     expect(getCompositeEssentials('5-4', 'es', { A, B: A, na: 'José', nb: 'María' }).gives).toMatch(/definen los mismos centros/);
     const one = getCompositeEssentials('5-4', 'en', { A, B: { definedCenters: [] }, na: 'José', nb: 'María' }).gives;
     expect(one).toMatch(/^Around \*\*José\*\*, \*\*María\*\* /);
-    expect(one).toMatch(/\*\*José\*\*, on the other hand, has no open center that \*\*María\*\* defines/);
+    expect(one).toMatch(/\*\*José\*\*, for their part, has no open center that \*\*María\*\* defines/);
   });
 });
 
-describe('composite essentials: joined definition (UX-5)', () => {
-  it('says so only when a split definition becomes one group', () => {
-    const e = getCompositeEssentials(ctx.k.theme, 'es', ctx);
-    expect(e.joins === null || /definición partida/.test(e.joins)).toBe(true);
-    // A chart joined with itself never joins anything new.
-    expect(getCompositeEssentials('5-4', 'es', { A, B: A, na: 'José', nb: 'María' }).joins).toBeNull();
+describe('composite essentials: what only appears together', () => {
+  it('fuses centres defined only together with a joined definition', async () => {
+    const J = await computeChart({ date: '1984-03-13', time: '09:30', timezone: 'Europe/Madrid', latitude: 40.4168, longitude: -3.7038 });
+    const I = await computeChart({ date: '1991-11-22', time: '23:50', timezone: 'Europe/Madrid', latitude: 40.4168, longitude: -3.7035 });
+    const pair = { A: J, B: I, na: 'Javi', nb: 'Irene' };
+    const es = getCompositeEssentials(computeComposite(J, I).theme, 'es', pair).together;
+    expect(es).toBe('Y hay algo que solo aparece cuando las dos personas están juntas: sacan más fuerza de voluntad y piensan con más certeza. Además, la definición partida de **Javi** queda unida, y eso suele vivirse como encontrar una pieza que faltaba. A las dos les conviene no olvidar que todo eso nace de estar juntas, no de la carta de cada una.');
+    const en = getCompositeEssentials(computeComposite(J, I).theme, 'en', pair).together;
+    expect(en).toMatch(/^And there’s something that only shows up when the two of them are together: they find more willpower and feel more certain in their thinking\. On top of that, \*\*Javi\*\*’s split definition joins up/);
+  });
+  it('is absent when nothing new appears, and "y" becomes "e" before Irene', () => {
+    const same = getCompositeEssentials('5-4', 'es', { A, B: A, na: 'José', nb: 'Irene' });
+    expect(same.together).toBeNull();
+    expect(same.gives).toMatch(/^\*\*José\*\* e \*\*Irene\*\* definen los mismos centros/);
+    expect(getCompositeEssentials('5-4', 'es', { A, B: A, na: 'José', nb: 'Iago' }).gives).toMatch(/\*\* y \*\*Iago/);
   });
 });
