@@ -3057,7 +3057,7 @@ export default {
     essentials: {
       theme: {
         '9-0': 'Juntas, las dos personas definen **los 9 centros**: la relación no tiene ninguna salida hacia fuera. Es intensa y completa, y lo que le da aire es que cada una pase tiempo a solas de vez en cuando.',
-        '8-1': 'Juntas, las dos personas definen **8 de los 9 centros**: queda una sola ventana hacia fuera y la recorren juntas. Lo que alimenta la relación es disfrutar juntas por ahí.',
+        '8-1': 'Juntas, las dos personas definen **8 de los 9 centros**: queda una sola ventana hacia fuera, y la recorren juntas. Lo que alimenta la relación es pasarlo bien a través de ella.',
         '7-2': 'Juntas, las dos personas definen **7 de los 9 centros**: mucha base común y dos ventanas distintas hacia fuera. Hace falta atención para que, cuando hay tensión, cada una no se escape por la suya.',
         '6-3': 'Juntas, las dos personas definen **6 de los 9 centros**: mucho espacio y muchas salidas. La relación funciona mejor con libertad, dos vidas propias que se encuentran sin retenerse.',
         '5-4': 'Juntas, las dos personas definen **{defined} de los 9 centros**: hay poco que las una de forma mecánica. Lo que comparten lo sostiene lo que ellas eligen, no la carta.'
@@ -3068,21 +3068,24 @@ export default {
       gives: {
         solarPlexus: 'siente las emociones con más fuerza',
         sacral: 'tiene más energía para hacer cosas',
-        root: 'siente más prisa y más presión por acabar las cosas',
-        heart: 'siente más fuerza de voluntad y más ganas de demostrar',
-        throat: 'habla más y tiene más ganas de expresarse',
-        spleen: 'siente más bienestar y seguridad',
+        root: 'siente más presión por acabar lo que empieza',
+        heart: 'saca más fuerza de voluntad',
+        throat: 'se expresa más',
+        spleen: 'se siente más a salvo',
         g: 'tiene más claro hacia dónde ir',
-        ajna: 'tiene más certezas y opiniones más firmes',
-        head: 'le vienen más preguntas e ideas, y más presión por darles vueltas'
+        ajna: 'piensa con más certeza',
+        head: 'le vienen más preguntas e ideas'
       },
-      givesLine: 'Cuando **{a}** está con **{b}**, {list}.',
-      givesNone: '**{b}**, en cambio, no recibe ningún centro de **{a}**: con **{a}**, su energía no se ve amplificada.',
-      givesEnd: 'Esa energía es de la otra persona: conviene disfrutarla sin confundirla con la propia.',
-      givesSame: '**{a}** y **{b}** definen los mismos centros: ninguna amplifica a la otra, y cada una lleva a la relación su propia energía. Se reconocen con facilidad, pero lo que ninguna de las dos tiene definido tampoco lo encuentran juntas.',
+      // Whole paragraphs, not pieces glued together (author, 2026-12-17: the
+      // closing line read oddly after "receives nothing").
+      givesBoth: 'Cuando **{a}** está con **{b}**, {listA}. Y cuando **{b}** está con **{a}**, {listB}. En los dos casos, esa energía viene de la otra persona: conviene disfrutarla sin confundirla con la propia.',
+      givesOne: 'Cuando **{a}** está con **{b}**, {list}. Esa energía viene de **{b}**: a **{a}** le conviene disfrutarla sin confundirla con la propia. **{b}**, en cambio, no tiene abierto ningún centro que **{a}** defina, así que con **{a}** su energía no se amplifica.',
+      givesSame: '**{a}** y **{b}** definen los mismos centros, así que ninguna de las dos personas amplifica a la otra: cada una aporta su propia energía. Se reconocen con facilidad, aunque lo que ninguna tiene definido tampoco aparece en la relación.',
       // A split definition that the composite joins into one (author, 2026-12-17).
-      joinsOne: 'Además, **{a}** tiene la definición partida, y en la compuesta queda unida: **{b}** conecta las partes que **{a}** lleva por separado. Suele vivirse como algo que completa.',
-      joinsBoth: 'Además, **{a}** y **{b}** tienen la definición partida, y en la compuesta las dos definiciones quedan unidas: cada persona conecta las partes que la otra lleva por separado. Suele vivirse como algo que completa.',
+      joinsOne: '**{a}** tiene la definición partida, y con **{b}** queda unida: **{b}** conecta las partes que **{a}** lleva por separado. Suele vivirse como encontrar una pieza que faltaba.',
+      joinsBoth: '**{a}** y **{b}** tienen la definición partida, y en la relación las dos definiciones quedan unidas: cada persona conecta las partes que la otra lleva por separado. Suele vivirse como encontrar una pieza que faltaba.',
+      // After "same centres", "Además" would contradict it: the joined definition is the change.
+      joinsLead: { usual: 'Además, ', afterSame: 'Lo que sí cambia: ' },
       and: 'y',
       decide: 'Aun así, **cada persona sigue decidiendo con su propia estrategia y su propia autoridad**: la carta compuesta describe la relación, no decide por nadie.'
     },
@@ -3177,8 +3180,8 @@ export default {
   // for someone who knows nothing yet. Signed off by the author.
   essentials: {
     type: {
-      generator: 'Eres **Generador**. Tienes una energía de trabajo sostenida, que se recarga cuando haces lo que te llena y se apaga cuando no. Tu estrategia es **responder**: no necesitas forzar ni empezar de cero; la vida te va poniendo cosas delante, y tu cuerpo sabe a cuáles decir que sí.',
-      'manifesting-generator': 'Eres **Generador Manifestante**. Tienes la energía sostenida del Generador y, además, rapidez: llevas varias cosas a la vez y encuentras atajos. Tu estrategia es **responder y luego informar**: espera a sentir el sí del cuerpo antes de lanzarte y, cuando lo hagas, avisa a quien le afecte.',
+      generator: 'Eres **Generador**. Tienes una energía de trabajo sostenida, que se recarga cuando haces lo que te llena y se apaga cuando no. Tu estrategia es **responder**: no necesitas forzar ni empezar de cero; la vida te va poniendo cosas delante, y tu respuesta te dice a cuáles decir que sí.',
+      'manifesting-generator': 'Eres **Generador Manifestante**. Tienes la energía sostenida del Generador y, además, rapidez: llevas varias cosas a la vez y encuentras atajos. Tu estrategia es **responder y luego informar**: espera a sentir tu respuesta antes de lanzarte y, cuando lo hagas, avisa a quien le afecte.',
       manifestor: 'Eres **Manifestador**. Tu energía no está hecha para el trabajo constante, sino para iniciar: abrir caminos y poner en marcha cosas que otros continúan. Tu estrategia es **informar antes de actuar**: avisar a quien le afecte no es pedir permiso, es lo que te ahorra resistencias.',
       projector: 'Eres **Proyector**. Tu don no es la energía, sino la mirada: ves a los demás con claridad y sabes cómo guiarlos. Tu estrategia es **esperar la invitación**: tu consejo vale mucho, y llega de verdad cuando te lo piden.',
       reflector: 'Eres **Reflector**. No tienes ningún centro definido: reflejas, como un espejo, a la gente y los lugares que te rodean, y por eso importa tanto dónde y con quién estás. Tu estrategia es **esperar un ciclo lunar** antes de las decisiones importantes.'
@@ -3190,7 +3193,7 @@ export default {
       ego: 'Tu autoridad es **del ego**, la del corazón: decides bien cuando te preguntas qué quieres de verdad y si te vas a comprometer. Si no lo deseas, no lo prometas.',
       'self-projected': 'Tu autoridad es **autoproyectada**: tu verdad sale al hablar. Cuenta lo que piensas a alguien de confianza, sin pedirle consejo, y escucha lo que dice tu propia voz.',
       mental: '**No tienes una autoridad interna**: tu claridad llega desde fuera. Habla tus decisiones con personas de confianza, en lugares donde te sientas bien, y fíjate en cómo suena todo cuando lo dices en voz alta.',
-      lunar: 'Tu autoridad es **lunar**: en unos 28 días la Luna pasa por todos tus centros, y en ese tiempo ves la decisión desde todos los ángulos. Háblala con gente de confianza durante ese mes y no la cierres antes.'
+      lunar: 'Tu autoridad es **lunar**: en esos 28 días la Luna pasa por todos tus centros, y así ves la decisión desde todos los ángulos. Háblala con gente de confianza durante ese tiempo y no la cierres antes.'
     },
     // First line of a centre drawer opened from an individual chart (UX-5).
     centerDefined: '**En tu carta, este centro está definido.**',
