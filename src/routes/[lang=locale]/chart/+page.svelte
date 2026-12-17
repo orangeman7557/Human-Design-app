@@ -2420,9 +2420,11 @@
   }
 
   /* ── UX-5: "Mostrar más" for signals, profile and cross ───────────── */
+  /* -0.45rem cancels the button's own top padding, so its text sits the
+     same distance below the card above as the cards keep between them. */
   .deep-more {
     align-self: flex-end;
-    margin-top: -0.2rem;
+    margin-top: -0.45rem;
   }
   @media (max-width: 679px) {
     .deep-more {
