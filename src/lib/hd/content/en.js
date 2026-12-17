@@ -268,7 +268,7 @@ const overrides = {
     essentials: {
       theme: {
         '9-0': 'Together, the two people define **all 9 centers**: the relationship has no way out to the world. It is intense and complete, and what gives it air is each of them spending some time alone now and then.',
-        '8-1': 'Together, the two people define **8 of the 9 centers**: there is a single window to the outside, and they go through it together. What feeds the relationship is enjoying themselves together there.',
+        '8-1': 'Together, the two people define **8 of the 9 centers**: there is a single window to the outside, and they go through it together. What feeds the relationship is having fun through it.',
         '7-2': 'Together, the two people define **7 of the 9 centers**: plenty of common ground and two different windows to the outside. It takes attention so that, when things get tense, each of them doesn’t slip away through their own.',
         '6-3': 'Together, the two people define **6 of the 9 centers**: lots of space and many exits. The relationship works best with freedom: two lives of their own that meet without holding on.',
         '5-4': 'Together, the two people define **{defined} of the 9 centers**: there is little that binds them mechanically. What they share is held up by what they choose, not by the chart.'
@@ -276,20 +276,20 @@ const overrides = {
       gives: {
         solarPlexus: 'feels emotions more strongly',
         sacral: 'has more energy to get things done',
-        root: 'feels more rush and pressure to finish things',
-        heart: 'feels more willpower and more need to prove something',
-        throat: 'talks more and wants to express themselves more',
-        spleen: 'feels more at ease and more secure',
-        g: 'has a clearer sense of where to go',
-        ajna: 'feels more certain and holds firmer opinions',
-        head: 'gets more questions and ideas, and more pressure to think them through'
+        root: 'feels more pressure to finish what they start',
+        heart: 'finds more willpower',
+        throat: 'expresses themselves more',
+        spleen: 'feels safer',
+        g: 'has a clearer sense of direction',
+        ajna: 'feels surer of what they think',
+        head: 'gets more questions and ideas'
       },
-      givesLine: 'When **{a}** is with **{b}**, **{a}** {list}.',
-      givesNone: '**{b}**, on the other hand, takes on no centers from **{a}**: around **{a}**, **{b}**’s energy isn’t amplified.',
-      givesEnd: 'That energy comes from the other person: worth enjoying without mistaking it for one’s own.',
-      givesSame: '**{a}** and **{b}** define the same centers: neither amplifies the other, and each brings their own energy to the relationship. They recognise each other easily, but what neither of them has defined, they don’t find together either.',
-      joinsOne: 'What’s more, **{a}** has a split definition, and in the composite it becomes whole: **{b}** connects the parts **{a}** carries separately. It’s usually felt as something that completes.',
-      joinsBoth: 'What’s more, **{a}** and **{b}** both have a split definition, and in the composite both become whole: each person connects the parts the other carries separately. It’s usually felt as something that completes.',
+      givesBoth: 'Around **{b}**, **{a}** {listA}. And around **{a}**, **{b}** {listB}. Either way, that energy comes from the other person: worth enjoying without mistaking it for one’s own.',
+      givesOne: 'Around **{b}**, **{a}** {list}. That energy comes from **{b}**: **{a}** can enjoy it without mistaking it for their own. **{b}**, on the other hand, has no open center that **{a}** defines, so being with **{a}** doesn’t amplify **{b}**’s energy.',
+      givesSame: '**{a}** and **{b}** define the same centers, so neither amplifies the other: each brings their own energy. They recognise each other easily, though what neither of them has defined doesn’t show up in the relationship either.',
+      joinsOne: '**{a}** has a split definition, and with **{b}** it becomes whole: **{b}** connects the parts **{a}** carries separately. It often feels like finding a missing piece.',
+      joinsBoth: '**{a}** and **{b}** both have a split definition, and in the relationship both definitions become whole: each person connects the parts the other carries separately. It often feels like finding a missing piece.',
+      joinsLead: { usual: 'What’s more, ', afterSame: 'What does change: ' },
       and: 'and',
       decide: 'Even so, **each person still decides with their own strategy and authority**: the composite describes the relationship, it doesn’t decide for anyone.'
     },
@@ -415,8 +415,8 @@ const overrides = {
   // UX-5 (2026-12-17): written from the meaning, not from the Spanish.
   essentials: {
     type: {
-      generator: 'You’re a **Generator**. You have steady working energy that recharges when you do what fulfils you and drains when you don’t. Your strategy is **to respond**: you don’t need to force things or start from scratch; life keeps putting things in front of you, and your body knows which ones to say yes to.',
-      'manifesting-generator': 'You’re a **Manifesting Generator**. You have a Generator’s steady energy plus speed: you juggle several things at once and find shortcuts. Your strategy is **to respond, then inform**: wait for your body’s yes before you jump in and, when you do, tell the people it affects.',
+      generator: 'You’re a **Generator**. You have steady working energy that recharges when you do what fulfils you and drains when you don’t. Your strategy is **to respond**: you don’t need to force things or start from scratch; life keeps putting things in front of you, and your response tells you which ones to say yes to.',
+      'manifesting-generator': 'You’re a **Manifesting Generator**. You have a Generator’s steady energy plus speed: you juggle several things at once and find shortcuts. Your strategy is **to respond, then inform**: wait to feel your response before you jump in and, when you do, tell the people it affects.',
       manifestor: 'You’re a **Manifestor**. Your energy isn’t built for steady work but for starting things: opening the way and setting in motion what others carry on. Your strategy is **to inform before acting**: telling the people it affects isn’t asking permission, it’s what saves you resistance.',
       projector: 'You’re a **Projector**. Your gift isn’t energy but insight: you see others clearly and know how to guide them. Your strategy is **to wait for the invitation**: your advice is valuable, and it truly lands when it’s asked for.',
       reflector: 'You’re a **Reflector**. None of your centers is defined: like a mirror, you reflect the people and places around you, which is why where you are and who you’re with matter so much. Your strategy is **to wait a lunar cycle** before big decisions.'
@@ -428,7 +428,7 @@ const overrides = {
       ego: 'Your authority is **ego**, the heart’s: you decide well when you ask yourself what you truly want and whether you’ll commit to it. If you don’t want it, don’t promise it.',
       'self-projected': 'Your authority is **self-projected**: your truth comes out as you speak. Talk it through with someone you trust, without asking for advice, and listen to what your own voice says.',
       mental: '**You have no inner authority**: your clarity comes from outside. Talk your decisions through with people you trust, in places where you feel good, and notice how it all sounds when you say it out loud.',
-      lunar: 'Your authority is **lunar**: in about 28 days the Moon passes through all your centers, and over that time you see a decision from every angle. Talk it over with people you trust during that month and don’t settle it before.'
+      lunar: 'Your authority is **lunar**: over those 28 days the Moon passes through all your centers, so you see a decision from every angle. Talk it over with people you trust during that time and don’t settle it before.'
     },
     centerDefined: '**In your chart, this center is defined.**',
     centerOpen: '**In your chart, this center is open.**'

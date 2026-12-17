@@ -129,10 +129,11 @@ function joinsLine(e, { A, B, na, nb, k }) {
   const comp = k ?? computeComposite(A, B);
   const a = joinedBy(A, comp);
   const b = joinedBy(B, comp);
-  if (a && b) return fillTpl(e.joinsBoth, { a: na, b: nb });
-  if (a) return fillTpl(e.joinsOne, { a: na, b: nb });
-  if (b) return fillTpl(e.joinsOne, { a: nb, b: na });
-  return null;
+  if (!a && !b) return null;
+  const same = A.definedCenters.length === B.definedCenters.length && A.definedCenters.every((c) => B.definedCenters.includes(c));
+  const lead = same ? e.joinsLead.afterSame : e.joinsLead.usual;
+  if (a && b) return lead + fillTpl(e.joinsBoth, { a: na, b: nb });
+  return lead + (a ? fillTpl(e.joinsOne, { a: na, b: nb }) : fillTpl(e.joinsOne, { a: nb, b: na }));
 }
 
 // Order the centres read best in: feelings and energy first, mind last.
@@ -151,14 +152,10 @@ function givesLine(e, { A, B, na, nb }) {
     GIVES_ORDER.filter((c) => giver.definedCenters.includes(c) && !taker.definedCenters.includes(c)).map((c) => e.gives[c]);
   const toA = from(B, A); // what A picks up around B
   const toB = from(A, B);
-  if (!toA.length && !toB.length) return fillTpl(e.givesSame, { a: na, b: nb });
-  const parts = [];
-  if (toA.length) parts.push(fillTpl(e.givesLine, { a: na, b: nb, list: list(toA) }));
-  if (toB.length) parts.push(fillTpl(e.givesLine, { a: nb, b: na, list: list(toB) }));
-  if (!toA.length) parts.push(fillTpl(e.givesNone, { a: nb, b: na }));
-  if (!toB.length) parts.push(fillTpl(e.givesNone, { a: na, b: nb }));
-  parts.push(e.givesEnd);
-  return parts.join(' ');
+  if (toA.length && toB.length) return fillTpl(e.givesBoth, { a: na, b: nb, listA: list(toA), listB: list(toB) });
+  if (toA.length) return fillTpl(e.givesOne, { a: na, b: nb, list: list(toA) });
+  if (toB.length) return fillTpl(e.givesOne, { a: nb, b: na, list: list(toB) });
+  return fillTpl(e.givesSame, { a: na, b: nb });
 }
 
 /** Ra's five themes run from 9 defined centres down to 5; fewer read as 5-4. */
