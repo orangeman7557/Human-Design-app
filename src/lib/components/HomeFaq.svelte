@@ -60,7 +60,15 @@
   {#each items as it (it.key)}
     <details name="home-faq" ontoggle={onToggle}>
       <summary>{it.q}</summary>
-      <div class="answer"><p>{it.a}</p></div>
+      <div class="answer">
+        {#each it.blocks as b}
+          {#if 'list' in b}
+            <ul>{#each b.list as li}<li>{@html renderInline(li)}</li>{/each}</ul>
+          {:else}
+            <p>{@html renderInline(b.p)}</p>
+          {/if}
+        {/each}
+      </div>
     </details>
   {/each}
 </section>
@@ -124,14 +132,34 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+  /* Each open answer sits in a box of its own (author, 2026-12-17). */
   .answer {
-    padding: 0 0 1rem;
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
   }
   .answer p {
     font-size: 0.88rem;
     line-height: 1.6;
     color: #c4c4ca;
     margin: 0.6rem 0 0;
+  }
+  .answer ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+  }
+  .answer li {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #c4c4ca;
+  }
+  .answer li + li {
+    margin-top: 0.2rem;
+  }
+  .answer li::marker {
+    color: var(--accent);
   }
   .answer p:first-child {
     margin-top: 0;

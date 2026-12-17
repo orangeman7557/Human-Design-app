@@ -17,6 +17,7 @@ import {
   fillTpl,
   getLocale
 } from './index.js';
+import { centerGroups, computeComposite } from '../composite.js';
 
 /**
  * @typedef {Object} CompositeCtx
@@ -91,6 +92,73 @@ function centerInfo(key, ctx, C, lang) {
     : st === 'together' ? C.centerTogether
     : C.centerNone;
   return { ...base, paragraphs: [fn, line, st === 'none' ? open : defined] };
+}
+
+/**
+ * "Lo esencial" of a composite (UX-5): the connection theme in plain words and
+ * the reminder that each person decides with their own strategy and authority.
+ * @returns {{ theme: string, decide: string } | null}
+ */
+export function getCompositeEssentials(theme, lang = getLocale(), pair = null) {
+  const e = getCompositeText(lang)?.essentials;
+  const line = e?.theme?.[themeBucket(theme)];
+  if (!line) return null;
+  return {
+    theme: line.replace('{defined}', String(theme).split('-')[0]),
+    gives: pair ? givesLine(e, pair) : null,
+    joins: pair ? joinsLine(e, pair) : null,
+    decide: e.decide
+  };
+}
+
+/**
+ * A person whose definition is split in their own chart and becomes a single
+ * group in the composite: the other bridges every gap.
+ * @param {any} chart @param {any} comp
+ */
+function joinedBy(chart, comp) {
+  const own = new Set(Object.values(centerGroups(chart.definedCenters, chart.activeChannels)));
+  if (own.size < 2) return false;
+  const together = centerGroups(comp.definedCenters, comp.activeChannels);
+  return new Set(chart.definedCenters.map((c) => together[c])).size === 1;
+}
+
+/** @param {any} e @param {{ A: any, B: any, na: string, nb: string, k?: any }} pair */
+function joinsLine(e, { A, B, na, nb, k }) {
+  if (!A.activeChannels || !B.activeChannels) return null;
+  const comp = k ?? computeComposite(A, B);
+  const a = joinedBy(A, comp);
+  const b = joinedBy(B, comp);
+  if (a && b) return fillTpl(e.joinsBoth, { a: na, b: nb });
+  if (a) return fillTpl(e.joinsOne, { a: na, b: nb });
+  if (b) return fillTpl(e.joinsOne, { a: nb, b: na });
+  return null;
+}
+
+// Order the centres read best in: feelings and energy first, mind last.
+const GIVES_ORDER = ['solarPlexus', 'sacral', 'root', 'heart', 'throat', 'spleen', 'g', 'ajna', 'head'];
+
+/**
+ * "What each person brings" (UX-5, author 2026-12-17): every centre one
+ * defines and the other has open, as what the receiver feels around the giver.
+ * @param {any} e  the composite essentials texts
+ * @param {{ A: any, B: any, na: string, nb: string }} pair
+ */
+function givesLine(e, { A, B, na, nb }) {
+  const list = (items) =>
+    items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${e.and} ${items[items.length - 1]}`;
+  const from = (giver, taker) =>
+    GIVES_ORDER.filter((c) => giver.definedCenters.includes(c) && !taker.definedCenters.includes(c)).map((c) => e.gives[c]);
+  const toA = from(B, A); // what A picks up around B
+  const toB = from(A, B);
+  if (!toA.length && !toB.length) return fillTpl(e.givesSame, { a: na, b: nb });
+  const parts = [];
+  if (toA.length) parts.push(fillTpl(e.givesLine, { a: na, b: nb, list: list(toA) }));
+  if (toB.length) parts.push(fillTpl(e.givesLine, { a: nb, b: na, list: list(toB) }));
+  if (!toA.length) parts.push(fillTpl(e.givesNone, { a: nb, b: na }));
+  if (!toB.length) parts.push(fillTpl(e.givesNone, { a: na, b: nb }));
+  parts.push(e.givesEnd);
+  return parts.join(' ');
 }
 
 /** Ra's five themes run from 9 defined centres down to 5; fewer read as 5-4. */

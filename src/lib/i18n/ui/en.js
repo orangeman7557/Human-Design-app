@@ -21,7 +21,7 @@ export default {
   },
 
   home: {
-    tagline: 'Calculate your Human Design chart.',
+    tagline: 'Calculate and understand your Human Design chart.',
     taglineMore: 'And anyone else’s, free and without signing up.'
   },
 
@@ -42,21 +42,19 @@ export default {
     aiQ: 'Can I ask an AI to explain my chart?',
     aiA: 'Yes. Open any part of your chart, or get to the end of the report, and you’ll find "Learn More Using AI": a ready-made question that opens in Claude, ChatGPT or Perplexity, or that you can paste into whichever AI you use. It carries a link with all of your chart’s data, so the AI reads the whole chart without you copying anything by hand.',
     startQ: 'There’s so much information. Where do I start?',
-    startA: 'Stick to three things: your type, your strategy and your authority. That’s the essence, and everything else can wait. Tap the "i" next to each one to see what it means, read your initial report, which is written for beginners, and if you still have questions, ask your AI.',
+    startA: 'Stick to three things, the essentials of your chart:\n- **Your type**: how your energy works.\n- **Your strategy**: how to move so things flow.\n- **Your authority**: how to make decisions.\nEverything else can wait. In your chart, tap any of them to see what it means. Read your initial report, which is written for beginners, and if you still have questions, ask your AI.',
     typesQ: 'What types of people are there in Human Design?',
-    typesA: 'Five, depending on how each one uses energy. Generators have lasting energy for what lights them up; Manifesting Generators too, but faster and juggling several things at once; Manifestors start things and set them in motion; Projectors see other people clearly and know how to guide them; and Reflectors mirror the environment around them. It’s only a broad view, like the ants: within each type everyone is their own world, and the rest of the chart is what fills in the detail.',
+    typesA: 'Five, depending on how each one uses energy:\n- **Generators**: lasting energy for what lights them up.\n- **Manifesting Generators**: the same, but faster and juggling several things at once.\n- **Manifestors**: they start things and set them in motion.\n- **Projectors**: they see other people clearly and know how to guide them.\n- **Reflectors**: they mirror the environment around them.\nIn Human Design, type is the broadest description of your design. Then, within each type, everyone is their own world, and the rest of the chart is what fills in the detail.',
     stratQ: 'What are strategy and authority?',
-    stratA: 'Strategy is the way of acting that suits your type best: how to step into things without forcing them. Authority is your most reliable way of making decisions: depending on the chart, in the body, in your emotions given time, or in a gut feeling in the moment, among others. Together they are the practical experiment of Human Design: decide with them and watch what changes.',
+    stratA: '**Strategy** is the way of acting that suits your type best: how to step into things without forcing them. **Authority** is your most reliable way of making decisions: depending on the chart, in the body, in your emotions given time, or in a gut feeling in the moment, among others. Together they are the practical experiment of Human Design: try living by your strategy and authority and watch what changes.',
     dataQ: 'What do I need to calculate my chart?',
-    dataA: 'Your date, time and place of birth. The time matters: some parts of the chart change within minutes, so the more exact, the better. The time on your birth certificate is the most reliable.',
+    dataA: 'Your date, time and place of birth. The time matters: some parts of the chart change within minutes, so the more exact, the better.',
     timeQ: 'What if I don’t know my birth time?',
-    timeA: 'Tick "Unknown Time" and pick an approximate hour. The app still calculates the chart, and tells you which parts could change with the real time and which types are possible that day.',
+    timeA: 'Tick "Unknown Time" and pick an approximate hour. The app still calculates the chart, and tells you which parts could change with the real time and which types are possible that day. Even so, if you want precise, reliable information about your Human Design, knowing the time matters: it’s worth tracking it down.',
     freeQ: 'Is it free? How many charts can I make?',
     freeA: 'It’s free, with no limits: calculate as many charts as you like, without creating an account. The ones you save stay on your device.',
     othersQ: 'Can I look at my partner’s or my family’s charts?',
-    othersA: 'Yes. Calculate and save charts for anyone you like, and come back to them whenever you want. With two saved charts you can also see their composite chart: how those two people work together.',
-    accuracyQ: 'How do I know the calculation is right?',
-    accuracyA: 'Planet positions come from an open-source astronomy engine accurate to the arcminute, and the results have been checked against reference charts from other Human Design calculators.'
+    othersA: 'Yes. Calculate and save charts for anyone you like, and come back to them whenever you want. With two saved charts you can also see their composite chart: how those two people work together.'
   },
 
   form: {
@@ -152,6 +150,7 @@ export default {
     firstName: 'First Name',
     saveNames: 'Save',
     askAi: 'Ask Your AI About This Composite',
+    essAskAi: 'Ask your AI about this composite chart',
     save: 'Save Composite',
     saved: 'Composite Saved',
     shareSheetTitle: 'Human Design Composite Chart',
@@ -292,6 +291,9 @@ export default {
     hCross: 'Cross',
     hHangingGates: 'Hanging Gates',
     hangingTip: '{a} gates in undefined centers\n{b} gates in defined centers',
+    essentials: 'The Essentials',
+    essentialsOf: 'of Your Chart',
+    essentialsOfComposite: 'of the Relationship',
     hActivations: 'Planetary Activations',
     definedCenters: 'Defined Centers',
     completeChannels: 'Complete Channels',

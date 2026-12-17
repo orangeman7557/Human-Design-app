@@ -3051,6 +3051,41 @@ export default {
     },
     themeNote: 'Los centros abiertos de la compuesta son las ventanas de las dos personas: por ahí exploran juntas, aprenden la una de la otra y les influye el entorno. Ningún tema es mejor que otro; describen el ritmo de la relación, no su destino, y cada persona sigue decidiendo con su estrategia y su autoridad.',
     themeIndexHeading: 'Los cinco temas de conexión',
+    // UX-5 (2026-12-17): "Lo esencial" of a composite. The theme in plain words
+    // plus a reminder that each person still decides with their own strategy
+    // and authority (author: the composite type is not "essential").
+    essentials: {
+      theme: {
+        '9-0': 'Juntas, las dos personas definen **los 9 centros**: la relación no tiene ninguna salida hacia fuera. Es intensa y completa, y lo que le da aire es que cada una pase tiempo a solas de vez en cuando.',
+        '8-1': 'Juntas, las dos personas definen **8 de los 9 centros**: queda una sola ventana hacia fuera y la recorren juntas. Lo que alimenta la relación es disfrutar juntas por ahí.',
+        '7-2': 'Juntas, las dos personas definen **7 de los 9 centros**: mucha base común y dos ventanas distintas hacia fuera. Hace falta atención para que, cuando hay tensión, cada una no se escape por la suya.',
+        '6-3': 'Juntas, las dos personas definen **6 de los 9 centros**: mucho espacio y muchas salidas. La relación funciona mejor con libertad, dos vidas propias que se encuentran sin retenerse.',
+        '5-4': 'Juntas, las dos personas definen **{defined} de los 9 centros**: hay poco que las una de forma mecánica. Lo que comparten lo sostiene lo que ellas eligen, no la carta.'
+      },
+      // What a person with a centre open picks up from one who defines it, as a
+      // verb phrase with the receiver as implicit subject (no él/ella: the app
+      // doesn't know anyone's gender). Plain, and no judgement on who anyone is.
+      gives: {
+        solarPlexus: 'siente las emociones con más fuerza',
+        sacral: 'tiene más energía para hacer cosas',
+        root: 'siente más prisa y más presión por acabar las cosas',
+        heart: 'siente más fuerza de voluntad y más ganas de demostrar',
+        throat: 'habla más y tiene más ganas de expresarse',
+        spleen: 'siente más bienestar y seguridad',
+        g: 'tiene más claro hacia dónde ir',
+        ajna: 'tiene más certezas y opiniones más firmes',
+        head: 'le vienen más preguntas e ideas, y más presión por darles vueltas'
+      },
+      givesLine: 'Cuando **{a}** está con **{b}**, {list}.',
+      givesNone: '**{b}**, en cambio, no recibe ningún centro de **{a}**: con **{a}**, su energía no se ve amplificada.',
+      givesEnd: 'Esa energía es de la otra persona: conviene disfrutarla sin confundirla con la propia.',
+      givesSame: '**{a}** y **{b}** definen los mismos centros: ninguna amplifica a la otra, y cada una lleva a la relación su propia energía. Se reconocen con facilidad, pero lo que ninguna de las dos tiene definido tampoco lo encuentran juntas.',
+      // A split definition that the composite joins into one (author, 2026-12-17).
+      joinsOne: 'Además, **{a}** tiene la definición partida, y en la compuesta queda unida: **{b}** conecta las partes que **{a}** lleva por separado. Suele vivirse como algo que completa.',
+      joinsBoth: 'Además, **{a}** y **{b}** tienen la definición partida, y en la compuesta las dos definiciones quedan unidas: cada persona conecta las partes que la otra lleva por separado. Suele vivirse como algo que completa.',
+      and: 'y',
+      decide: 'Aun así, **cada persona sigue decidiendo con su propia estrategia y su propia autoridad**: la carta compuesta describe la relación, no decide por nadie.'
+    },
     themeCurrent: 'En esta carta compuesta: {defined} centros definidos juntas y {open} abiertos.',
     overviewTitle: 'Esta carta compuesta',
     overview: [
@@ -3137,6 +3172,31 @@ export default {
 
   // Element drawers: composed titles, schematic-fact labels and chart-state
   // codas. Impersonal by rule ("esta carta", never "tu carta").
+  // UX-5 (2026-12-17): "Lo esencial" at the top of the chart — type + strategy
+  // in one sentence pair, authority in another. Plain words, second person,
+  // for someone who knows nothing yet. Signed off by the author.
+  essentials: {
+    type: {
+      generator: 'Eres **Generador**. Tienes una energía de trabajo sostenida, que se recarga cuando haces lo que te llena y se apaga cuando no. Tu estrategia es **responder**: no necesitas forzar ni empezar de cero; la vida te va poniendo cosas delante, y tu cuerpo sabe a cuáles decir que sí.',
+      'manifesting-generator': 'Eres **Generador Manifestante**. Tienes la energía sostenida del Generador y, además, rapidez: llevas varias cosas a la vez y encuentras atajos. Tu estrategia es **responder y luego informar**: espera a sentir el sí del cuerpo antes de lanzarte y, cuando lo hagas, avisa a quien le afecte.',
+      manifestor: 'Eres **Manifestador**. Tu energía no está hecha para el trabajo constante, sino para iniciar: abrir caminos y poner en marcha cosas que otros continúan. Tu estrategia es **informar antes de actuar**: avisar a quien le afecte no es pedir permiso, es lo que te ahorra resistencias.',
+      projector: 'Eres **Proyector**. Tu don no es la energía, sino la mirada: ves a los demás con claridad y sabes cómo guiarlos. Tu estrategia es **esperar la invitación**: tu consejo vale mucho, y llega de verdad cuando te lo piden.',
+      reflector: 'Eres **Reflector**. No tienes ningún centro definido: reflejas, como un espejo, a la gente y los lugares que te rodean, y por eso importa tanto dónde y con quién estás. Tu estrategia es **esperar un ciclo lunar** antes de las decisiones importantes.'
+    },
+    authority: {
+      emotional: 'Tu autoridad es **emocional**: tus emociones van en olas, y desde lo alto o lo bajo de una ola nada se ve igual. Ante algo importante, no decidas en caliente; deja pasar un tiempo y decide cuando lo sientas con calma.',
+      sacral: 'Tu autoridad es **sacral**: tu cuerpo responde antes que tu cabeza, con un «ajá» o un «nah» casi audible. Para decidir, deja que te hagan preguntas de sí o no y fíate de ese primer sonido.',
+      splenic: 'Tu autoridad es **esplénica**: una intuición instantánea y suave, que habla una sola vez y en el momento. Si algo no te da buena espina, hazle caso a la primera, aunque no sepas explicarlo.',
+      ego: 'Tu autoridad es **del ego**, la del corazón: decides bien cuando te preguntas qué quieres de verdad y si te vas a comprometer. Si no lo deseas, no lo prometas.',
+      'self-projected': 'Tu autoridad es **autoproyectada**: tu verdad sale al hablar. Cuenta lo que piensas a alguien de confianza, sin pedirle consejo, y escucha lo que dice tu propia voz.',
+      mental: '**No tienes una autoridad interna**: tu claridad llega desde fuera. Habla tus decisiones con personas de confianza, en lugares donde te sientas bien, y fíjate en cómo suena todo cuando lo dices en voz alta.',
+      lunar: 'Tu autoridad es **lunar**: en unos 28 días la Luna pasa por todos tus centros, y en ese tiempo ves la decisión desde todos los ángulos. Háblala con gente de confianza durante ese mes y no la cierres antes.'
+    },
+    // First line of a centre drawer opened from an individual chart (UX-5).
+    centerDefined: '**En tu carta, este centro está definido.**',
+    centerOpen: '**En tu carta, este centro está abierto.**'
+  },
+
   drawer: {
     factCenter: 'Centro',
     factCenters: 'Centros',

@@ -30,7 +30,8 @@
     getCrossInfoByKey,
     getDisplayLabels
   } from '$lib/hd/content/index.js';
-  import { getCompositeInfo, buildCompositePrompts, COMPOSITE_KINDS } from '$lib/hd/content/composite-info.js';
+  import { getCompositeInfo, buildCompositePrompts, COMPOSITE_KINDS, getCompositeEssentials } from '$lib/hd/content/composite-info.js';
+  import Essentials from '$lib/components/Essentials.svelte';
   import { buildPrompts } from '$lib/hd/prompts.js';
   import { getComposite, updateCompositeNames, saveComposite, findComposite } from '$lib/db/charts.js';
   import CompositeBodygraph from '$lib/components/CompositeBodygraph.svelte';
@@ -68,6 +69,22 @@
   let chartB = $state(null);
   /** @type {import('$lib/hd/composite.js').Composite | null} */
   let comp = $state(null);
+
+  // UX-5 (2026-12-17): "Lo esencial" folds, sharing the individual chart's
+  // remembered choice; a shared link always lands with it open.
+  const ESS_KEY = 'hd_essentials_open';
+  let essOpen = $state(true);
+  const essentials = $derived(
+    comp && chartA && chartB ? getCompositeEssentials(comp.theme, lang, { A: chartA, B: chartB, na, nb, k: comp }) : null
+  );
+  function toggleEss() {
+    essOpen = !essOpen;
+    try {
+      localStorage.setItem(ESS_KEY, essOpen ? '1' : '0');
+    } catch {
+      // Storage disabled: the choice holds for this page only.
+    }
+  }
   let loading = $state(true);
   /** @type {string | null} */
   let error = $state(null);
@@ -127,6 +144,13 @@
       if (!rec) {
         error = tr('composite.noData');
         return;
+      }
+      if (!fromLink) {
+        try {
+          essOpen = localStorage.getItem(ESS_KEY) !== '0';
+        } catch {
+          essOpen = true;
+        }
       }
       record = { ...rec, name: compositeTitle(rec.a, rec.b) };
       const [ca, cb] = await Promise.all([computeChart(rec.a.birth), computeChart(rec.b.birth)]);
@@ -766,6 +790,22 @@
     <p class="status error">{error}</p>
     <p class="status"><a href={`/${lang}`}>{tr('chart.backToForm')}</a></p>
   {:else if comp && record}
+    {#if essentials && !sharing}
+      <div class="ess-wrap">
+        <Essentials
+          label={tr('chart.essentials')}
+          labelMore={tr('chart.essentialsOfComposite')}
+          paragraphs={[essentials.theme, essentials.gives, essentials.joins, essentials.decide].filter(Boolean)}
+          open={essOpen}
+          ontoggle={toggleEss}
+        >
+          {#snippet footer()}
+            <!-- Same place the menu's "ask your AI" goes (author, 2026-12-17). -->
+            <button type="button" class="ess-ai" onclick={() => openInfo('compOverview', 'all')}>{tr('composite.essAskAi')} →</button>
+          {/snippet}
+        </Essentials>
+      </div>
+    {/if}
     <div class="layout">
       <div class="area sa">{@render side('a')}</div>
       <div class="area sb">{@render side('b')}</div>
@@ -1081,6 +1121,30 @@
 
   /* Mobile: the two sides next to each other, the pair's block across, then
      the two centre cards. Desktop: A column · pair · B column (decision 10). */
+  /* UX-5: the same gap below as between the cards (author, 2026-12-17). */
+  .ess-ai {
+    display: block;
+    margin: 0.35rem -0.6rem -0.35rem auto;
+    padding: 0.45rem 0.6rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    text-align: right;
+    cursor: pointer;
+  }
+  .ess-ai:hover {
+    color: var(--accent);
+  }
+  .ess-wrap {
+    margin-bottom: 0.6rem;
+  }
+  @media (min-width: 680px) {
+    .ess-wrap {
+      margin-bottom: 0.45rem;
+    }
+  }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

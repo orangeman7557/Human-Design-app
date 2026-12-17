@@ -55,7 +55,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 
 **Diseño y UX**
 - [ ] **UX-2** · S · Microtexto y estados apagados hasta 4,5:1 de contraste.
-- [ ] **UX-5** · M · Carta para novatos: frase en llano arriba, «En tu carta: definido/indefinido» al abrir un centro, encabezados claros en Activaciones. — mockup hecho el 2026-12-17 (rama `claude/ux5-mockup`), pendiente del visto bueno del autor
+- [ ] **UX-5** · M · Carta para novatos: frase en llano arriba, «En tu carta: definido/indefinido» al abrir un centro, encabezados claros en Activaciones. — hecha en la 1.6.7 (2026-12-17): «Lo esencial» en la carta y en la compuesta, «Mostrar más», fuera el párrafo de Activaciones; pendiente de validación del autor en producción
 - [ ] **UX-6** · S · Cabecera compacta fija (volver + ☰) y confirmación de guardado que no tape el título.
 - [ ] **UX-8** · S · Ciudades en el idioma de la ruta y sin duplicar ciudad/provincia. — hecha 2026-11-13 la deduplicación ciudad/provincia; queda pedir a Photon el idioma de la ruta
 - [x] **UX-4** ⚠ · S · Nombre accesible de la «i» («Información: Garganta») y marca en la chip del tipo propio. *(Abrir el drawer al primer toque discrepa de la decisión de la 1.5.5.)* — hecha 2026-11-13 la parte de accesibilidad (nombre accesible «Información: X»); 2026-12-09: ✓ en la chip del tipo propio, sin frase debajo (decisión del autor), validado por el autor (1.5.8)

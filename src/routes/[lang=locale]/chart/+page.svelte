@@ -1,4 +1,5 @@
 <script>
+  import Essentials from '$lib/components/Essentials.svelte';
   import PencilIcon from '$lib/components/PencilIcon.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
@@ -19,7 +20,7 @@
   import { install, promptInstall } from '$lib/pwa/install.svelte.js';
   import { dialog } from '$lib/components/dialog.svelte.js';
   import { cityCountry } from '$lib/geo/place.js';
-  import { getElementInfo, getProfileInfo, getGateInfo, getChannelInfo, getConceptInfo, getPlanetInfo, getSignalInfo, getSignalNames, getCrossInfo, getCrossInfoByKey, getCrossName, formatCrossGates, getActivationWeight, getDisplayLabels } from '$lib/hd/content/index.js';
+  import { getElementInfo, getProfileInfo, getGateInfo, getChannelInfo, getConceptInfo, getPlanetInfo, getSignalInfo, getSignalNames, getCrossInfo, getCrossInfoByKey, getCrossName, formatCrossGates, getActivationWeight, getDisplayLabels, getEssentials, getCenterInfoMine } from '$lib/hd/content/index.js';
   import { t } from '$lib/i18n/index.svelte.js';
   import { renderInline } from '$lib/markup.js';
   import { buildPrompts } from '$lib/hd/prompts.js';
@@ -194,7 +195,8 @@
       : kind === 'cross' ? (String(key).includes('|') ? getCrossInfoByKey(key) : getCrossInfo(chart))
       // A centre lists its channels/gates; pass the chart so the ones active
       // here show gold and the rest grey (the general centre drawer does too).
-      : kind === 'center' ? getElementInfo('center', key, undefined, chart)
+      // UX-5: it also opens by saying whether the centre is defined or open here.
+      : kind === 'center' ? getCenterInfoMine(key, chart)
       // Definition: pass the chart so a split drawer lists which centres form
       // each group (same bullets the report shows).
       : kind === 'definition' ? getElementInfo('definition', key, undefined, chart)
@@ -221,13 +223,63 @@
   // key, so people who closed the old "tap the i" hint see this one too.
   const START_HINT_KEY = 'hd:start-hint-done';
   let showStartHint = $state(false);
+
+  // The dismissal is also kept in a server-set cookie (2026-12-17): the hint
+  // kept coming back because browsers can purge localStorage (see
+  // routes/api/pref). Either record is enough to keep it hidden, and an old
+  // localStorage-only dismissal is copied to the cookie on the next visit.
+  const HINT_COOKIE = 'hdp_hint=1';
+  function hintCookieSet() {
+    try {
+      return document.cookie.split('; ').includes(HINT_COOKIE);
+    } catch {
+      return false;
+    }
+  }
+  function saveHintCookie() {
+    fetch('/api/pref?k=hint', { method: 'POST', keepalive: true }).catch(() => {});
+  }
+
+  // UX-5 (2026-12-17): "Lo esencial" (open by default) and "Para profundizar"
+  // (signals, profile, cross; folded by default) fold, and the reader's choice
+  // is remembered for every chart on this device. A chart opened from a shared
+  // link always lands with the defaults, whatever the stored choice: the
+  // person who receives it is most likely new to all this.
+  const ESS_KEY = 'hd_essentials_open';
+  const DEEP_KEY = 'hd_deeper_open';
+  let essOpen = $state(true);
+  let deepOpen = $state(false);
+  // While capturing the PNG / PDF cover: everything the image always carried
+  // (signals, profile, cross) shows, and the essentials stay out of it.
+  let exportMode = $state(false);
+  const essentials = $derived(chart ? getEssentials(chart, lang) : null);
+
+  function readFold(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v === '1';
+    } catch {
+      return fallback;
+    }
+  }
+  function toggleFold(which) {
+    const next = which === 'ess' ? !essOpen : !deepOpen;
+    if (which === 'ess') essOpen = next;
+    else deepOpen = next;
+    try {
+      localStorage.setItem(which === 'ess' ? ESS_KEY : DEEP_KEY, next ? '1' : '0');
+    } catch {
+      // Storage disabled: the choice holds for this page only.
+    }
+  }
   function retireStartHint() {
     showStartHint = false;
     try {
       localStorage.setItem(START_HINT_KEY, '1');
     } catch {
-      // Private mode / storage disabled: the hint just shows again next time.
+      // Private mode / storage disabled: the cookie below still remembers.
     }
+    if (!hintCookieSet()) saveHintCookie();
   }
   // Its links: `start` opens the report at the top, `handoff` at its AI prompt.
   function onStartHintClick(e) {
@@ -636,10 +688,12 @@
     // The PNG carries every planet, as if "Mostrar más" were open (2026-12-10).
     const shownBefore = showAllPlanets;
     showAllPlanets = true;
+    exportMode = true;
     try {
       return await captureBlobInner(summaryOnly);
     } finally {
       showAllPlanets = shownBefore;
+      exportMode = false;
     }
   }
   async function captureBlobInner(summaryOnly) {
@@ -987,9 +1041,13 @@
 
   onMount(async () => {
     try {
-      showStartHint = localStorage.getItem(START_HINT_KEY) !== '1';
+      const inStorage = localStorage.getItem(START_HINT_KEY) === '1';
+      const inCookie = hintCookieSet();
+      if (inStorage && !inCookie) saveHintCookie();
+      if (inCookie && !inStorage) localStorage.setItem(START_HINT_KEY, '1');
+      showStartHint = !inStorage && !inCookie;
     } catch {
-      showStartHint = false;
+      showStartHint = !hintCookieSet();
     }
     try {
       const seen = localStorage.getItem(REPORT_BADGE_KEY) === '1';
@@ -1020,6 +1078,11 @@
         birth = decodeBirth(params);
       }
       if (birth) sessionStorage.setItem('birthData', JSON.stringify(birth));
+      // UX-5: own charts follow the stored fold choice; shared links don't.
+      if (!birth) {
+        essOpen = readFold(ESS_KEY, true);
+        deepOpen = readFold(DEEP_KEY, false);
+      }
       if (!birth) {
         const raw = sessionStorage.getItem('birthData');
         if (!raw) {
@@ -1248,18 +1311,24 @@
       </p>
     {/if}
 
-    <!-- Newcomer hint (author, 2026-12-10): where to start (the initial report)
-         and how to go further (its AI prompt). On every width; see
-         START_HINT_KEY for when it stops showing. -->
-    {#if showStartHint}
-      <div class="info-hint">
-        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <p onclick={onStartHintClick} onkeydown={onStartHintKeydown}>{#each tr('chart.startHint').split('\n') as line, i}{#if i > 0}{' '}{/if}<span class="hint-line">{@html renderInline(line)}</span>{/each}</p>
-        <div class="hint-foot">
-          <button type="button" class="hint-never" onclick={retireStartHint}>{tr('chart.startHintNever')}</button>
-        </div>
-        <button type="button" class="hint-close" onclick={() => (showStartHint = false)} aria-label={tr('bug.close')}>✕</button>
-      </div>
+
+    <!-- UX-5: the chart in plain words, for someone who knows nothing yet. -->
+    {#if essentials && !exportMode}
+      <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOf')} paragraphs={[essentials.type, essentials.authority]} open={essOpen} ontoggle={() => toggleFold('ess')} wide>
+        <!-- Newcomer hint (author, 2026-12-10), inside "Lo esencial" since
+             2026-12-17, under its text and as wide. When it stops showing:
+             see START_HINT_KEY. -->
+        {#if showStartHint}
+          <div class="info-hint no-toggle">
+            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+            <p onclick={onStartHintClick} onkeydown={onStartHintKeydown}>{#each tr('chart.startHint').split('\n') as line, i}{#if i > 0}{' '}{/if}<span class="hint-line">{@html renderInline(line)}</span>{/each}</p>
+            <div class="hint-foot">
+              <button type="button" class="hint-never" onclick={retireStartHint}>{tr('chart.startHintNever')}</button>
+            </div>
+            <button type="button" class="hint-close" onclick={() => (showStartHint = false)} aria-label={tr('bug.close')}>✕</button>
+          </div>
+        {/if}
+      </Essentials>
     {/if}
 
     <div class="graph" bind:this={graphEl}>
@@ -1287,6 +1356,11 @@
       </div>
       <!-- svelte-ignore a11y_mouse_events_have_key_events -->
       <div class="overlay left">
+        <!-- UX-5 (author, 2026-12-17): folded on desktop, "Lo esencial" shrinks
+             into this column so the graph and the centres start at the top. -->
+        {#if essentials && !essOpen && !exportMode}
+          <Essentials label={tr('chart.essentials')} paragraphs={[]} open={false} ontoggle={() => toggleFold('ess')} compact lift />
+        {/if}
         <!-- svelte-ignore a11y_mouse_events_have_key_events -->
         <div
           class="card type-card"
@@ -1375,6 +1449,8 @@
              concept "i" explains what signals are). They sit right after
              Authority because they close that chain — type → strategy →
              authority → "how do I know I'm getting it right?". -->
+        <!-- UX-5: signals, profile and cross fold under "Para profundizar". -->
+        {#if deepOpen || exportMode}
         {#if signalNames}
           <!-- svelte-ignore a11y_mouse_events_have_key_events -->
           <div
@@ -1478,6 +1554,14 @@
               ><InfoDot active={infoIsOpen('cross', chart.cross.angle)} label={tr('chart.moreCross')} /></span>{/if}</span>
             {@render dayAlsoLine('cross')}
           </div>
+        {/if}
+        {/if}
+        <!-- UX-5: signals, profile and cross behind "Mostrar más", like the
+             activations (author, 2026-12-17). -->
+        {#if !exportMode}
+          <button type="button" class="show-more deep-more" aria-expanded={deepOpen} onclick={() => toggleFold('deep')}>
+            {deepOpen ? tr('chart.showLess') + ' ▴' : tr('chart.showMore') + ' ▾'}
+          </button>
         {/if}
       </div>
 
@@ -2098,12 +2182,11 @@
      bottom-right one (author, 2026-12-10). */
   .info-hint {
     position: relative;
-    margin: -0.6rem 0 1.4rem;
-    padding: 0.6rem 2rem 0.5rem 0.7rem;
-    border: 1px solid var(--accent-soft);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius);
+    margin-bottom: 0.85rem;
+    padding: 0.55rem 2rem 0.45rem 0.7rem;
+    border-radius: 8px;
     background: var(--accent-soft);
+    cursor: default;
   }
   .info-hint p {
     margin: 0;
@@ -2336,6 +2419,19 @@
     z-index: 40;
   }
 
+  /* ── UX-5: "Mostrar más" for signals, profile and cross ───────────── */
+  /* -0.45rem cancels the button's own top padding, so its text sits the
+     same distance below the card above as the cards keep between them. */
+  .deep-more {
+    align-self: flex-end;
+    margin-top: -0.45rem;
+  }
+  @media (max-width: 679px) {
+    .deep-more {
+      grid-column: 1 / -1;
+      justify-self: end;
+    }
+  }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -2661,7 +2757,7 @@
       margin-bottom: 0.75rem;
       order: 1;
     }
-    .overlay.left .card:first-child {
+    .overlay.left .type-card {
       grid-column: 1 / -1;
     }
     .x-long {
@@ -2787,7 +2883,7 @@
     gap: 0.45rem;
     margin-bottom: 0;
   }
-  main.pdf-shot .overlay.left .card:first-child,
+  main.pdf-shot .overlay.left .type-card,
   main.pdf-shot .overlay.left .cross-card {
     grid-column: auto;
   }
