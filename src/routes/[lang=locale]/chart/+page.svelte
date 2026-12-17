@@ -751,6 +751,7 @@
           node.classList?.contains('back') ||
           node.classList?.contains('menu-wrap') ||
           node.classList?.contains('pencil') ||
+          node.classList?.contains('bolts') ||
           node.tagName === 'FOOTER'
         )
           return false;
