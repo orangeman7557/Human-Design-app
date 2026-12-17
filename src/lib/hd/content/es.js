@@ -3082,8 +3082,8 @@ export default {
       givesOne: 'Cuando **{a}** está con **{b}**, {list}. Esa energía viene de **{b}**: a **{a}** le conviene disfrutarla sin confundirla con la propia. **{b}**, en cambio, no tiene abierto ningún centro que **{a}** defina, así que con **{a}** su energía no se amplifica.',
       givesSame: '**{a}** y **{b}** definen los mismos centros, así que ninguna de las dos personas amplifica a la otra: cada una aporta su propia energía. Se reconocen con facilidad, aunque lo que ninguna tiene definido tampoco aparece en la relación.',
       // A split definition that the composite joins into one (author, 2026-12-17).
-      joinsOne: '**{a}** tiene la definición partida, y estando con **{b}** queda unida: esto suele vivirse como encontrar una pieza que faltaba, pero a **{a}** le conviene no olvidar que esa sensación es algo prestado cuando están juntos.',
-      joinsBoth: '**{a}** y **{b}** tienen la definición partida, y juntos las dos definiciones quedan unidas: esto suele vivirse como encontrar una pieza que faltaba, pero a ambos les conviene no olvidar que esa sensación es algo prestado cuando están juntos.',
+      joinsOne: '**{a}** tiene la definición partida, y estando con **{b}** queda unida: esto suele vivirse como encontrar una pieza que faltaba, pero a **{a}** le conviene no olvidar que esa sensación es algo prestado cuando están juntas.',
+      joinsBoth: '**{a}** y **{b}** tienen la definición partida, y juntas las dos definiciones quedan unidas: esto suele vivirse como encontrar una pieza que faltaba, pero a las dos les conviene no olvidar que esa sensación es algo prestado cuando están juntas.',
       // After "same centres", "Además" would contradict it: the joined definition is the change.
       joinsLead: { usual: 'Además, ', afterSame: 'Lo que sí cambia: ' },
       and: 'y',
