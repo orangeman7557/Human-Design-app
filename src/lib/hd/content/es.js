@@ -3155,20 +3155,20 @@ export default {
   // for someone who knows nothing yet. Signed off by the author.
   essentials: {
     type: {
-      generator: 'Eres **Generador**: tienes energía sostenida para lo que te entusiasma. Tu estrategia es **responder**: en vez de forzar, deja que la vida te traiga cosas y fíjate en cuáles te encienden.',
-      'manifesting-generator': 'Eres **Generador Manifestante**: mucha energía, rapidez y varias cosas a la vez. Tu estrategia es **responder y luego informar**: espera a que algo te encienda antes de lanzarte, y avisa a quien le afecte.',
-      manifestor: 'Eres **Manifestador**: tu energía sirve para iniciar y abrir camino. Tu estrategia es **informar antes de actuar**: avisar a quien le afecte te ahorra resistencias.',
-      projector: 'Eres **Proyector**: tu don es ver a los demás y saber guiarlos. Tu estrategia es **esperar la invitación**: tu consejo llega mejor cuando te lo piden.',
-      reflector: 'Eres **Reflector**: reflejas, como un espejo, el ambiente que te rodea. Tu estrategia es **esperar un ciclo lunar**, unos 28 días, antes de las decisiones importantes.'
+      generator: 'Eres **Generador**, como más de un tercio de la gente. Tienes una energía de trabajo sostenida, que se recarga cuando haces lo que te llena y se apaga cuando no. Tu estrategia es **responder**: no necesitas forzar ni empezar de cero; la vida te va poniendo cosas delante, y tu cuerpo sabe a cuáles decir que sí.',
+      'manifesting-generator': 'Eres **Generador Manifestante**, como un tercio de la gente. Tienes la energía sostenida del Generador y, además, rapidez: llevas varias cosas a la vez y encuentras atajos. Tu estrategia es **responder y luego informar**: espera a sentir el sí del cuerpo antes de lanzarte y, cuando lo hagas, avisa a quien le afecte.',
+      manifestor: 'Eres **Manifestador**, menos de una de cada diez personas. Tu energía no está hecha para el trabajo constante, sino para iniciar: abrir caminos y poner en marcha cosas que otros continúan. Tu estrategia es **informar antes de actuar**: avisar a quien le afecte no es pedir permiso, es lo que te ahorra resistencias.',
+      projector: 'Eres **Proyector**, como una de cada cinco personas. Tu don no es la energía, sino la mirada: ves a los demás con claridad y sabes cómo guiarlos. Tu estrategia es **esperar la invitación**: tu consejo vale mucho, y llega de verdad cuando te lo piden.',
+      reflector: 'Eres **Reflector**, alrededor de una de cada cien personas. No tienes ningún centro definido: reflejas, como un espejo, a la gente y los lugares que te rodean, y por eso importa tanto dónde y con quién estás. Tu estrategia es **esperar un ciclo lunar** antes de las decisiones importantes.'
     },
     authority: {
-      emotional: 'Decides con **las emociones**: no decidas en caliente. Deja pasar la ola y decide cuando estés en calma.',
-      sacral: 'Decides con **el sacro**: fíjate en la respuesta de tu cuerpo en el momento, ese «ajá» o «nah» que llega antes de pensar.',
-      splenic: 'Decides con **la intuición**: es una corazonada instantánea y suave. Hazle caso a la primera, porque no se repite.',
-      ego: 'Decides con **el corazón**: pregúntate qué quieres de verdad y si te comprometes. Si no lo sientes, no lo prometas.',
-      'self-projected': 'Decides con **tu identidad**: habla en voz alta y escucha lo que dices. La dirección correcta se reconoce al oírla.',
-      mental: 'No tienes una autoridad interna fija: **habla tus decisiones** con personas de confianza, en sitios donde te sientas bien, y escúchate.',
-      lunar: 'Decides con **el ciclo lunar**: date unos 28 días y habla la decisión con gente de confianza antes de cerrarla.'
+      emotional: 'Tu autoridad es **emocional**: tus emociones van en olas, y desde lo alto o lo bajo de una ola nada se ve igual. Ante algo importante, no decidas en caliente; deja pasar un tiempo y decide cuando lo sientas con calma.',
+      sacral: 'Tu autoridad es **sacral**: tu cuerpo responde antes que tu cabeza, con un «ajá» o un «nah» casi audible. Para decidir, deja que te hagan preguntas de sí o no y fíate de ese primer sonido.',
+      splenic: 'Tu autoridad es **esplénica**: una intuición instantánea y suave, que habla una sola vez y en el momento. Si algo no te da buena espina, hazle caso a la primera, aunque no sepas explicarlo.',
+      ego: 'Tu autoridad es **del ego**, la del corazón: decides bien cuando te preguntas qué quieres de verdad y si te vas a comprometer. Si no lo deseas, no lo prometas.',
+      'self-projected': 'Tu autoridad es **autoproyectada**: tu verdad sale al hablar. Cuenta lo que piensas a alguien de confianza, sin pedirle consejo, y escucha lo que dice tu propia voz.',
+      mental: '**No tienes una autoridad interna**: tu claridad llega desde fuera. Habla tus decisiones con personas de confianza, en lugares donde te sientas bien, y fíjate en cómo suena todo cuando lo dices en voz alta.',
+      lunar: 'Tu autoridad es **lunar**: en unos 28 días la Luna pasa por todos tus centros, y en ese tiempo ves la decisión desde todos los ángulos. Háblala con gente de confianza durante ese mes y no la cierres antes.'
     },
     // First line of a centre drawer opened from an individual chart (UX-5).
     centerDefined: '**En tu carta, este centro está definido.**',

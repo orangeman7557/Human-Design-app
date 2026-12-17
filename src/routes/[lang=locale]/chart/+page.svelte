@@ -1,4 +1,5 @@
 <script>
+  import Essentials from '$lib/components/Essentials.svelte';
   import PencilIcon from '$lib/components/PencilIcon.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
@@ -1305,15 +1306,7 @@
 
     <!-- UX-5: the chart in plain words, for someone who knows nothing yet. -->
     {#if essentials && !exportMode}
-      <section class="essentials" class:open={essOpen}>
-        <button type="button" class="fold-head" aria-expanded={essOpen} onclick={() => toggleFold('ess')}>
-          {tr('chart.essentials')}<span class="chev" aria-hidden="true"></span>
-        </button>
-        {#if essOpen}
-          <p>{@html renderInline(essentials.type)}</p>
-          <p>{@html renderInline(essentials.authority)}</p>
-        {/if}
-      </section>
+      <Essentials label={tr('chart.essentials')} paragraphs={[essentials.type, essentials.authority]} open={essOpen} ontoggle={() => toggleFold('ess')} />
     {/if}
 
     <div class="graph" bind:this={graphEl}>
@@ -2400,27 +2393,6 @@
   }
 
   /* ── UX-5: folding blocks ─────────────────────────────────────────── */
-  .essentials {
-    margin: 0 0 1.1rem;
-    padding: 0.55rem 0.9rem;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-  .essentials.open {
-    padding-bottom: 0.8rem;
-  }
-  .essentials p {
-    margin: 0.35rem 0 0;
-    font-size: 0.92rem;
-    line-height: 1.5;
-    color: #c4c4ca;
-  }
-  .essentials :global(strong) {
-    color: var(--text);
-    font-weight: 600;
-  }
   /* The fold header reads as the cards' own uppercase label, plus a chevron. */
   .fold-head {
     display: flex;
@@ -2452,7 +2424,6 @@
     transform: rotate(-45deg);
     transition: transform 0.15s ease;
   }
-  .essentials.open .chev,
   .deep-head.open .chev {
     transform: rotate(45deg);
   }

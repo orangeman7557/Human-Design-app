@@ -397,20 +397,20 @@ const overrides = {
   // UX-5 (2026-12-17): written from the meaning, not from the Spanish.
   essentials: {
     type: {
-      generator: 'You’re a **Generator**: you have lasting energy for what lights you up. Your strategy is **to respond**: instead of forcing things, let life bring them to you and notice which ones spark you.',
-      'manifesting-generator': 'You’re a **Manifesting Generator**: plenty of energy, speed, and several things at once. Your strategy is **to respond, then inform**: wait for something to light you up before you jump in, and tell the people it affects.',
-      manifestor: 'You’re a **Manifestor**: your energy is for starting things and opening the way. Your strategy is **to inform before acting**: letting the people it affects know saves you a lot of resistance.',
-      projector: 'You’re a **Projector**: your gift is seeing other people and knowing how to guide them. Your strategy is **to wait for the invitation**: your advice lands better when it’s asked for.',
-      reflector: 'You’re a **Reflector**: like a mirror, you reflect the environment around you. Your strategy is **to wait a lunar cycle**, about 28 days, before big decisions.'
+      generator: 'You’re a **Generator**, like more than a third of people. You have steady working energy that recharges when you do what fulfils you and drains when you don’t. Your strategy is **to respond**: you don’t need to force things or start from scratch; life keeps putting things in front of you, and your body knows which ones to say yes to.',
+      'manifesting-generator': 'You’re a **Manifesting Generator**, like about a third of people. You have a Generator’s steady energy plus speed: you juggle several things at once and find shortcuts. Your strategy is **to respond, then inform**: wait for your body’s yes before you jump in and, when you do, tell the people it affects.',
+      manifestor: 'You’re a **Manifestor**, fewer than one in ten people. Your energy isn’t built for steady work but for starting things: opening the way and setting in motion what others carry on. Your strategy is **to inform before acting**: telling the people it affects isn’t asking permission, it’s what saves you resistance.',
+      projector: 'You’re a **Projector**, about one in five people. Your gift isn’t energy but insight: you see others clearly and know how to guide them. Your strategy is **to wait for the invitation**: your advice is valuable, and it truly lands when it’s asked for.',
+      reflector: 'You’re a **Reflector**, around one in a hundred people. None of your centers is defined: like a mirror, you reflect the people and places around you, which is why where you are and who you’re with matter so much. Your strategy is **to wait a lunar cycle** before big decisions.'
     },
     authority: {
-      emotional: 'You decide **with your emotions**: don’t decide in the heat of the moment. Let the wave pass and decide once you’re calm.',
-      sacral: 'You decide **with your sacral**: notice your body’s response in the moment, the "uh-huh" or "uh-uh" that comes before you think.',
-      splenic: 'You decide **with your intuition**: a quiet, instant hunch. Trust it the first time, because it doesn’t repeat itself.',
-      ego: 'You decide **with your heart**: ask yourself what you truly want and whether you’ll commit. If you don’t feel it, don’t promise it.',
-      'self-projected': 'You decide **with your identity**: talk it through out loud and listen to what you say. You’ll recognise the right direction when you hear it.',
-      mental: 'You have no fixed inner authority: **talk your decisions through** with people you trust, in places where you feel good, and listen to yourself.',
-      lunar: 'You decide **with the lunar cycle**: give yourself about 28 days and talk the decision through with people you trust before you settle it.'
+      emotional: 'Your authority is **emotional**: your feelings move in waves, and from the top or the bottom of a wave nothing looks the same. Before anything important, don’t decide in the heat of the moment; give it time and decide once you feel calm about it.',
+      sacral: 'Your authority is **sacral**: your body answers before your head does, with an almost audible "uh-huh" or "uh-uh". To decide, let someone ask you yes-or-no questions and trust that first sound.',
+      splenic: 'Your authority is **splenic**: a quiet, instant intuition that speaks once, in the moment. If something doesn’t feel right, listen the first time, even if you can’t explain why.',
+      ego: 'Your authority is **ego**, the heart’s: you decide well when you ask yourself what you truly want and whether you’ll commit to it. If you don’t want it, don’t promise it.',
+      'self-projected': 'Your authority is **self-projected**: your truth comes out as you speak. Talk it through with someone you trust, without asking for advice, and listen to what your own voice says.',
+      mental: '**You have no inner authority**: your clarity comes from outside. Talk your decisions through with people you trust, in places where you feel good, and notice how it all sounds when you say it out loud.',
+      lunar: 'Your authority is **lunar**: in about 28 days the Moon passes through all your centers, and over that time you see a decision from every angle. Talk it over with people you trust during that month and don’t settle it before.'
     },
     centerDefined: '**In your chart, this center is defined.**',
     centerOpen: '**In your chart, this center is open.**'
