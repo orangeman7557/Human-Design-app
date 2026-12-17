@@ -3062,6 +3062,25 @@ export default {
         '6-3': 'Juntas, las dos personas definen **6 de los 9 centros**: mucho espacio y muchas salidas. La relación funciona mejor con libertad, dos vidas propias que se encuentran sin retenerse.',
         '5-4': 'Juntas, las dos personas definen **{defined} de los 9 centros**: hay poco que las una de forma mecánica. Lo que comparten lo sostiene lo que ellas eligen, no la carta.'
       },
+      // What a person with a centre open picks up from one who defines it, as a
+      // verb phrase with the receiver as implicit subject (no él/ella: the app
+      // doesn't know anyone's gender). Plain, and no judgement on who anyone is.
+      gives: {
+        solarPlexus: 'siente las emociones con más fuerza',
+        sacral: 'tiene más energía para hacer cosas',
+        root: 'siente más prisa y más presión por acabar las cosas',
+        heart: 'siente más fuerza de voluntad y más ganas de demostrar',
+        throat: 'habla más y tiene más ganas de expresarse',
+        spleen: 'siente más bienestar y seguridad',
+        g: 'tiene más claro hacia dónde ir',
+        ajna: 'tiene más certezas y opiniones más firmes',
+        head: 'le vienen más preguntas e ideas, y más presión por darles vueltas'
+      },
+      givesLine: 'Cuando **{a}** está con **{b}**, {list}.',
+      givesNone: '**{b}**, en cambio, no recibe ningún centro de **{a}**: con **{a}**, su energía no se ve amplificada.',
+      givesEnd: 'Esa energía es de la otra persona: conviene disfrutarla sin confundirla con la propia.',
+      givesSame: '**{a}** y **{b}** definen los mismos centros: ninguna amplifica a la otra, y cada una lleva a la relación su propia energía. Se reconocen con facilidad, pero lo que ninguna de las dos tiene definido tampoco lo encuentran juntas.',
+      and: 'y',
       decide: 'Aun así, **cada persona sigue decidiendo con su propia estrategia y su propia autoridad**: la carta compuesta describe la relación, no decide por nadie.'
     },
     themeCurrent: 'En esta carta compuesta: {defined} centros definidos juntas y {open} abiertos.',

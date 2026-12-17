@@ -74,7 +74,9 @@
   // remembered choice; a shared link always lands with it open.
   const ESS_KEY = 'hd_essentials_open';
   let essOpen = $state(true);
-  const essentials = $derived(comp ? getCompositeEssentials(comp.theme, lang) : null);
+  const essentials = $derived(
+    comp && chartA && chartB ? getCompositeEssentials(comp.theme, lang, { A: chartA, B: chartB, na, nb }) : null
+  );
   function toggleEss() {
     essOpen = !essOpen;
     try {
@@ -790,7 +792,7 @@
   {:else if comp && record}
     {#if essentials && !sharing}
       <div class="ess-wrap">
-        <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOfComposite')} paragraphs={[essentials.theme, essentials.decide]} open={essOpen} ontoggle={toggleEss} />
+        <Essentials label={tr('chart.essentials')} labelMore={tr('chart.essentialsOfComposite')} paragraphs={[essentials.theme, essentials.gives, essentials.decide].filter(Boolean)} open={essOpen} ontoggle={toggleEss} />
       </div>
     {/if}
     <div class="layout">
