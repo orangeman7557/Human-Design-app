@@ -57,7 +57,8 @@
   import { computeComposite, compositeTitle } from '$lib/hd/composite.js';
   import StorageInfo from '$lib/components/StorageInfo.svelte';
   import LabelManager from '$lib/components/LabelManager.svelte';
-  import WhatIsHD from '$lib/components/WhatIsHD.svelte';
+  import HomeFaq from '$lib/components/HomeFaq.svelte';
+  import { faqJsonLd, WHAT_IS_ID } from '$lib/components/home-faq.js';
   import { computeChart } from '$lib/hd/chart.js';
   import { computeDayRange } from '$lib/hd/day-range.js';
 
@@ -72,23 +73,43 @@
   const seoDesc = $derived(tr('seo.description'));
   const canonical = $derived(`${SITE_URL}/${lang}`);
   const ogLocale = $derived(localeMeta(lang).ogLocale);
+  // The app plus the FAQ at the foot of the page. No `offers`: a price of 0
+  // in a currency said nothing `isAccessibleForFree` doesn't (MKT-6).
   const jsonLd = $derived(
     `<script type="application/ld+json">` +
       JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: 'Human Design Chart',
-        url: canonical,
-        description: seoDesc,
-        applicationCategory: 'LifestyleApplication',
-        operatingSystem: 'Web',
-        inLanguage: lang,
-        isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-        author: { '@type': 'Person', name: 'Javi G.O.' }
+        '@graph': [
+          {
+            '@type': 'WebApplication',
+            name: 'Human Design Chart',
+            url: canonical,
+            description: seoDesc,
+            applicationCategory: 'LifestyleApplication',
+            operatingSystem: 'Web',
+            inLanguage: lang,
+            isAccessibleForFree: true,
+            author: { '@type': 'Person', name: 'Javi G.O.' }
+          },
+          faqJsonLd(lang)
+        ]
       }) +
       `<\/script>`
   );
+
+  // "¿Qué es el Diseño Humano?" under the tagline: unfold the first FAQ answer
+  // at the foot of the page and bring it into view (it replaced a modal,
+  // 2026-12-17). Without JS the plain #anchor still lands on the question.
+  function openWhatIs(e) {
+    const el = document.getElementById(WHAT_IS_ID);
+    if (!el) return;
+    e.preventDefault();
+    el.setAttribute('open', '');
+    // Focus before scrolling: a focus() during a smooth scroll can cancel it.
+    el.querySelector('summary')?.focus({ preventScroll: true });
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
 
   let name = $state('');
   let date = $state('');
@@ -956,8 +977,10 @@
         <img src="/favicon.svg" alt="" width="28" height="28" />
       </button>
     </div>
-    <p class="tagline">{tr('home.tagline')}</p>
-    <div class="what-hd"><WhatIsHD {lang} /></div>
+    <p class="tagline">{tr('home.tagline')} <span class="tagline-more">{tr('home.taglineMore')}</span></p>
+    <div class="what-hd">
+      <a class="what-link" href="#{WHAT_IS_ID}" onclick={openWhatIs}>{tr('whatHd.link')}</a>
+    </div>
   </header>
 
   <form onsubmit={submit}>
@@ -1451,6 +1474,8 @@
     <CompositeNames a={namesFor.a.first} b={namesFor.b.first} onSave={saveCompositeNames} onClose={() => (namesFor = null)} />
   {/if}
 
+  <HomeFaq {lang} />
+
   <footer>
     {#if install.mode}
       <div class="foot-install">
@@ -1525,12 +1550,40 @@
     margin: 0;
     font-size: 0.9rem;
   }
+  /* The promise goes on its own line, under what you came to do. */
+  .tagline-more {
+    display: block;
+  }
   .what-hd {
     text-align: center;
     /* Hugs the tagline — reads as a line break under it, not a new paragraph. */
     margin-top: 0.15rem;
-    /* Same size as the tagline (the link inherits it); 0.8rem on mobile below. */
+    /* Same size as the tagline; 0.8rem on mobile below. */
     font-size: 0.9rem;
+  }
+  /* Entry point in the accent (author, 2026-12-17): set apart from the two
+     tagline sentences above and clearly clickable, without shouting. */
+  .what-link {
+    position: relative;
+    display: inline-block;
+    padding: 0.2rem 0.4rem;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  }
+  /* Invisible touch area (UX-3): 12px above and below the line. */
+  .what-link::after {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
+  }
+  .what-link:hover,
+  .what-link:focus-visible {
+    color: #e6bd72;
+    text-decoration-color: currentColor;
+    outline: none;
   }
   form {
     display: flex;
@@ -1657,12 +1710,9 @@
      moves below the time field, reading as the alternative to filling
      it in. */
   @media (max-width: 520px) {
-    /* Fit the tagline on one line so "registro" doesn't wrap. At 375px the line
-       needs a hair more than the full width at 0.9rem, so we both widen it past
-       the fields (a small negative margin, not to the edge) and trim the font a
-       touch — subtle enough not to read as a different size. */
+    /* A touch smaller on phones, subtle enough not to read as a different size.
+       Each of the tagline's two sentences fits its own line at 375px. */
     .tagline {
-      margin-inline: -1rem;
       font-size: 0.8rem;
     }
     .what-hd {

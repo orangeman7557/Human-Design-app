@@ -12,6 +12,7 @@
 // British spelling ("center", "recognize") to match the app's English SEO copy.
 
 import es from './es.js';
+import { WHAT_IS } from './what-is.js';
 
 /** Recursively merge `over` onto a deep clone of `base` (arrays replaced whole). */
 function deepMerge(base, over) {
@@ -1552,19 +1553,8 @@ const overrides = {
 
   // ── Initial report (second person, addressed to the chart's owner) ───────
   report: {
-    intro: {
-      title: 'What Human Design Is',
-      paragraphs: [
-        'Human Design is a system for getting to know yourself. It borrows from astrology, the *I Ching*, the kabbalistic tree of life, the chakras, and a little quantum-physics vocabulary. Give it your date, time and place of birth and it draws a "chart" — the [*bodygraph*](section:chart) — describing how your energy is wired: how you make good decisions, how you spend and recover energy, and how you work best with the world around you. It isn\u2019t science, and that\u2019s worth saying plainly. It\u2019s a symbolic framework, and its worth lies in whether you find it useful as a mirror, not in whether it can be proven.'
-      ]
-    },
-    ants: {
-      title: 'The Ant Analogy',
-      paragraphs: [
-        'Think of an ant colony. There is no such thing as a generic ant: there are scouts that go out and explore, soldiers built to defend, workers that keep the nest running, and a queen doing something else entirely. None of them is better than the others. Each is built to work in a particular way, and the colony runs precisely because they are not all the same. Ask a scout to do a soldier\u2019s job and you will wear it out doing something it was never built for.',
-        'People are not so different. We each have our own way of acting and relating, shaped by how our energy is put together. The common mistake is assuming we should all perform, decide and get started the same way. Human Design says the opposite, and it calls those different ways [types](section:type). That shift in perspective is the useful part: **stop measuring yourself against someone else\u2019s design.**'
-      ]
-    },
+    intro: WHAT_IS.en.intro,
+    ants: WHAT_IS.en.ants,
     chart: {
       title: 'The Bodygraph',
       paragraphs: [
@@ -1579,13 +1569,7 @@ const overrides = {
         'Human Design has a word for everything that pulls you away from living as you are built: **conditioning**. These are the layers we take on from upbringing, culture, fear, or what others expect of us, and that end up making us act like someone we are not. Your open centers are the main door it comes in through. Noticing that is the first step of the [deconditioning](section:experiment) mentioned earlier: letting go of what was borrowed until you are back to yourself — and above all, dropping the habit of measuring yourself against how other people work.'
       ]
     },
-    experiment: {
-      title: 'Human Design as an Experiment',
-      paragraphs: [
-        'Human Design is not asking you to believe it. It is asking you to **try it**. Rather than taking it as doctrine, the invitation is to live according to your design and watch what happens in your own life — whether things run with less friction.',
-        'The experiment is simple to describe, even if it takes a while to live: **make your decisions with [your strategy](section:strategy) and [your authority](section:authority)** — the two tools coming up — instead of going along with what is expected of you, or with haste, or with your head, or with the patterns you have been running for years. Bit by bit it brings you back to your natural way of working. That process is called **deconditioning**, and everything else here is in service of it.'
-      ]
-    },
+    experiment: WHAT_IS.en.experiment,
     collective: {
       title: 'Your Place in the Collective',
       intro:
