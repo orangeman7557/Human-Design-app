@@ -30,7 +30,7 @@
    *   chartA: any,
    *   chartB: any,
    *   view?: 'together' | 'a' | 'b',
-   *   highlight?: { centers: string[], gates: number[], channels: string[] },
+   *   highlight?: { centers: string[], gates: number[], channels: string[], definition?: boolean },
    *   onCenterHover?: ((center: string | null) => void) | null,
    *   onCenterClick?: ((event: MouseEvent, center: string) => void) | null,
    *   onGateClick?: ((event: MouseEvent, gate: number) => void) | null
@@ -203,7 +203,7 @@
 
 <div class="bodygraph-wrap">
   <svg viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bodygraph"
-    use:channelBolts={{ channels: model.bolts, paused: dimming }}>
+    use:channelBolts={{ channels: model.bolts, paused: dimming, current: highlight.definition ? model.bolts.filter((k) => hlChannels.has(k)) : [] }}>
     <defs>
       <!-- Stripes twice as wide as at first (18 units each): thinner ones blurred
            into a muddy mix of the two colours. -->
@@ -224,13 +224,12 @@
       <!-- Glowing channels go through this one, as a single group in user
            space: a box-relative region collapses on straight horizontal or
            vertical stretches (zero-height or zero-width box) and hid them. -->
+      <!-- Steady, unlike the centres' halo: the author found the breathing on
+           the electromagnetic channels too restless (2026-12-18). Same
+           strength as in the approved mockup. -->
       <filter id={`${uid}-goldch`} filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1900">
-        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.35;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
-        </feDropShadow>
-        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7">
-          {#if pulse}<animate attributeName="flood-opacity" values="1;1;0.08;1" keyTimes="0;0.3;0.65;1" dur="5.5s" repeatCount="indefinite" />{/if}
-        </feDropShadow>
+        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color={GOLD} flood-opacity="1" />
+        <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color={GOLD} flood-opacity="0.7" />
       </filter>
       <!-- A split-closing gate glows in the colour of whoever brings it
            (2026-12-10); the disc itself stays white. -->

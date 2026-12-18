@@ -40,6 +40,15 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 - Rendimiento: medido el 2026-12-10, el build cliente son ~1,7 MB de JS (~570 kB gzip), todo precacheado por el service worker; el mayor bloque es el contenido (ver arriba) y después jsPDF (~390 kB, solo se descarga al pedir el PDF, pero se precachea para que funcione offline). Sin medir: carga diferida de `html-to-image`, `astronomy-engine`, `luxon`, `tz-lookup`; la banda de hora desconocida calcula 48 cartas en el hilo principal. Histórico: «Performance».
 - Lo revisado y aceptado a propósito está en «QA review before 1.4» (más abajo).
 
+## Peticiones del autor pendientes (2026-12-18, sin construir: esperan su visto bueno)
+
+1. *(Hecha el 2026-12-18 en staging, pendiente de validación: «Pulsos · cruzados» del mockup, en los dos sentidos.)* **Corriente continua al destacar la definición:** cuando el foco está en la definición, los canales completos muestran una corriente continua en movimiento (el efecto del rayo, pero sostenido).
+2. **Volver a la home a la altura de las cartas guardadas:** al regresar desde una carta, la página se sitúa en la lista de cartas guardadas, no arriba.
+3. **Guardado automático de la carta individual:** al rellenar el formulario la carta se guarda sola. Sale del menu ☰ «Guardar carta» y «Renombrar»; se renombra con el lápiz del título o en la chip de la lista de guardadas.
+4. **Compuesta: editar los nombres en el modal de crear:** tras elegir A y B, poder editar ahí los nombres que se van a usar.
+5. *(Hecha el 2026-12-18 en staging, pendiente de validación; los centros que solo se definen juntos siguen respirando.)* **Halo fijo en los canales electromagnéticos:** el halo dorado deja de parpadear.
+6. *(Hecha el 2026-12-18 en staging, pendiente de validación: «Tandas · ligera 3» del mockup, escalonadas.)* **Prueba: todos los rayos a la vez cada ~10 s** en vez de uno aleatorio. Es una prueba; probablemente en compuestas con muchos canales quede excesivo.
+
 ## Mejoras posibles (sin programar)
 
 Todas con su texto completo en el histórico, sección «Possible improvements (not scheduled, not part of Phase 5)», localizables por su título en negrita.

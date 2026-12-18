@@ -1,22 +1,37 @@
-// Channel bolts (1.6.8): now and then a soft gold bolt runs along one of the
+// Channel bolts (1.6.8, reworked 2026-12-18): soft gold bolts run along the
 // chart's complete channels, there and back, shedding a few sparks, and the
-// centre it reaches glows for a moment. A decorative touch, so it is built to
-// cost nothing when idle:
-//   - one bolt at a time per bodygraph, whatever the number of channels; the
-//     next is only scheduled once the current one is home (4-13 s apart,
-//     now and then a quicker echo or a longer silence), so a busy composite is
-//     no busier than a two-channel chart;
-//   - a requestAnimationFrame loop runs only while a bolt is travelling;
-//   - nothing runs when the user asks for reduced motion, while the graph is
-//     off screen or the tab hidden, or while the page highlights something
-//     (`paused`, e.g. hovering a centre dims the rest);
-//   - the layers carry the class `bolts`, which the PNG/PDF export skips.
+// centre each one reaches glows for a moment.
+//   - Volleys: every 10 s every channel fires once, each bolt leaving within
+//     ~0.8 s of the others at its own speed, so it reads as a wave rather than
+//     one blow. (1.6.8 fired one bolt at a time on a random channel.)
+//   - Current: while the page focuses the definition (`current`, the channels
+//     to run), the volleys give way to soft pulses of light that travel along
+//     those channels without pause, both ways at once: two trains per channel
+//     that cross (author's choice 2026-12-18, "Pulsos · cruzados").
+// Mockup and the author's choices: docs/mockups/animacion-canales/
+// mockup-peticiones-1-5-6.html.
+//
+// Built to stay smooth on a 17-channel composite on a phone. What made the
+// first try stall:
+//   - a blur filter on every stroke: dozens of full-graph blurs per frame.
+//     Strokes now go into one group per filter, blurred once;
+//   - sparks and the arrival bloom, which are born and die all the time:
+//     a radial gradient instead of a blur, so they cost nothing to redraw;
+//   - the arrival glow of a centre stacked once per bolt reaching it: now
+//     once per centre per volley, its top wash sharing a single blur;
+//   - per-frame script: the browser moves the strokes (keyframes sampled from
+//     the easing) and sparks and arrivals are timed in advance. Above 8
+//     channels each bolt sheds half the sparks.
+// Nothing runs when the user asks for reduced motion, while the graph is off
+// screen or the tab hidden, or while the page highlights something other than
+// the definition (`paused`, e.g. hovering a centre dims the rest). The layers
+// carry the class `bolts`, which the PNG/PDF export skips.
 //
 // Usage: the SVG holds two empty groups, `<g class="bolts" data-bolts="flow">`
 // between the channels and the centres, and `<g class="bolts" data-bolts="top">`
 // between the centres and the gate markers (so the numbers stay crisp), and
 // the action goes on the <svg>:
-//   use:channelBolts={{ channels: ['10-57', '35-36'], paused }}
+//   use:channelBolts={{ channels: ['10-57', '35-36'], paused, current }}
 //
 // The blur filters use userSpaceOnUse: with the default objectBoundingBox a
 // perfectly vertical channel (zero-width box) is not drawn at all.
@@ -32,6 +47,17 @@ import {
 const NS = 'http://www.w3.org/2000/svg';
 const GOLD = '#d4a657';
 const easeInOut = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+/** Inverse of easeInOut: when does the eased progress reach `u`? */
+const timeAt = (u) => Math.acos(1 - 2 * Math.min(1, Math.max(0, u))) / Math.PI;
+
+const VOLLEY_EVERY = 10000;
+const VOLLEY_SPREAD = 800;
+const MANY_CHANNELS = 8;
+const KEYFRAMES = 24;
+// Current: on each train, a pulse every PERIOD units along the channel, one
+// lap per LAP ms (sparser than a one-way train, so the crossing stays clean).
+const PERIOD = 420;
+const LAP = 3000;
 
 /** Polyline points of a channel, gate to gate (integration paths joined). */
 function channelPoints(key) {
@@ -63,22 +89,12 @@ function nearestCentre(x, y) {
   return best;
 }
 
-function nextDelay() {
-  const r = Math.random();
-  // A bolt every ~10 s on average (bolt included). The first release fired
-  // every ~4.5 s, which the author found too busy in the real app; ~14 s
-  // then felt too sparse.
-  if (r < 0.2) return 1400 + Math.random() * 1800; // quick echo
-  if (r < 0.85) return 4200 + Math.random() * 8400; // the usual pause
-  return 15400 + Math.random() * 8400; // a long silence
-}
-
 let instances = 0;
 
 /**
  * Svelte action for a bodygraph <svg>.
  * @param {SVGSVGElement} svg
- * @param {{ channels: string[], paused?: boolean }} params
+ * @param {{ channels: string[], paused?: boolean, current?: string[] }} params
  */
 export function channelBolts(svg, params) {
   const reduced =
@@ -89,9 +105,11 @@ export function channelBolts(svg, params) {
   const top = svg.querySelector('g[data-bolts="top"]');
   if (!flow || !top) return {};
 
-  // Unique filter ids: two bodygraphs can share a page.
+  // Unique ids: two bodygraphs can share a page.
   const id = `bolt${++instances}`;
   const region = `filterUnits="userSpaceOnUse" x="-100" y="-100" width="${VIEWBOX.w + 200}" height="${VIEWBOX.h + 200}"`;
+  const spark = (name, color, core) =>
+    `<radialGradient id="${id}-${name}"><stop offset="0" stop-color="${core}"/><stop offset=".22" stop-color="${color}" stop-opacity=".95"/><stop offset=".5" stop-color="${color}" stop-opacity=".3"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
   const defs = document.createElementNS(NS, 'defs');
   defs.innerHTML = `
     <filter id="${id}-glow" ${region}>
@@ -103,19 +121,24 @@ export function channelBolts(svg, params) {
       <feGaussianBlur stdDeviation="3.5" result="b"/>
       <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="w"/>
       <feMerge><feMergeNode in="w"/><feMergeNode in="b"/></feMerge>
-    </filter>`;
+    </filter>
+    ${spark('spark', '#ffd27a', '#fff3d0')}
+    ${spark('spark-gold', GOLD, '#ffe2a0')}
+    <radialGradient id="${id}-bloom"><stop offset="0" stop-color="#f2c46a" stop-opacity=".9"/><stop offset=".4" stop-color="#f2c46a" stop-opacity=".45"/><stop offset="1" stop-color="#f2c46a" stop-opacity="0"/></radialGradient>`;
   flow.appendChild(defs);
-  const F = { glow: `url(#${id}-glow)`, haze: `url(#${id}-haze)`, soft: `url(#${id}-soft)` };
+  const url = (/** @type {string} */ name) => `url(#${id}-${name})`;
 
   let channels = params.channels ?? [];
   let paused = !!params.paused;
+  let current = params.current ?? [];
   let visible = true;
-  let gen = 0; // bumped on stop: in-flight frames and timers of older runs bail out
+  let gen = 0; // bumped on stop: timers of older runs bail out
   /** @type {ReturnType<typeof setTimeout>[]} */
   let timers = [];
-  /** @type {Animation[]} */
-  let anims = [];
-  let last = -1;
+  /** @type {Set<Animation>} */
+  const anims = new Set();
+  /** Centres already lit in this volley. */
+  let lit = new Set();
 
   const make = (parent, tag, attrs) => {
     const e = document.createElementNS(NS, tag);
@@ -123,95 +146,147 @@ export function channelBolts(svg, params) {
     parent.appendChild(e);
     return e;
   };
-  const line = (pts, attrs) =>
-    make(flow, 'polyline', { points: pts, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...attrs });
-  const animate = (e, frames, opts) => {
-    const a = e.animate(frames, { easing: 'ease-out', fill: 'forwards', ...opts });
-    anims.push(a);
+
+  // One blurred group per filter and layer, created as needed, in order of
+  // first use (haze under the bolt, the bolt over it, sparks on top).
+  /** @type {Map<string, Element>} */
+  const groups = new Map();
+  function group(layer, filter, blend = false) {
+    const key = `${layer === top ? 't' : 'f'}${filter}`;
+    let g = groups.get(key);
+    if (!g || !g.isConnected) {
+      g = make(layer, 'g', { filter: url(filter) });
+      if (blend) /** @type {SVGGElement} */ (g).style.mixBlendMode = 'screen';
+      groups.set(key, g);
+    }
+    return g;
+  }
+  const line = (parent, pts, attrs) =>
+    make(parent, 'polyline', { points: pts, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...attrs });
+
+  /** Runs an animation; `drop` is removed when it ends. */
+  const animate = (e, frames, opts, drop = e) => {
+    const a = e.animate(frames, { fill: 'forwards', ...opts });
+    anims.add(a);
     a.onfinish = () => {
-      e.remove();
-      anims = anims.filter((x) => x !== a);
+      anims.delete(a);
+      drop?.remove();
     };
+    return a;
   };
 
   function glowCentre(x, y) {
-    const pts = centrePoints(nearestCentre(x, y));
-    const halo = make(flow, 'polygon', { points: pts, fill: '#e8b85a', stroke: '#e8b85a', 'stroke-width': 30, 'stroke-linejoin': 'round', filter: F.haze, opacity: 0 });
-    const wash = make(top, 'polygon', { points: pts, fill: '#ffe6a8', filter: F.glow, opacity: 0 });
-    wash.style.mixBlendMode = 'screen';
-    animate(halo, [{ opacity: 0 }, { opacity: 0.55, offset: 0.2 }, { opacity: 0 }], { duration: 1800 });
-    animate(wash, [{ opacity: 0 }, { opacity: 0.22, offset: 0.15 }, { opacity: 0 }], { duration: 1400 });
+    const name = nearestCentre(x, y);
+    if (lit.has(name)) return;
+    lit.add(name);
+    const pts = centrePoints(name);
+    const halo = make(group(flow, 'haze'), 'polygon', { points: pts, fill: '#e8b85a', stroke: '#e8b85a', 'stroke-width': 30, 'stroke-linejoin': 'round', opacity: 0 });
+    const wash = make(group(top, 'glow', true), 'polygon', { points: pts, fill: '#ffe6a8', opacity: 0 });
+    animate(halo, [{ opacity: 0 }, { opacity: 0.55, offset: 0.2 }, { opacity: 0 }], { duration: 1800, easing: 'ease-out' });
+    animate(wash, [{ opacity: 0 }, { opacity: 0.22, offset: 0.15 }, { opacity: 0 }], { duration: 1400, easing: 'ease-out' });
   }
 
-  /** One leg of a bolt along `pts`; `back` sends it home afterwards. */
-  function shoot(pts, back, onDone) {
+  /**
+   * One leg of a bolt along `pts`; `back` sends it home afterwards.
+   * @param {string} pts
+   * @param {boolean} back
+   * @param {number} sparkGap multiplier on the distance between sparks
+   */
+  function shoot(pts, back, sparkGap) {
     const myGen = gen;
-    const probe = line(pts, { stroke: 'none' });
-    const L = /** @type {SVGPolylineElement} */ (probe).getTotalLength();
+    const probe = /** @type {SVGPolylineElement} */ (line(flow, pts, { stroke: 'none' }));
+    const L = probe.getTotalLength();
     const M = 240; // longest moving piece
     const dur = (280 + L * 0.5) * (0.75 + Math.random() * 0.5);
     const tail = L + M + 50;
-    const after = line(pts, { stroke: GOLD, 'stroke-width': 26, filter: F.haze, opacity: 0.5, 'stroke-dasharray': `${L} ${tail}`, 'stroke-dashoffset': L });
+    const frames = (/** @type {(front: number) => number} */ at) =>
+      Array.from({ length: KEYFRAMES + 1 }, (_, k) => ({ strokeDashoffset: at((L + M) * easeInOut(k / KEYFRAMES)) }));
+
+    const after = line(group(flow, 'haze'), pts, { stroke: GOLD, 'stroke-width': 26, opacity: 0.5, 'stroke-dasharray': `${L} ${tail}`, 'stroke-dashoffset': L });
+    animate(after, frames((f) => L - Math.min(f, L)), { duration: dur }, null);
     const moving = /** @type {const} */ ([
-      [240, 56, '#c8902e', 0.5, F.haze], // haze cloud
-      [150, 8, '#e0b25e', 0.5, F.soft], // tail
-      [36, 7, '#ffd27a', 0.75, F.soft] // head
-    ]).map(([len, w, color, op, f]) => /** @type {const} */ ([len, line(pts, { stroke: color, 'stroke-width': w, filter: f, opacity: op, 'stroke-dasharray': `${len} ${tail}`, 'stroke-dashoffset': len })]));
-    let t0 = 0;
-    let lastSpark = 0;
-    let arrived = false;
-    const step = (/** @type {number} */ now) => {
-      if (gen !== myGen) return;
-      t0 ||= now;
-      const t = Math.min(1, (now - t0) / dur);
-      const front = (L + M) * easeInOut(t);
-      for (const [len, e] of moving) e.setAttribute('stroke-dashoffset', String(len - front));
-      after.setAttribute('stroke-dashoffset', String(L - Math.min(front, L)));
-      if (front < L && front - lastSpark > 22 + Math.random() * 30) {
-        lastSpark = front;
-        const p = /** @type {SVGPolylineElement} */ (probe).getPointAtLength(front);
-        const sp = make(flow, 'circle', { cx: p.x, cy: p.y, r: 1.5 + Math.random() * 2.5, fill: Math.random() < 0.6 ? '#ffd27a' : GOLD, filter: F.glow });
+      [240, 56, '#c8902e', 0.5, 'haze'], // haze cloud
+      [150, 8, '#e0b25e', 0.5, 'soft'], // tail
+      [36, 7, '#ffd27a', 0.75, 'soft'] // head
+    ]).map(([len, w, color, op, f]) => {
+      const e = line(group(flow, f), pts, { stroke: color, 'stroke-width': w, opacity: op, 'stroke-dasharray': `${len} ${tail}`, 'stroke-dashoffset': len });
+      animate(e, frames((front) => len - front), { duration: dur }, null);
+      return e;
+    });
+
+    const later = (/** @type {number} */ ms, /** @type {() => void} */ fn) =>
+      timers.push(setTimeout(() => gen === myGen && fn(), ms));
+
+    for (let at = 22 + Math.random() * 30; at < L; at += (22 + Math.random() * 30) * sparkGap) {
+      const p = probe.getPointAtLength(at);
+      later(dur * timeAt(at / (L + M)), () => {
+        const r = 1.5 + Math.random() * 2.5;
+        const sp = make(flow, 'circle', { cx: p.x, cy: p.y, r: r * 2.5 + 9, fill: url(Math.random() < 0.6 ? 'spark' : 'spark-gold') });
         const dx = (Math.random() - 0.5) * 40;
         const dy = (Math.random() - 0.5) * 40 - 12;
-        animate(sp, [{ transform: 'translate(0,0)', opacity: 0.9 }, { transform: `translate(${dx}px,${dy}px)`, opacity: 0 }], { duration: 900 + Math.random() * 900 });
-      }
-      if (!arrived && front >= L) {
-        arrived = true;
-        const p = /** @type {SVGPolylineElement} */ (probe).getPointAtLength(L);
-        const bloom = make(flow, 'circle', { cx: p.x, cy: p.y, r: 10, fill: '#f2c46a', filter: F.haze, opacity: 0.8 });
-        bloom.style.transformOrigin = `${p.x}px ${p.y}px`;
-        animate(bloom, [{ transform: 'scale(.6)', opacity: 0.85 }, { transform: 'scale(5.5)', opacity: 0 }], { duration: 1600 });
-        glowCentre(p.x, p.y);
-        if (back) timers.push(setTimeout(() => gen === myGen && shoot(pts.split(' ').reverse().join(' '), false, onDone), 140));
-        else onDone?.();
-      }
-      if (t < 1) requestAnimationFrame(step);
-      else {
-        for (const [, e] of moving) e.remove();
-        probe.remove();
-        animate(after, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 3000 + Math.random() * 1400 });
-      }
-    };
-    requestAnimationFrame(step);
+        animate(sp, [{ transform: 'translate(0,0)', opacity: 0.9 }, { transform: `translate(${dx}px,${dy}px)`, opacity: 0 }], { duration: 900 + Math.random() * 900, easing: 'ease-out' });
+      });
+    }
+
+    const end = probe.getPointAtLength(L);
+    later(dur * timeAt(L / (L + M)), () => {
+      const bloom = make(flow, 'circle', { cx: end.x, cy: end.y, r: 30, fill: url('bloom'), opacity: 0.8 });
+      /** @type {SVGCircleElement} */ (bloom).style.transformOrigin = `${end.x}px ${end.y}px`;
+      animate(bloom, [{ transform: 'scale(.6)', opacity: 0.85 }, { transform: 'scale(5.5)', opacity: 0 }], { duration: 1600, easing: 'ease-out' });
+      glowCentre(end.x, end.y);
+      if (back) later(140, () => shoot(pts.split(' ').reverse().join(' '), false, sparkGap));
+    });
+    later(dur, () => {
+      for (const e of moving) e.remove();
+      probe.remove();
+      animate(after, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 3000 + Math.random() * 1400, easing: 'ease-out' });
+    });
   }
 
-  function fire() {
-    if (!channels.length) return;
-    let i = Math.floor(Math.random() * channels.length);
-    if (channels.length > 1 && i === last) i = (i + 1) % channels.length;
-    last = i;
-    const raw = channelPoints(channels[i]).split(' ');
-    const pts = (Math.random() < 0.5 ? raw : raw.reverse()).join(' ');
-    shoot(pts, true, schedule);
+  const randomWay = (/** @type {string} */ key) => {
+    const raw = channelPoints(key).split(' ');
+    return (Math.random() < 0.5 ? raw : raw.reverse()).join(' ');
+  };
+
+  function volley() {
+    const myGen = gen;
+    lit = new Set();
+    const sparkGap = channels.length > MANY_CHANNELS ? 2 : 1;
+    for (const key of channels) {
+      timers.push(setTimeout(() => gen === myGen && shoot(randomWay(key), true, sparkGap), Math.random() * VOLLEY_SPREAD));
+    }
   }
 
-  function schedule(delay = nextDelay()) {
+  function schedule(delay = VOLLEY_EVERY) {
     const myGen = gen;
     timers.push(setTimeout(() => {
       if (gen !== myGen) return;
-      if (document.hidden) return schedule(); // rAF is frozen anyway; check again later
-      fire();
+      if (!document.hidden) volley(); // animations are frozen while hidden; skip this one
+      schedule();
     }, delay));
+  }
+
+  /** Continuous pulses along each channel, one train each way: haze, tail and head, heads aligned. */
+  function flowCurrent() {
+    for (const key of current) {
+      const way = channelPoints(key);
+      for (const pts of [way, way.split(' ').reverse().join(' ')]) pulseTrain(pts);
+    }
+  }
+
+  function pulseTrain(/** @type {string} */ pts) {
+    const start = Math.random() * PERIOD;
+    for (const [len, w, color, op, f] of /** @type {const} */ ([
+      [140, 40, '#c8902e', 0.4, 'haze'],
+      [90, 8, '#e0b25e', 0.55, 'soft'],
+      [26, 6, '#ffd27a', 0.85, 'soft']
+    ])) {
+      const e = line(group(flow, f), pts, { stroke: color, 'stroke-width': w, opacity: op, 'stroke-dasharray': `${len} ${PERIOD - len}` });
+      anims.add(e.animate(
+        [{ strokeDashoffset: start + len }, { strokeDashoffset: start + len - PERIOD }],
+        { duration: LAP, iterations: Infinity }
+      ));
+    }
   }
 
   function stop() {
@@ -219,13 +294,16 @@ export function channelBolts(svg, params) {
     timers.forEach(clearTimeout);
     timers = [];
     anims.forEach((a) => a.cancel());
-    anims = [];
+    anims.clear();
+    groups.clear();
     for (const g of [flow, top]) for (const c of [...g.children]) if (c !== defs) c.remove();
   }
 
   function sync() {
     stop();
-    if (!paused && visible && channels.length) schedule(400 + Math.random() * 1500);
+    if (!visible) return;
+    if (current.length) flowCurrent();
+    else if (!paused && channels.length) schedule(400 + Math.random() * 1500);
   }
 
   const io =
@@ -241,14 +319,18 @@ export function channelBolts(svg, params) {
   sync();
 
   return {
-    /** @param {{ channels: string[], paused?: boolean }} p */
+    /** @param {{ channels: string[], paused?: boolean, current?: string[] }} p */
     update(p) {
       const next = p.channels ?? [];
-      const changed = next.join() !== channels.join();
-      const pauseChanged = !!p.paused !== paused;
+      const nextCurrent = p.current ?? [];
+      const changed =
+        next.join() !== channels.join() ||
+        nextCurrent.join() !== current.join() ||
+        !!p.paused !== paused;
       channels = next;
+      current = nextCurrent;
       paused = !!p.paused;
-      if (changed || pauseChanged) sync();
+      if (changed) sync();
     },
     destroy() {
       stop();

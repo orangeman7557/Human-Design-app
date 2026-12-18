@@ -233,7 +233,11 @@
     xmlns="http://www.w3.org/2000/svg"
     role="img"
     aria-label="Bodygraph Human Design"
-    use:channelBolts={{ channels: chart.activeChannels.map(([a, b]) => `${a}-${b}`), paused: dimming }}
+    use:channelBolts={{
+      channels: chart.activeChannels.map(([a, b]) => `${a}-${b}`),
+      paused: dimming,
+      current: glow ? highlight.channels : []
+    }}
   >
     <!-- ── 0. Human bust (decorative, behind everything) ─────────────────── -->
     <!-- Ethereal head + shoulders: earless dome wrapping Head+Ajna, neck at

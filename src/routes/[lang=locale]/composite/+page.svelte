@@ -295,7 +295,8 @@
   function islands(ch) {
     if (!ch) return null;
     const pairs = ch.activeChannels ?? ch.channels?.map((c) => c.gates) ?? [];
-    return { centers: [...ch.definedCenters], gates: pairs.flat(), channels: pairs.map((p) => p.join('-')) };
+    // definition: the bodygraph runs a continuous current along these channels.
+    return { centers: [...ch.definedCenters], gates: pairs.flat(), channels: pairs.map((p) => p.join('-')), definition: true };
   }
   function hoverDefinition(side) {
     if (isTouch()) return;
