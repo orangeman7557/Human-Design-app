@@ -545,7 +545,9 @@
         showFlash('copied');
       } else await dialog.alert({ title: tr('chart.shareFallbackTitle'), message: url });
     } catch (e) {
-      if (e?.name !== 'AbortError') actionError = tr('chart.errShare', { msg: e instanceof Error ? e.message : String(e) });
+      // Refused share sheet or clipboard: the link to copy by hand, as on the
+      // chart page (test battery 2026-12-18).
+      if (e?.name !== 'AbortError') await dialog.alert({ title: tr('chart.shareFallbackTitle'), message: url });
     }
   }
 
@@ -961,6 +963,10 @@
     white-space: nowrap;
   }
   .pencil {
+    /* Above the language tab's invisible touch area (z-index 30): see the
+       chart page (test battery 2026-12-18). */
+    position: relative;
+    z-index: 31;
     flex: none;
     padding: 0;
     width: 1.9rem;

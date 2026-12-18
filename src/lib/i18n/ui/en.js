@@ -82,6 +82,7 @@ export default {
     searchingSlow: 'Still searching…',
     searchError: 'The place search is not responding right now (or you are offline). Please try again in a moment.',
     noResults: 'No results',
+    tooShort: 'Type at least 3 letters',
     suggestions: 'City suggestions'
   },
 
@@ -263,7 +264,6 @@ export default {
     errImageGen: 'Could not generate the image.',
     errImageTimeout: 'The image took too long to generate. Please try again.',
     errSave: 'Could not save: {msg}',
-    errShare: 'Could not share the link: {msg}',
     errDownload: 'Could not download the image: {msg}',
     errPdf: 'Could not generate the PDF: {msg}',
     back: 'Back',
