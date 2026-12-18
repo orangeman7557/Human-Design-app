@@ -617,6 +617,9 @@
   }
 
   function back() {
+    try {
+      sessionStorage.setItem('hd:toSaved', '1');
+    } catch {}
     goto(`/${lang}`);
   }
 </script>

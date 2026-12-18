@@ -2,8 +2,8 @@
   import PencilIcon from '$lib/components/PencilIcon.svelte';
   // Birth-data entry form. The form starts empty.
 
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
+  import { onMount, tick } from 'svelte';
+  import { goto, afterNavigate } from '$app/navigation';
   import { page } from '$app/stores';
   import { t, LOCALES, localeMeta } from '$lib/i18n/index.svelte.js';
   // Deliberately ./labels.js, not ./index.js: the home needs only the type
@@ -654,6 +654,27 @@
     }
   }
 
+  // Back from a chart or a composite (their ← arrow sets the flag): land on the
+  // saved list, not the top of the form. afterNavigate, not onMount, because
+  // the router resets the scroll after mounting; the list must have loaded so
+  // the section sits at its final height.
+  let scrollToSaved = $state(false);
+  /** @type {HTMLElement | undefined} */
+  let savedSection = $state();
+  afterNavigate(() => {
+    try {
+      if (sessionStorage.getItem('hd:toSaved')) {
+        sessionStorage.removeItem('hd:toSaved');
+        scrollToSaved = true;
+      }
+    } catch {}
+  });
+  $effect(() => {
+    if (!scrollToSaved || !listLoaded || !savedSection) return;
+    scrollToSaved = false;
+    tick().then(() => savedSection?.scrollIntoView({ block: 'start' }));
+  });
+
   async function refreshList() {
     try {
       // If the browser purged the local DB, the cookie-vault restore must
@@ -1150,7 +1171,7 @@
     </svg>
   {/snippet}
 
-  <section class="saved">
+  <section class="saved" bind:this={savedSection}>
     <div class="saved-head">
       <h2>{tr('saved.heading')}</h2>
       {#if hasAny}
