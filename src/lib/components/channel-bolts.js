@@ -6,9 +6,10 @@
 //     one blow. (1.6.8 fired one bolt at a time on a random channel.)
 //   - Current: while the page focuses the definition (`current`, the channels
 //     to run), the volleys give way to soft pulses of light that travel along
-//     those channels without pause.
+//     those channels without pause, both ways at once: two trains per channel
+//     that cross (author's choice 2026-12-18, "Pulsos · cruzados").
 // Mockup and the author's choices: docs/mockups/animacion-canales/
-// mockup-peticiones-1-5-6.html ("Tandas · ligera 3", "Pulsos · ligera").
+// mockup-peticiones-1-5-6.html.
 //
 // Built to stay smooth on a 17-channel composite on a phone. What made the
 // first try stall:
@@ -53,9 +54,10 @@ const VOLLEY_EVERY = 10000;
 const VOLLEY_SPREAD = 800;
 const MANY_CHANNELS = 8;
 const KEYFRAMES = 24;
-// Current: a pulse every PERIOD units along the channel, one lap per LAP ms.
-const PERIOD = 300;
-const LAP = 2600;
+// Current: on each train, a pulse every PERIOD units along the channel, one
+// lap per LAP ms (sparser than a one-way train, so the crossing stays clean).
+const PERIOD = 420;
+const LAP = 3000;
 
 /** Polyline points of a channel, gate to gate (integration paths joined). */
 function channelPoints(key) {
@@ -264,22 +266,26 @@ export function channelBolts(svg, params) {
     }, delay));
   }
 
-  /** Continuous pulses along each channel: haze, tail and head, heads aligned. */
+  /** Continuous pulses along each channel, one train each way: haze, tail and head, heads aligned. */
   function flowCurrent() {
     for (const key of current) {
-      const pts = randomWay(key);
-      const start = Math.random() * PERIOD;
-      for (const [len, w, color, op, f] of /** @type {const} */ ([
-        [140, 40, '#c8902e', 0.4, 'haze'],
-        [90, 8, '#e0b25e', 0.55, 'soft'],
-        [26, 6, '#ffd27a', 0.85, 'soft']
-      ])) {
-        const e = line(group(flow, f), pts, { stroke: color, 'stroke-width': w, opacity: op, 'stroke-dasharray': `${len} ${PERIOD - len}` });
-        anims.add(e.animate(
-          [{ strokeDashoffset: start + len }, { strokeDashoffset: start + len - PERIOD }],
-          { duration: LAP, iterations: Infinity }
-        ));
-      }
+      const way = channelPoints(key);
+      for (const pts of [way, way.split(' ').reverse().join(' ')]) pulseTrain(pts);
+    }
+  }
+
+  function pulseTrain(/** @type {string} */ pts) {
+    const start = Math.random() * PERIOD;
+    for (const [len, w, color, op, f] of /** @type {const} */ ([
+      [140, 40, '#c8902e', 0.4, 'haze'],
+      [90, 8, '#e0b25e', 0.55, 'soft'],
+      [26, 6, '#ffd27a', 0.85, 'soft']
+    ])) {
+      const e = line(group(flow, f), pts, { stroke: color, 'stroke-width': w, opacity: op, 'stroke-dasharray': `${len} ${PERIOD - len}` });
+      anims.add(e.animate(
+        [{ strokeDashoffset: start + len }, { strokeDashoffset: start + len - PERIOD }],
+        { duration: LAP, iterations: Infinity }
+      ));
     }
   }
 
