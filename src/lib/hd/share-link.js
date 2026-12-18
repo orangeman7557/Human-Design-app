@@ -63,6 +63,12 @@ export function buildShareUrl(birth, origin, lang = getLocale()) {
   return `${origin}/${lang}/chart?${encodeBirth(birth)}`;
 }
 
+/** A link's text field cut to the 200 characters a saved birth may hold
+ *  (validateBirth): a longer name used to be saved, then silently dropped by
+ *  the cookie backup and refused on import (test battery 2026-12-18). Cut by
+ *  characters, so an emoji is never split. */
+const cap = (s) => (s ? Array.from(s).slice(0, 200).join('') : s);
+
 /** True when the query string looks like a shared-chart link. */
 export function hasShareParams(params) {
   return params.has('d') && params.has('la') && params.has('lo');
@@ -112,13 +118,13 @@ export function decodeBirth(params) {
   }
 
   const birth = {
-    name: params.get('n') || null,
+    name: cap(params.get('n')) || null,
     date,
     time,
     timezone,
     latitude,
     longitude,
-    placeLabel: params.get('p') || ''
+    placeLabel: cap(params.get('p')) || ''
   };
   if (dm[3]) birth.timeUnknown = true;
   return birth;

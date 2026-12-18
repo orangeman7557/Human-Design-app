@@ -175,6 +175,10 @@
     font-size: 0.9rem;
     color: var(--text-muted);
     line-height: 1.45;
+    /* A bare link (the share fallback) has no spaces to break at. */
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
   }
   input {
     width: 100%;

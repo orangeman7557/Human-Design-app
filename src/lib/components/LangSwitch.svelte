@@ -54,7 +54,7 @@
 
 <svelte:window onclick={onWindowClick} onkeydown={onKeydown} />
 
-<div class="lang-switch" style="--content-max: {contentMax}px">
+<div class="lang-switch" class:open style="--content-max: {contentMax}px">
   <div class="row">
     <div class="anchor">
       <button
@@ -110,6 +110,11 @@
     display: flex;
     justify-content: center;
     pointer-events: none;
+  }
+  /* The chart's pencil sits at z-index 31 so it wins over the tab's invisible
+     touch area; once the menu is open, the menu must win over the pencil. */
+  .lang-switch.open {
+    z-index: 32;
   }
   /* Matches the host page's content column, so the tab lands on the right edge
      of the content instead of the right edge of the window. */

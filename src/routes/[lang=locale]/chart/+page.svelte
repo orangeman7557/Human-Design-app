@@ -806,9 +806,10 @@
         await dialog.alert({ title: tr('chart.shareFallbackTitle'), message: url });
       }
     } catch (e) {
-      if (e?.name !== 'AbortError') {
-        shareError = tr('chart.errShare', { msg: e instanceof Error ? e.message : String(e) });
-      }
+      // The share sheet or the clipboard can refuse (permissions, an embedded
+      // browser): show the link to copy by hand instead of the browser's own
+      // English error (test battery 2026-12-18).
+      if (e?.name !== 'AbortError') await dialog.alert({ title: tr('chart.shareFallbackTitle'), message: url });
     }
   }
   async function shareLink() {
@@ -1875,6 +1876,11 @@
     margin-bottom: 0.4rem;
   }
   .pencil {
+    /* Above the language tab's invisible touch area (z-index 30), which hangs
+       over this button on a phone when a long name pushes it to the right:
+       tapping the pencil opened the language menu (test battery 2026-12-18). */
+    position: relative;
+    z-index: 31;
     flex: none;
     width: 1.9rem;
     height: 1.9rem;
