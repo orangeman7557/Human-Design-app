@@ -1138,6 +1138,9 @@
     // Always the home of the current language. history.back() used to be the
     // first choice, but after a language switch the previous entry is this same
     // chart in the old language, so the arrow appeared to undo the switch.
+    try {
+      sessionStorage.setItem('hd:toSaved', '1');
+    } catch {}
     goto(`/${lang}`);
   }
 
