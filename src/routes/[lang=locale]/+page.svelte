@@ -1236,9 +1236,11 @@
       {/if}
     </div>
 
-    {#if hasAny}
+    {#if listLoaded}
       <!-- Browser-style tabs on their own row (2026-12-11), so the heading row
-           keeps room for the title and a wider search field. -->
+           keeps room for the title and a wider search field. Shown even with
+           both lists empty (2026-12-18): a remembered 'comp' tab otherwise
+           left no way back to the individual list. -->
       <div class="tabs" role="tablist">
         <button type="button" role="tab" class:on={tab === 'ind'} aria-selected={tab === 'ind'} onclick={() => setTab('ind')}>
           {@render personIcon(15)}<span>{tr('composite.tabInd')}</span>
