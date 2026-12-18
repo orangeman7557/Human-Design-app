@@ -246,6 +246,10 @@
       {tr('city.searchError')}
     {:else if !value && searchedFor === query.trim() && query.trim().length >= 3 && results.length === 0}
       {tr('city.noResults')}
+    {:else if !value && query.trim().length > 0 && query.trim().length < 3}
+      <!-- Under 3 characters nothing is searched; say so instead of staying
+           silent (test battery 2026-12-18). -->
+      {tr('city.tooShort')}
     {:else}
       &nbsp;
     {/if}

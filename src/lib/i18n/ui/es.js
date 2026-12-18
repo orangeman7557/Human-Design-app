@@ -94,6 +94,7 @@ export default {
     searchingSlow: 'Sigo buscando…',
     searchError: 'El buscador de lugares no responde ahora mismo (o no hay conexión). Inténtalo de nuevo en un rato.',
     noResults: 'Sin resultados',
+    tooShort: 'Escribe al menos 3 letras',
     suggestions: 'Sugerencias de ciudad'
   },
 
@@ -281,7 +282,6 @@ export default {
     errImageGen: 'No se pudo generar la imagen.',
     errImageTimeout: 'La imagen ha tardado demasiado en generarse. Inténtalo de nuevo.',
     errSave: 'No se pudo guardar: {msg}',
-    errShare: 'No se pudo compartir el enlace: {msg}',
     errDownload: 'No se pudo descargar la imagen: {msg}',
     errPdf: 'No se pudo generar el PDF: {msg}',
     // Header / actions

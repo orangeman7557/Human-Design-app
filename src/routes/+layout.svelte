@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { browser } from '$app/environment';
   import { page } from '$app/stores';
+  import { afterNavigate } from '$app/navigation';
   import Dialog from '$lib/components/Dialog.svelte';
   import LangSwitch from '$lib/components/LangSwitch.svelte';
   import { getLocale } from '$lib/i18n/index.svelte.js';
@@ -45,6 +46,17 @@
     // One anonymous "open" per app load: a visit, a first-seen device (once
     // ever), and the active language. Buffered and sent on page hide.
     trackOpen(getLocale());
+  });
+
+  // A shared link's HTML carries that person's data as a hidden block for AI
+  // readers (hooks.server.js). It is only meant for the page it arrived with:
+  // once the app navigates on the client it has no reader left, so it goes
+  // instead of riding along to the home (test battery 2026-12-18). Never on
+  // the first load, so tools that run the page's JS still see it: SvelteKit
+  // can report a `from` there too, hence the type and URL checks.
+  afterNavigate(({ type, from, to }) => {
+    if (type === 'enter' || !from || !to || from.url.href === to.url.href) return;
+    document.getElementById('hd-share-fallback')?.remove();
   });
 </script>
 

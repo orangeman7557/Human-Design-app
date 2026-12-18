@@ -81,3 +81,13 @@ describe('hasShareParams', () => {
     expect(hasShareParams(q('d=19900517&la=1'))).toBe(false);
   });
 });
+
+describe('decodeBirth caps text fields (2026-12-18)', () => {
+  it('cuts a link name or place to the 200 characters a saved birth may hold', () => {
+    const long = '😀' + 'a'.repeat(300);
+    const b = decodeBirth(new URLSearchParams({ n: long, p: long, d: '198403130930', la: '40.4168', lo: '-3.7038' }));
+    expect(Array.from(b.name)).toHaveLength(200);
+    expect(b.name.startsWith('😀')).toBe(true);
+    expect(Array.from(b.placeLabel)).toHaveLength(200);
+  });
+});
