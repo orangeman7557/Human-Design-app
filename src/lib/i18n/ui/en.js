@@ -98,7 +98,7 @@ export default {
 
   saved: {
     heading: 'Saved Charts',
-    empty: 'No saved charts yet.',
+    empty: 'You haven’t saved any individual charts yet. Calculate one above, then save it.',
     noMatches: 'No charts match your search.',
     rename: 'Rename',
     delete: 'Delete',
@@ -165,8 +165,8 @@ export default {
     tabInd: 'Individual Charts',
     tabComp: 'Composite Charts',
     create: 'Create Composite Chart',
-    needTwo: 'You need at least two saved charts to create a composite.',
-    empty: 'No composite charts yet. Create one from two of your saved charts.',
+    needTwo: 'You need at least two saved individual charts to create a composite.',
+    empty: 'You haven’t created any composite charts yet. Make one from two of your saved individual charts.',
     noMatches: 'No composites match your search.',
     defShort: {
       'no-definition': 'No Definition',

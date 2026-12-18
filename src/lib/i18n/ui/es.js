@@ -110,7 +110,7 @@ export default {
 
   saved: {
     heading: 'Cartas guardadas',
-    empty: 'No hay cartas guardadas todavía.',
+    empty: 'Aún no tienes cartas individuales guardadas. Calcula una arriba y guárdala.',
     noMatches: 'Ninguna carta coincide con la búsqueda.',
     rename: 'Renombrar',
     delete: 'Borrar',
@@ -178,8 +178,8 @@ export default {
     tabInd: 'Individuales',
     tabComp: 'Compuestas',
     create: 'Crear carta compuesta',
-    needTwo: 'Para crear una compuesta necesitas al menos dos cartas guardadas.',
-    empty: 'Aún no tienes cartas compuestas. Crea una a partir de dos de tus cartas guardadas.',
+    needTwo: 'Para crear una compuesta necesitas al menos dos cartas individuales guardadas.',
+    empty: 'Aún no tienes cartas compuestas creadas. Crea una a partir de dos de tus cartas individuales guardadas.',
     noMatches: 'Ninguna compuesta coincide con la búsqueda.',
     defShort: {
       'no-definition': 'Sin definición',
