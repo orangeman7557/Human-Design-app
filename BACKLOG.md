@@ -42,7 +42,7 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 
 ## Peticiones del autor pendientes (2026-12-18, sin construir: esperan su visto bueno)
 
-1. *(Hecha el 2026-12-18 en staging, pendiente de validación: «Pulsos · ligera» del mockup.)* **Corriente continua al destacar la definición:** cuando el foco está en la definición, los canales completos muestran una corriente continua en movimiento (el efecto del rayo, pero sostenido).
+1. *(Hecha el 2026-12-18 en staging, pendiente de validación: «Pulsos · cruzados» del mockup, en los dos sentidos.)* **Corriente continua al destacar la definición:** cuando el foco está en la definición, los canales completos muestran una corriente continua en movimiento (el efecto del rayo, pero sostenido).
 2. **Volver a la home a la altura de las cartas guardadas:** al regresar desde una carta, la página se sitúa en la lista de cartas guardadas, no arriba.
 3. **Guardado automático de la carta individual:** al rellenar el formulario la carta se guarda sola. Sale del menu ☰ «Guardar carta» y «Renombrar»; se renombra con el lápiz del título o en la chip de la lista de guardadas.
 4. **Compuesta: editar los nombres en el modal de crear:** tras elegir A y B, poder editar ahí los nombres que se van a usar.

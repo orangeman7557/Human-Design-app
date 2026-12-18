@@ -33,13 +33,11 @@
   <div class="row">
     <div class="lbl">Animación de los canales</div>
     <div class="controls" role="group" id="modes">
-      <button data-mode="now" aria-pressed="true">Hoy · un rayo al azar</button>
-      <button data-mode="stagger">Tandas de rayos</button>
-      <button data-mode="stagger-l">Tandas · ligera</button>
-      <button data-mode="stagger-l2">Tandas · ligera 2</button>
-      <button data-mode="stagger-l3">Tandas · ligera 3</button>
-      <button data-mode="wavesbare">Pulsos continuos</button>
-      <button data-mode="wavesbare-l">Pulsos · ligera</button>
+      <button data-mode="now">Producción · un rayo al azar</button>
+      <button data-mode="stagger-l3">Staging · tandas de rayos</button>
+      <button data-mode="wavesbare-l" aria-pressed="true">Staging · pulsos en un sentido</button>
+      <button data-mode="cross-l">Pulsos · cruzados</button>
+      <button data-mode="sway-l">Pulsos · vaivén</button>
     </div>
     <div class="desc" id="desc"></div>
     <div class="desc" id="fps" style="min-height:0;color:var(--accent)"></div>
@@ -99,7 +97,9 @@ const DESC = {
   'stagger-l2': 'Ligera, y además las chispas y el destello al llegar se pintan con un degradado circular en vez de desenfoque.',
   'stagger-l3': 'Ligera 2, y además: cada centro brilla una sola vez por tanda aunque le lleguen varios rayos, su velo va agrupado con un solo desenfoque, los rayos los mueve el propio navegador y, con más de 8 canales, cada rayo suelta la mitad de chispas.',
   wavesbare: 'Pulsos continuos tal cual (foco en la definición): pulsos de luz que viajan sin parar por cada canal completo. Cada trazo lleva su propio desenfoque.',
-  'wavesbare-l': 'Pulsos continuos con un solo desenfoque por tipo de capa (estela ancha y pulsos) en vez de uno por trazo. Se ve igual.'
+  'cross-l': 'Pulsos en los dos sentidos a la vez: por cada canal viajan dos filas de pulsos, una de ida y otra de vuelta, que se cruzan. Algo más espaciados que en un sentido para no saturar.',
+  'sway-l': 'Una sola fila de pulsos que va y vuelve: avanza hacia un extremo, frena, y regresa, como una marea, sin parar.',
+  'wavesbare-l': 'Lo que hay en staging (foco en la definición): pulsos con un solo desenfoque por tipo de capa (estela ancha y pulsos) en vez de uno por trazo. Se ve igual.'
 };
 const HALODESC = {
   pulse: 'Hoy el halo dorado de los canales electromagnéticos y de los centros que solo se definen juntos respira (sube y baja cada 5,5 s).',
@@ -329,21 +329,35 @@ function runAll(layer, chans) {
 }
 
 // 1c: continuous pulses on every complete channel while the definition is focused.
-function runWaves(layer, chans) {
+function runWaves(layer, chans, how = 'one') {
   for (const c of chans) {
-    const pts = randDir(c.pts);
-    const period = 300;
+    if (how === 'cross') {
+      // Two trains, one each way, sparser so the crossing does not clutter.
+      const pts = c.pts;
+      pulseTrain(layer, pts, 420, 3000, 'normal');
+      pulseTrain(layer, flip(pts), 420, 3000, 'normal');
+    } else if (how === 'sway') {
+      pulseTrain(layer, randDir(c.pts), 300, 2600, 'alternate');
+    } else pulseTrain(layer, randDir(c.pts), 300, 2600, 'normal');
+  }
+}
+function pulseTrain(layer, pts, period, lap, direction) {
+  {
     const layers = [
       [140, 40, '#c8902e', .4, 'url(#flow-haze)'],
       [90, 8, '#e0b25e', .55, 'url(#flow-soft)'],
       [26, 6, '#ffd27a', .85, 'url(#flow-soft)']
     ];
     const offset = Math.random() * period;
+    // A sway travels several periods each way so the swing reads, easing at the ends.
+    const span = direction === 'alternate' ? period * 3 : period;
     for (const [len, w, color, op, f] of layers) {
       const e = line(layer, pts, { stroke: color, 'stroke-width': w, filter: f, opacity: op, 'stroke-dasharray': `${len} ${period - len}` });
       // Heads line up: each piece ends where the head is.
       const start = offset + len;
-      track(e.animate([{ strokeDashoffset: start }, { strokeDashoffset: start - period }], { duration: 2600, iterations: Infinity }));
+      track(e.animate([{ strokeDashoffset: start }, { strokeDashoffset: start - span }], direction === 'alternate'
+        ? { duration: lap * 3, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+        : { duration: lap, iterations: Infinity }));
     }
   }
 }
@@ -362,6 +376,8 @@ function start(mode) {
     if (mode === 'now') runNow(layer, chans);
     if (mode === 'stagger') runAll(layer, chans);
     if (mode === 'wavesbare') runWaves(layer, chans);
+    if (mode === 'cross') runWaves(layer, chans, 'cross');
+    if (mode === 'sway') runWaves(layer, chans, 'sway');
   }
 }
 
@@ -410,7 +426,7 @@ const group = (sel, attr, fn) => document.querySelectorAll(`${sel} button`).forE
 }));
 group('#modes', 'mode', start);
 group('#halo', 'halo', setHalo);
-start('now');
+start('wavesbare-l');
 setHalo('pulse');
 </script>
 </body>
