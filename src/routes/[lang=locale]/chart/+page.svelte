@@ -27,6 +27,8 @@
   import { decodeBirth, hasShareParams } from '$lib/hd/share-link.js';
   import { buildShortChartUrl, decodeShort, parseShortPath } from '$lib/hd/short-link.js';
   import { track } from '$lib/analytics.js';
+  import { buildProfileJson } from '$lib/hd/profile-json.js';
+  import ChartText from '$lib/components/ChartText.svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   // Active language for building URLs — from the route param (SSR-safe).
@@ -138,6 +140,9 @@
       ? buildShortChartUrl($state.snapshot(birthData), location.origin, lang)
       : null
   );
+
+  // The chart as plain text at the page foot (to copy, and for AI readers).
+  const textProfile = $derived(chart && birthData ? buildProfileJson(chart, $state.snapshot(birthData), lang) : null);
 
   // Activations table shows the first 5 bodies by default (Sun/Earth/Moon +
   // both Nodes), so the nodes are visible without expanding.
@@ -1838,6 +1843,10 @@
         </button>
       </div>
     </section>
+
+    {#if textProfile}
+      <ChartText kind="chart" data={textProfile} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
+    {/if}
 
     <footer>
       <div class="foot-line">
