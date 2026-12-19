@@ -67,8 +67,8 @@
     list-style: none;
   }
   @media (max-width: 520px) {
-    /* No room beside the footer links on a phone: its own line, still right. */
-    .text-data { text-align: right; margin-top: 0.6rem; }
+    /* No room beside the footer links on a phone: its own line, centred. */
+    .text-data { text-align: center; margin-top: 0.6rem; }
     summary { position: static; }
     .td-body { text-align: left; }
   }
