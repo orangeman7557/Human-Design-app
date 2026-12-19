@@ -154,7 +154,7 @@
     <button class="close" type="button" onclick={onClose} aria-label={t('composite.cancel')}>✕</button>
   </header>
   <p class="sub">
-    {t('composite.newSubA')}<b class="ta">A</b>{t('composite.newSubMid')}<b class="tb">B</b>{t('composite.newSubEnd')}
+    {t('composite.newSub')}
   </p>
 
   <div class="search-row">
@@ -304,8 +304,6 @@
     font-size: 0.85rem;
     color: var(--text-muted);
   }
-  .ta { color: var(--comp-a); }
-  .tb { color: var(--comp-b); }
   .search-row {
     display: flex;
     gap: 0.4rem;
