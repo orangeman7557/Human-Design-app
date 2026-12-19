@@ -30,7 +30,8 @@
 </script>
 
 <details class="text-data">
-  <summary>{heading} <span class="td-hint">{C.hint}</span></summary>
+  <summary>{heading}</summary>
+  <div class="td-body">
   {#each sections as s}
     {#if s.title}<h3>{s.title}</h3>{/if}
     <dl>
@@ -43,34 +44,38 @@
     <p class="td-json">{C.json} <a href={jsonUrl}>{jsonUrl}</a></p>
   {/if}
   <button type="button" class="td-copy" onclick={copy}>{copied ? `✓ ${C.copied}` : C.copy}</button>
+  </div>
 </details>
 
 <style>
+  /* Deliberately quiet (author, 2026-12-19): just «Chart data» and the
+     arrow, left-aligned at the footer; the panel only shows when opened. */
   .text-data {
-    margin-top: 2.5rem;
+    margin-top: 1rem;
+    text-align: left;
+    font-size: 0.85rem;
+  }
+  summary {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: inherit;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '▸'; }
+  .text-data[open] summary::before { content: '▾'; }
+  summary:hover { color: var(--text-muted); }
+  .td-body {
+    margin-top: 0.6rem;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface);
-    font-size: 0.85rem;
-    text-align: left;
-  }
-  summary {
-    cursor: pointer;
-    padding: 0.85rem 1rem;
     color: var(--text-muted);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    list-style: none;
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    flex-wrap: wrap;
+    padding-top: 0.5rem;
   }
-  summary::-webkit-details-marker { display: none; }
-  summary::before { content: '▸'; color: var(--accent); }
-  .text-data[open] summary::before { content: '▾'; }
-  .td-hint { text-transform: none; letter-spacing: 0; font-size: 0.78rem; color: var(--text-muted); opacity: 0.7; }
   h3 {
     margin: 1rem 1rem 0.5rem;
     font-size: 0.85rem;

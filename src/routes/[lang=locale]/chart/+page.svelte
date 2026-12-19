@@ -1844,10 +1844,6 @@
       </div>
     </section>
 
-    {#if textProfile}
-      <ChartText kind="chart" data={textProfile} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
-    {/if}
-
     <footer>
       <div class="foot-line">
         <ReportBug bind:this={reportBug} version={version} />
@@ -1856,6 +1852,9 @@
         <span aria-hidden="true">·</span>
         <About bind:this={about} version={version} onElement={(kind, key) => openInfoFor(kind, kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
       </div>
+      {#if textProfile}
+        <ChartText kind="chart" data={textProfile} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
+      {/if}
     </footer>
   {/if}
 </main>

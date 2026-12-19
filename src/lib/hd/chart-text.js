@@ -12,9 +12,8 @@
 
 const COPY = {
   es: {
-    summary: 'Datos de la carta en texto',
-    summaryComp: 'Datos de la compuesta en texto',
-    hint: 'para copiar o pasar a una IA',
+    summary: 'Datos de la carta',
+    summaryComp: 'Datos de la compuesta',
     json: 'Los mismos datos en JSON:',
     copy: 'Copiar texto',
     copied: 'Copiado',
@@ -44,9 +43,8 @@ const COPY = {
     none: 'ninguno'
   },
   en: {
-    summary: 'Chart data as text',
-    summaryComp: 'Composite data as text',
-    hint: 'to copy or hand to an AI',
+    summary: 'Chart data',
+    summaryComp: 'Composite data',
     json: 'The same data as JSON:',
     copy: 'Copy text',
     copied: 'Copied',
@@ -199,7 +197,7 @@ export function textBlockHtml(kind, data, jsonUrl) {
     .join('');
   return (
     `<details id="hd-share-fallback" open style="max-width:720px;margin:1.5rem auto;padding:0 1rem;font:14px/1.5 system-ui,sans-serif;color:#e8e8ea">` +
-    `<summary style="cursor:pointer;color:#a0a0a8">${escHtml(kind === 'chart' ? C.summary : C.summaryComp)} · ${C.hint}</summary>` +
+    `<summary style="cursor:pointer;color:#a0a0a8">${escHtml(kind === 'chart' ? C.summary : C.summaryComp)}</summary>` +
     body +
     `<p>${C.json} <a href="${u}" style="color:#d4a657">${escHtml(jsonUrl)}</a></p>` +
     `</details>`
