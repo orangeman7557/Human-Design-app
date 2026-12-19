@@ -319,6 +319,8 @@
       // exact same stored shape as before (and match their saved copies).
       if (unknownTime) birth.timeUnknown = true;
       sessionStorage.setItem('birthData', JSON.stringify(birth));
+      // The chart page saves it on arrival (unless already saved).
+      sessionStorage.setItem('hd:autosave', '1');
       // A chart created from the form (not a shared-link open or a re-opened
       // saved chart). `notime` additionally flags the unknown-time path.
       track('chart');
