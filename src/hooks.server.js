@@ -35,6 +35,7 @@ import { buildProfileJson } from '$lib/hd/profile-json.js';
 import { decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
 import { computeComposite } from '$lib/hd/composite.js';
 import { buildCompositeJson } from '$lib/hd/composite-json.js';
+import { textBlockHtml } from '$lib/hd/chart-text.js';
 import { buildShortChartUrl, buildShortCompositeUrl, decodeShort, parseShortPath } from '$lib/hd/short-link.js';
 
 /** Escape a string for use inside an HTML attribute / text node. */
@@ -110,9 +111,11 @@ function chartMeta(url, lang, copy = OG, name = '') {
 // trying to detect who is asking (header-based detection proved unreliable: a
 // browsing AI goes through infra that rewrites headers, so Sec-Fetch/UA are not
 // dependable). Instead:
-//   - Everyone gets the same HTML, with the full profile embedded as a fallback
-//     block (readable text + JSON). A JS client removes it instantly (inline
-//     script, before paint); a client that can't run JS keeps and reads it.
+//   - Everyone gets the same HTML, with the chart as plain text in a block at
+//     the foot (lib/hd/chart-text.js) and a link to the `.json`. Since
+//     2026-12-19 it is a normal, visible block, not a hidden one: AI readers
+//     dropped the hidden version. The page removes it when it renders its own
+//     copy of the same block.
 //   - As a clean bonus, a client that explicitly asks for JSON only
 //     (`Accept: application/json`, no text/html) gets the raw JSON directly.
 // This means the chart is computed edge-side for every shared-link view, not
@@ -177,94 +180,6 @@ function jsonResponse(profile) {
       'x-robots-tag': NOINDEX
     }
   });
-}
-
-/** Escape text for safe embedding inside a <pre> / HTML text node. Escaping `<`
- *  also neutralises any `</script>` inside the JSON. */
-function escHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-}
-
-// Fallback copy per language (the individual block used to be Spanish only).
-const FB = {
-  es: {
-    chartH1: 'Carta de Diseño Humano',
-    compH1: 'Carta compuesta de Diseño Humano',
-    strategy: 'Estrategia', authority: 'Autoridad', profile: 'Perfil', definition: 'Definición', birth: 'Nacimiento',
-    together: 'Juntas', theme: 'tema', channels: 'canales',
-    fullChart: 'Perfil completo calculado (JSON):',
-    fullComp: 'Compuesta completa calculada (JSON):',
-    jsonAt: 'Los mismos datos, solo en JSON:'
-  },
-  en: {
-    chartH1: 'Human Design Chart',
-    compH1: 'Human Design Composite Chart',
-    strategy: 'Strategy', authority: 'Authority', profile: 'Profile', definition: 'Definition', birth: 'Birth',
-    together: 'Together', theme: 'theme', channels: 'channels',
-    fullChart: 'Full computed profile (JSON):',
-    fullComp: 'Full computed composite (JSON):',
-    jsonAt: 'The same data, JSON only:'
-  }
-};
-
-const fbCopy = (lang) => FB[lang] ?? FB.en;
-
-/** The `.json` address line, as a plain link an AI can follow. */
-function jsonLine(F, jsonUrl) {
-  const u = escHtml(jsonUrl).replace(/"/g, '&quot;');
-  return `<p>${F.jsonAt} <a href="${u}">${escHtml(jsonUrl)}</a></p>`;
-}
-
-// JS clients don't remove the block any more (author, 2026-12-17): tools that
-// run the page's JavaScript before reading it (Firecrawl and the like) were
-// left with no data. It is hidden from sight and made inert instead — out of
-// the accessibility tree and the tab order — but stays in the DOM as text.
-const REMOVE_FALLBACK =
-  `<script>(function(){var e=document.getElementById('hd-share-fallback');if(e){e.inert=true;e.setAttribute('aria-hidden','true');e.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';}})();<\/script>`;
-
-/** The body fallback block: a human-readable summary + the full JSON, plus an
- *  inline script that hides it (but keeps it in the DOM) for JS clients. */
-function fallbackBlock({ profile, jsonUrl }) {
-  const F = fbCopy(profile.language);
-  const b = profile.birth || {};
-  const name = b.name ? `${b.name} — ` : '';
-  const summary =
-    `${escHtml(name)}${escHtml(profile.typeLabel)}. ` +
-    `${F.strategy}: ${escHtml(profile.strategyLabel)}. ${F.authority}: ${escHtml(profile.authorityLabel)}. ` +
-    `${F.profile}: ${escHtml(profile.profile)}. ${F.definition}: ${escHtml(profile.definitionLabel)}. ` +
-    `${F.birth}: ${escHtml(b.date ?? '')} ${escHtml(b.time ?? '')} · ${escHtml(b.place ?? '')}.`;
-  const json = escHtml(JSON.stringify(profile));
-  return (
-    `<div id="hd-share-fallback">` +
-    `<h1>${F.chartH1}</h1>` +
-    `<p>${summary}</p>` +
-    jsonLine(F, jsonUrl) +
-    `<p>${F.fullChart}</p>` +
-    `<pre>${json}</pre>` +
-    `</div>` +
-    REMOVE_FALLBACK
-  );
-}
-
-/** Composite version of the fallback block: one line per person, one for the
- *  pair, then the full JSON. Hidden for JS clients, like the other. */
-function compositeFallbackBlock({ profile: k, jsonUrl }) {
-  const F = fbCopy(k.language);
-  const who = (p) =>
-    `${escHtml(p.birth?.name ?? '')}: ${escHtml(p.typeLabel)}, ${escHtml(p.authorityLabel)}, ${escHtml(p.profile)}, ${escHtml(p.definitionLabel)}.`;
-  const t = k.together;
-  const pair = `${F.together}: ${escHtml(t.typeLabel)}, ${escHtml(t.definitionLabel)}, ${F.theme} ${escHtml(t.theme)}, ${t.channels.length} ${F.channels}.`;
-  const json = escHtml(JSON.stringify(k));
-  return (
-    `<div id="hd-share-fallback">` +
-    `<h1>${F.compH1}</h1>` +
-    `<p>${who(k.people.a)}<br>${who(k.people.b)}<br>${pair}</p>` +
-    jsonLine(F, jsonUrl) +
-    `<p>${F.fullComp}</p>` +
-    `<pre>${json}</pre>` +
-    `</div>` +
-    REMOVE_FALLBACK
-  );
 }
 
 // ── Security headers (audit aug 2026) ───────────────────────────────────────
@@ -400,7 +315,7 @@ async function handleRequest({ event, resolve }) {
     const meta = isChart
       ? chartMeta(url, lang, OG, (data?.profile.birth?.name ?? url.searchParams.get('n') ?? '').trim())
       : chartMeta(url, lang, OG_COMPOSITE, (data?.profile.name ?? '').trim());
-    const fallback = data ? (isChart ? fallbackBlock(data) : compositeFallbackBlock(data)) : '';
+    const fallback = data ? textBlockHtml(isChart ? 'chart' : 'composite', data.profile, data.jsonUrl) : '';
     const page = await resolve(event, {
       transformPageChunk: ({ html }) =>
         setHtmlLang(html.replace('<!--%og%-->', meta).replace('<!--%fallback%-->', fallback), lang)

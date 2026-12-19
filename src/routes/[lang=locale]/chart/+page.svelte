@@ -27,6 +27,8 @@
   import { decodeBirth, hasShareParams } from '$lib/hd/share-link.js';
   import { buildShortChartUrl, decodeShort, parseShortPath } from '$lib/hd/short-link.js';
   import { track } from '$lib/analytics.js';
+  import { buildProfileJson } from '$lib/hd/profile-json.js';
+  import ChartText from '$lib/components/ChartText.svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   // Active language for building URLs — from the route param (SSR-safe).
@@ -138,6 +140,9 @@
       ? buildShortChartUrl($state.snapshot(birthData), location.origin, lang)
       : null
   );
+
+  // The chart as plain text at the page foot (to copy, and for AI readers).
+  const textProfile = $derived(chart && birthData ? buildProfileJson(chart, $state.snapshot(birthData), lang) : null);
 
   // Activations table shows the first 5 bodies by default (Sun/Earth/Moon +
   // both Nodes), so the nodes are visible without expanding.
@@ -1847,6 +1852,9 @@
         <span aria-hidden="true">·</span>
         <About bind:this={about} version={version} onElement={(kind, key) => openInfoFor(kind, kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
       </div>
+      {#if textProfile}
+        <ChartText kind="chart" data={textProfile} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
+      {/if}
     </footer>
   {/if}
 </main>
@@ -2681,6 +2689,8 @@
 
   footer {
     margin-top: 4rem;
+    /* Anchors the «Chart data» toggle (ChartText) on the footer line. */
+    position: relative;
     text-align: center;
     font-size: 0.8rem;
     /* Dim via colour, not opacity: opacity<1 makes the footer a stacking
