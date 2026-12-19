@@ -18,6 +18,8 @@
   import { computeComposite, compositeTitle } from '$lib/hd/composite.js';
   import CompositeNames from '$lib/components/CompositeNames.svelte';
   import { decodeComposite, hasCompositeParams } from '$lib/hd/composite-link.js';
+  import { buildCompositeJson } from '$lib/hd/composite-json.js';
+  import ChartText from '$lib/components/ChartText.svelte';
   import { buildShortCompositeUrl, decodeShort, parseShortPath } from '$lib/hd/short-link.js';
   import { CENTERS, PLANETS, CENTER_BY_GATE, CHANNELS } from '$lib/hd/constants.js';
   import {
@@ -100,6 +102,8 @@
   const ctx = $derived(comp ? { k: comp, A: chartA, B: chartB, na, nb } : null);
   // The composite's own link, appended to "with this chart" prompts so the AI
   // can read the full computed data (piece 8).
+  // The composite as plain text at the page foot (to copy, and for AI readers).
+  const textData = $derived(record && chartA && chartB && comp ? buildCompositeJson($state.snapshot(record), chartA, chartB, comp, lang) : null);
   const shareUrl = $derived(record && typeof location !== 'undefined' ? buildShortCompositeUrl($state.snapshot(record), location.origin, lang) : null);
 
   onMount(async () => {
@@ -899,6 +903,10 @@
       {@render actTable('a')}
       {@render actTable('b')}
     </div>
+
+    {#if textData}
+      <ChartText kind="composite" data={textData} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
+    {/if}
   {/if}
 
   <footer>
