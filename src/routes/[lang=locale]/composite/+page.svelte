@@ -903,10 +903,6 @@
       {@render actTable('a')}
       {@render actTable('b')}
     </div>
-
-    {#if textData}
-      <ChartText kind="composite" data={textData} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
-    {/if}
   {/if}
 
   <footer>
@@ -917,6 +913,9 @@
       <span aria-hidden="true">·</span>
       <About bind:this={about} {version} onElement={(kind, key) => openInfo(kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
     </div>
+    {#if textData}
+      <ChartText kind="composite" data={textData} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
+    {/if}
   </footer>
 </main>
 
