@@ -1,6 +1,7 @@
 <!-- "New composite chart" modal (Fase 8, 2026-12-09). Pick two saved charts: -->
 <!-- the first tap is A (blue), the second B (green), tapping again unpicks, ⇄ -->
-<!-- swaps. The title is always «A + B» (2026-12-16), so there is no name field. -->
+<!-- swaps. The title is always «A + B» (2026-12-16); each slot holds the name -->
+<!-- that person will carry in it, editable right there (2026-12-19). -->
 <!-- Saving copies both births into the composite record (spec, decision 6). -->
 <!-- routeT because the trigger lives on the prerendered home. -->
 <script>
@@ -8,6 +9,7 @@
   import { routeT } from '$lib/i18n/route-t.svelte.js';
   import { focusTrap } from './focus-trap.js';
   import { scrollLock } from './scroll-lock.js';
+  import PencilIcon from './PencilIcon.svelte';
   import { dialog } from './dialog.svelte.js';
   import { computeChart } from '$lib/hd/chart.js';
   import { computeComposite, splitName } from '$lib/hd/composite.js';
@@ -30,6 +32,11 @@
   /** @type {number | null} */
   let bId = $state(null);
   let search = $state('');
+  // The name each person carries into the composite: the chart's first name
+  // when picked, then whatever is typed in its slot.
+  let nameA = $state('');
+  let nameB = $state('');
+  const firstOf = (c) => splitName(c.name).first.replace(/[,;.:]+$/, '');
   let busy = $state(false);
 
   const byId = (id) => charts.find((c) => c.id === id) ?? null;
@@ -60,27 +67,31 @@
   });
 
   // Each person goes into the composite by first name only (2026-12-10: the
-  // surname adds nothing): the first word of the chart's name, editable later
+  // surname adds nothing): the first word of the chart's name, editable in its slot here or later
   // from the composite's pencil.
   function pick(c) {
     if (aId === c.id) aId = null;
     else if (bId === c.id) bId = null;
     else if (aId === null) {
       aId = c.id;
+      nameA = firstOf(c);
       // A search that found A is done: clear it so B can be looked up next.
       search = '';
     }
-    else if (bId === null) bId = c.id;
-    else bId = c.id; // both taken: the new pick replaces B
+    else {
+      bId = c.id; // with both taken, the new pick replaces B
+      nameB = firstOf(c);
+    }
   }
 
   function swap() {
     [aId, bId] = [bId, aId];
+    [nameA, nameB] = [nameB, nameA];
   }
 
   // The charts come from the home's reactive list: IndexedDB can't clone
   // Svelte's state proxies, so the birth is copied out as plain data first.
-  const person = (c, type) => ({ first: splitName(c.name).first, last: '', type, birth: $state.snapshot(c.birth) });
+  const person = (c, name, type) => ({ first: name.trim() || firstOf(c), last: '', type, birth: $state.snapshot(c.birth) });
 
   async function create() {
     if (!a || !b || busy) return;
@@ -89,7 +100,7 @@
       const dup = await findComposite(a.birth, b.birth);
       if (dup) {
         const ok = await dialog.confirm({
-          message: t('composite.duplicate', { a: splitName(a.name).first, b: splitName(b.name).first }),
+          message: t('composite.duplicate', { a: nameA.trim() || firstOf(a), b: nameB.trim() || firstOf(b) }),
           confirmLabel: t('composite.duplicateConfirm')
         });
         if (!ok) return;
@@ -97,8 +108,8 @@
       const [ca, cb] = await Promise.all([computeChart(a.birth), computeChart(b.birth)]);
       const k = computeComposite(ca, cb);
       const id = await saveComposite({
-        a: person(a, ca.type),
-        b: person(b, cb.type),
+        a: person(a, nameA, ca.type),
+        b: person(b, nameB, cb.type),
         type: k.type,
         theme: k.theme,
         definition: k.definition,
@@ -203,9 +214,25 @@
   {/if}
 
   <div class="slots">
-    <span class="slot sa" class:empty={!a}><b>A</b> <span>{a?.name ?? ''}</span></span>
+    {#snippet slot(k)}
+      {@const c = k === 'a' ? a : b}
+      {#if c}
+        <label class="slot s{k}">
+          <b>{k.toUpperCase()}</b>
+          {#if k === 'a'}
+            <input type="text" bind:value={nameA} placeholder={firstOf(c)} maxlength="40" aria-label={t('composite.nameOf', { slot: 'A' })} />
+          {:else}
+            <input type="text" bind:value={nameB} placeholder={firstOf(c)} maxlength="40" aria-label={t('composite.nameOf', { slot: 'B' })} />
+          {/if}
+          <span class="edit"><PencilIcon size={12} /></span>
+        </label>
+      {:else}
+        <span class="slot s{k} empty"><b>{k.toUpperCase()}</b></span>
+      {/if}
+    {/snippet}
+    {@render slot('a')}
     <button type="button" class="swap" onclick={swap} disabled={!a && !b} aria-label={t('composite.swap')}>⇄</button>
-    <span class="slot sb" class:empty={!b}><b>B</b> <span>{b?.name ?? ''}</span></span>
+    {@render slot('b')}
   </div>
 
   <ul>
@@ -422,10 +449,24 @@
     overflow: hidden;
     white-space: nowrap;
   }
-  .slot span {
-    overflow: hidden;
+  .slot input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: inherit;
+    font: inherit;
+    padding: 0;
     text-overflow: ellipsis;
   }
+  .slot .edit {
+    flex: none;
+    opacity: 0.6;
+  }
+  label.slot { cursor: text; }
+  label.slot:focus-within { box-shadow: 0 0 0 1px currentColor; }
+  label.slot:focus-within .edit { opacity: 0; }
   .sa { border: 1px solid var(--comp-a); color: var(--comp-a); background: var(--comp-a-soft); }
   .sb { border: 1px solid var(--comp-b); color: var(--comp-b); background: var(--comp-b-soft); }
   .slot.empty { border-style: dashed; background: none; opacity: 0.6; }
