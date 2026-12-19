@@ -2689,6 +2689,8 @@
 
   footer {
     margin-top: 4rem;
+    /* Anchors the «Chart data» toggle (ChartText) on the footer line. */
+    position: relative;
     text-align: center;
     font-size: 0.8rem;
     /* Dim via colour, not opacity: opacity<1 makes the footer a stacking

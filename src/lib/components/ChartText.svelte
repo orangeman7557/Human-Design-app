@@ -49,26 +49,35 @@
 
 <style>
   /* Deliberately quiet (author, 2026-12-19): just «Chart data» and the
-     arrow, left-aligned at the footer; the panel only shows when opened. */
+     arrow, right-aligned on the footer's own line (the footer is
+     position: relative); the panel only shows when opened, below it. */
   .text-data {
-    margin-top: 1rem;
     text-align: left;
-    font-size: 0.85rem;
   }
   summary {
+    position: absolute;
+    top: 0;
+    right: 0;
     display: inline-flex;
     align-items: baseline;
     gap: 0.35rem;
     cursor: pointer;
-    font-size: 0.75rem;
+    font-size: inherit;
     color: inherit;
     list-style: none;
+  }
+  @media (max-width: 520px) {
+    /* No room beside the footer links on a phone: its own line, still right. */
+    .text-data { text-align: right; margin-top: 0.6rem; }
+    summary { position: static; }
+    .td-body { text-align: left; }
   }
   summary::-webkit-details-marker { display: none; }
   summary::before { content: '▸'; }
   .text-data[open] summary::before { content: '▾'; }
   summary:hover { color: var(--text-muted); }
   .td-body {
+    font-size: 0.85rem;
     margin-top: 0.6rem;
     border: 1px solid var(--border);
     border-radius: 10px;

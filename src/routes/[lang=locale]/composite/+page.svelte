@@ -1761,6 +1761,8 @@
 
   footer {
     margin-top: 2rem;
+    /* Anchors the «Chart data» toggle (ChartText) on the footer line. */
+    position: relative;
     text-align: center;
     font-size: 0.75rem;
     color: #6f6f76;
