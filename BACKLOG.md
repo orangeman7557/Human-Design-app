@@ -44,8 +44,8 @@ Los punteros «Histórico: …» indican fichero `docs/archivo/BACKLOG-hasta-202
 
 1. *(Hecha el 2026-12-18 en staging, pendiente de validación: «Pulsos · cruzados» del mockup, en los dos sentidos.)* **Corriente continua al destacar la definición:** cuando el foco está en la definición, los canales completos muestran una corriente continua en movimiento (el efecto del rayo, pero sostenido).
 2. **Volver a la home a la altura de las cartas guardadas:** al regresar desde una carta, la página se sitúa en la lista de cartas guardadas, no arriba.
-3. **Guardado automático de la carta individual:** al rellenar el formulario la carta se guarda sola. Sale del menu ☰ «Guardar carta» y «Renombrar»; se renombra con el lápiz del título o en la chip de la lista de guardadas.
-4. **Compuesta: editar los nombres en el modal de crear:** tras elegir A y B, poder editar ahí los nombres que se van a usar.
+3. *(Hecha el 2026-12-19, pendiente de validación: se guarda al calcular desde el formulario; si ya hay una carta con la misma fecha, hora y lugar se abre esa con su nombre, sin duplicar. Sin «Deshacer». Los enlaces compartidos no se guardan solos: se guardan con el lápiz del título.)* **Guardado automático de la carta individual:** al rellenar el formulario la carta se guarda sola. Sale del menu ☰ «Guardar carta» y «Renombrar»; se renombra con el lápiz del título o en la chip de la lista de guardadas.
+4. *(Hecha el 2026-12-19, pendiente de validación: cada casilla A/B es un campo con el nombre de pila, editable; ⇄ intercambia también los nombres.)* **Compuesta: editar los nombres en el modal de crear:** tras elegir A y B, poder editar ahí los nombres que se van a usar.
 5. *(Hecha el 2026-12-18 en staging, pendiente de validación; los centros que solo se definen juntos siguen respirando.)* **Halo fijo en los canales electromagnéticos:** el halo dorado deja de parpadear.
 6. *(Hecha el 2026-12-18 en staging, pendiente de validación: «Tandas · ligera 3» del mockup, escalonadas.)* **Prueba: todos los rayos a la vez cada ~10 s** en vez de uno aleatorio. Es una prueba; probablemente en compuestas con muchos canales quede excesivo.
 

@@ -923,9 +923,19 @@
     }
   }
 
-  // The pencil next to the name (2026-12-09): an unsaved chart is saved under
-  // the new name (the save dialog already asks for one); a saved one is renamed
-  // in the list too.
+  async function autoSave() {
+    if (!birthData || saved) return;
+    const finalName = birthData.name?.trim() || birthData.placeLabel || tr('chart.noName');
+    savedId = await saveChart(finalName, $state.snapshot({ ...birthData, name: finalName }), chart?.type);
+    saved = true;
+    setChartName(finalName);
+    showFlash('saved');
+  }
+
+  // The pencil next to the name (2026-12-09): the one place to rename a chart
+  // here since auto-save took Save/Rename out of the menu (2026-12-19). A saved
+  // chart is renamed in the list too; an unsaved one (a shared link) is saved
+  // under the name given.
   function setChartName(name) {
     if (!birthData) return;
     birthData = { ...birthData, name };
@@ -953,7 +963,7 @@
     }
   }
 
-  // Chart actions menu (nov 2026): report, share link, save, download image
+  // Chart actions menu (nov 2026): report, share link, download image
   // and install live behind one button at the top right, replacing the row
   // of header buttons (and the footer "install" link) that had to shed labels
   // to fit a phone.
@@ -1099,11 +1109,20 @@
       // If this chart is already in the saved list, open it marked as saved
       // (the save button shows "Guardada", disabled) instead of inviting a
       // duplicate save.
+      // Auto-save (2026-12-19): a chart just calculated from the form goes
+      // straight into the saved list. The only rule is no duplicates: when the
+      // same birth data is already saved, that chart (and its name) opens
+      // instead. Shared links and other entry points are never auto-saved.
+      const autosave = sessionStorage.getItem('hd:autosave') === '1';
+      sessionStorage.removeItem('hd:autosave');
       try {
         const row = await findSavedChart(birth);
         if (row) {
           saved = true;
           savedId = row.id ?? null;
+          if (autosave && row.name && row.name !== birthData.name) setChartName(row.name);
+        } else if (autosave) {
+          await autoSave();
         }
       } catch {
         // DB unavailable (private mode): just leave it as unsaved.
@@ -1256,15 +1275,6 @@
                 <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
               </svg>
               <span class="mi-lbl">{tr('chart.shareLink')}</span>
-            </button>
-            <button class="mi" role="menuitem" type="button" onclick={() => menuAction(renameOrSave)}>
-              {#if saved}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
-                <span class="mi-lbl">{tr('chart.renameChart')}</span>
-              {:else}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
-                <span class="mi-lbl">{tr('chart.save')}</span>
-              {/if}
             </button>
             <button class="mi" role="menuitem" type="button" onclick={() => menuAction(download)} disabled={sharing}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
