@@ -416,8 +416,8 @@ export default {
     ],
     loveOne: 'love received',
     loveMany: 'loves received',
-    senderOne: 'dear human',
-    senderMany: 'dear humans',
+    senderOne: 'loving human',
+    senderMany: 'loving humans',
     fromWord: ' from '
   },
 

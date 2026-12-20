@@ -67,9 +67,11 @@
     list-style: none;
   }
   @media (max-width: 520px) {
-    /* No room beside the footer links on a phone: its own line, centred. */
-    .text-data { text-align: center; margin-top: 0.6rem; }
-    summary { position: static; }
+    /* No room beside the footer links on a phone: its own line, centred.
+       Its own padded touch area, painted above the links' invisible ones so a
+       tap on it never lands on «privacy» or «about» (2026-12-20). */
+    .text-data { text-align: center; margin-top: 0.5rem; }
+    summary { position: relative; z-index: 1; padding: 0.55rem 1rem; }
     .td-body { text-align: left; }
   }
   summary::-webkit-details-marker { display: none; }
