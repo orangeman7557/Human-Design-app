@@ -1775,6 +1775,12 @@
   .foot-link {
     color: inherit;
   }
+  /* On a phone «Chart data» (ChartText) sits just below the footer links, so
+     their touch areas stop short instead of taking the space below (UX-3
+     assumed nothing was there). */
+  @media (max-width: 520px) {
+    footer :global(.link::after) { bottom: -6px; }
+  }
 
   /* PNG export, as on the individual chart: the site name on top and the
      title centred. The chrome is hidden in the live DOM too, so the clone

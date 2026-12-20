@@ -437,8 +437,8 @@ export default {
     ],
     loveOne: 'amor recibido',
     loveMany: 'amores recibidos',
-    senderOne: 'querido humano',
-    senderMany: 'queridos humanos',
+    senderOne: 'amable humano',
+    senderMany: 'amables humanos',
     fromWord: ' de '
   },
 
