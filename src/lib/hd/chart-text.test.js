@@ -46,10 +46,10 @@ describe('chart as text', () => {
     expect(html).not.toContain('<b>');
     expect(html).toMatch(/>Perfil: <\/dt><dd[^>]*>1\/3</);
     expect(html).not.toMatch(/aria-hidden|clip-path|display:\s*none|<details|<footer/);
-    expect(html).toMatch(/^<main .*<h1[^>]*>Datos de la carta<\/h1><p[^>]*>Datos ya calculados, no recalcular\.<\/p>/);
+    expect(html).toMatch(/^<main .*<h1[^>]*>Datos de la carta<\/h1><p[^>]*>Datos ya calculados, no es necesario recalcular\.<\/p>/);
     expect(html).toContain('href="https://hdchart.app/es/i/x.json"');
     const txt = sectionsToText('Datos', chartTextSections(p), 'u.json', 'es');
-    expect(txt.startsWith('Datos\nDatos ya calculados, no recalcular.')).toBe(true);
+    expect(txt.startsWith('Datos\nDatos ya calculados, no es necesario recalcular.')).toBe(true);
     expect(txt).toContain('Tipo: Manifestador');
     expect(txt.endsWith('Los mismos datos en JSON: u.json')).toBe(true);
   });

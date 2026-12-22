@@ -47,7 +47,7 @@ Sale de la revisión global del 2026-11-13 (seis frentes: código, rigor de Dise
 
 **Rigor HD**
 - [x] **HD-D** · S · Detalle de la definición: qué centros forman cada grupo y qué puertas cerrarían la partición. (panel reordenado: grupos como «Grupo 1:» + chips, explicación del puente, «Puertas puente» en gris, frase de cierre «no es una carencia» —nueva también en triple y cuádruple— y las cinco definiciones; en escritorio el texto «Definición split» abre el panel) — hecho 2026-12-09, validado por el autor (1.5.8)
-- [ ] **HD-3** · S–M · Aviso de «sensible a la hora»: recalcular a ±5 min y marcar lo que cambia (22,6 % de las cartas cambia alguna puerta o línea).
+- [ ] **HD-3** · S–M · Aviso de «sensible a la hora»: recalcular a ±5 min y marcar lo que cambia (22,6 % de las cartas cambia alguna puerta o línea). — 2026-12-22: el cálculo a ±1 h ya existe (`lib/hd/time-shift.js`) y sale en «Datos de la carta» y en el JSON; falta decidir si se avisa a la vista en la carta.
 - [ ] **HD-4** ✔ · S · Horas ambiguas o inexistentes por cambio de hora: preguntar en vez de elegir en silencio.
 - [ ] **HD-6** · S · Sustituir `tz-lookup` (2020) por una versión mantenida + test de ciudades fronterizas.
 - [ ] **HD-5** · S · Limitar o avisar el rango de años del formulario (hoy 0001–9999).
