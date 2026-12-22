@@ -295,6 +295,7 @@ export default {
     noneM: 'None',
     noneF: 'None',
     showMore: 'Show More',
+    showDeep: 'Profile, Signals, Cross',
     showLess: 'Show Less',
     colPersonality: 'Pers.',
     colDesign: 'Design',

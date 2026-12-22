@@ -99,6 +99,22 @@ export async function computeChart(birth) {
     design[planet] = { ...dGate, longitude: dLong, planet, side: 'design' };
   }
 
+  return {
+    meta: { birth, personalityJd, designJd },
+    personality,
+    design,
+    ...deriveChart(personality, design)
+  };
+}
+
+/**
+ * Everything the chart says beyond the raw positions, from the 26 activations.
+ * Pure and synchronous: the ±1 h scan (time-shift.js) runs it without redoing
+ * the astronomy.
+ * @param {Record<string, { gate: number, line: number }>} personality
+ * @param {Record<string, { gate: number, line: number }>} design
+ */
+export function deriveChart(personality, design) {
   // 7. Conjunto de puertas activas (unión de las 26 activaciones, sin duplicados).
   const gateSet = new Set();
   for (const a of Object.values(personality)) gateSet.add(a.gate);
@@ -134,9 +150,6 @@ export async function computeChart(birth) {
   const cross = computeCross(personality, design, profile);
 
   return {
-    meta: { birth, personalityJd, designJd },
-    personality,
-    design,
     activeGates,
     definedCenters,
     activeChannels,

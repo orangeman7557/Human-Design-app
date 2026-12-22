@@ -57,6 +57,7 @@
   afterNavigate(({ type, from, to }) => {
     if (type === 'enter' || !from || !to || from.url.href === to.url.href) return;
     document.getElementById('hd-share-fallback')?.remove();
+    document.getElementById('hd-json-alt')?.remove();
   });
 </script>
 

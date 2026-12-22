@@ -9,6 +9,7 @@
 // has context either way.
 
 import { CENTERS } from './constants.js';
+import { computeTimeShift, SHIFT_MINUTES } from './time-shift.js';
 import {
   definitionGroups,
   definitionBridges,
@@ -59,6 +60,46 @@ export function definitionParts(chart, lang) {
           }))
         }
       : {})
+  };
+}
+
+/** What would change if the birth time were up to an hour off, with labels. */
+function timeShiftPart(chart, birth, lang) {
+  const events = computeTimeShift(birth, chart);
+  if (!events) return {};
+  const L = getDisplayLabels(lang);
+  const channel = ([a, b]) => ({ gates: [a, b], name: getChannelName(a, b, lang) });
+  const center = (c) => ({ center: c, label: L.center?.[c] ?? c });
+  const shape = {
+    channelsGained: (xs) => xs.map(channel),
+    channelsLost: (xs) => xs.map(channel),
+    centersDefined: (xs) => xs.map(center),
+    centersOpened: (xs) => xs.map(center),
+    cross: ({ from, to }) => ({
+      from: { ...from, name: getCrossName(from, lang) },
+      to: { ...to, name: getCrossName(to, lang) }
+    })
+  };
+  for (const f of ['type', 'strategy', 'authority', 'definition']) {
+    shape[f] = ({ from, to }) => ({
+      from,
+      to,
+      fromLabel: L[f]?.[from] ?? from,
+      toLabel: L[f]?.[to] ?? to
+    });
+  }
+  return {
+    timeShift: {
+      windowMinutes: SHIFT_MINUTES,
+      // Each step says what changes from that minute on, moving away from the
+      // given time, on top of the steps nearer to it.
+      cumulative: true,
+      changes: events.map(({ time, minutes, changes }) => ({
+        time,
+        minutes,
+        ...Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, shape[k] ? shape[k](v) : v]))
+      }))
+    }
   };
 }
 
@@ -118,6 +159,7 @@ export function buildProfileJson(chart, birth, lang = getLocale()) {
     activations: {
       personality: sideActivations(chart.personality),
       design: sideActivations(chart.design)
-    }
+    },
+    ...timeShiftPart(chart, birth, lang)
   };
 }

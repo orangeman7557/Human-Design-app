@@ -600,7 +600,7 @@
           backgroundColor: '#0b0b0d',
           pixelRatio: 2,
           style: { margin: '0' },
-          filter: (n) => !(n.classList?.contains('back') || n.classList?.contains('menu-wrap') || n.classList?.contains('pencil') || n.classList?.contains('bolts') || n.tagName === 'FOOTER')
+          filter: (n) => !(n.classList?.contains('back') || n.classList?.contains('menu-wrap') || n.classList?.contains('pencil') || n.classList?.contains('bolts') || n.classList?.contains('foot-wrap'))
         }),
         new Promise((_, rej) => setTimeout(() => rej(new Error(tr('chart.errImageTimeout'))), 30000))
       ]);
@@ -905,18 +905,22 @@
     </div>
   {/if}
 
-  <footer>
-    <div class="foot-line">
-      <ReportBug bind:this={reportBug} {version} />
-      <span aria-hidden="true">·</span>
-      <a class="foot-link" href={`/${lang}/privacy`}>{tr('footer.privacy')}</a>
-      <span aria-hidden="true">·</span>
-      <About bind:this={about} {version} onElement={(kind, key) => openInfo(kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
-    </div>
+  <!-- «Chart data» stays outside <footer>: tools that reduce a page to its main
+       content drop the footer. The wrapper keeps it on the footer's line. -->
+  <div class="foot-wrap">
+    <footer>
+      <div class="foot-line">
+        <ReportBug bind:this={reportBug} {version} />
+        <span aria-hidden="true">·</span>
+        <a class="foot-link" href={`/${lang}/privacy`}>{tr('footer.privacy')}</a>
+        <span aria-hidden="true">·</span>
+        <About bind:this={about} {version} onElement={(kind, key) => openInfo(kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
+      </div>
+    </footer>
     {#if textData}
       <ChartText kind="composite" data={textData} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
     {/if}
-  </footer>
+  </div>
 </main>
 
 {#if namesOpen && record}
@@ -1759,7 +1763,7 @@
     cursor: pointer;
   }
 
-  footer {
+  .foot-wrap {
     margin-top: 2rem;
     /* Anchors the «Chart data» toggle (ChartText) on the footer line. */
     position: relative;

@@ -728,7 +728,7 @@
       const graphBottom = graphEl.getBoundingClientRect().bottom;
       contentH = graphBottom - mainTop - parseFloat(cs.paddingTop);
     } else {
-      const footer = captureEl.querySelector('footer');
+      const footer = captureEl.querySelector('.foot-wrap');
       const fcs = footer ? getComputedStyle(footer) : null;
       const footerH = footer
         ? footer.offsetHeight + parseFloat(fcs.marginTop) + parseFloat(fcs.marginBottom)
@@ -757,7 +757,7 @@
           node.classList?.contains('menu-wrap') ||
           node.classList?.contains('pencil') ||
           node.classList?.contains('bolts') ||
-          node.tagName === 'FOOTER'
+          node.classList?.contains('foot-wrap')
         )
           return false;
         if (summaryOnly && (node.classList?.contains('cols') || node.classList?.contains('activations')))
@@ -1576,11 +1576,11 @@
           </div>
         {/if}
         {/if}
-        <!-- UX-5: signals, profile and cross behind "Mostrar más", like the
-             activations (author, 2026-12-17). -->
+        <!-- UX-5: signals, profile and cross behind their own toggle, which
+             names them (author, 2026-12-22). -->
         {#if !exportMode}
           <button type="button" class="show-more deep-more" aria-expanded={deepOpen} onclick={() => toggleFold('deep')}>
-            {deepOpen ? tr('chart.showLess') + ' ▴' : tr('chart.showMore') + ' ▾'}
+            {deepOpen ? tr('chart.showLess') + ' ▴' : tr('chart.showDeep') + ' ▾'}
           </button>
         {/if}
       </div>
@@ -1844,18 +1844,22 @@
       </div>
     </section>
 
-    <footer>
-      <div class="foot-line">
-        <ReportBug bind:this={reportBug} version={version} />
-        <span aria-hidden="true">·</span>
-        <a class="foot-link" href={`/${lang}/privacy`}>{tr('footer.privacy')}</a>
-        <span aria-hidden="true">·</span>
-        <About bind:this={about} version={version} onElement={(kind, key) => openInfoFor(kind, kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
-      </div>
+    <!-- «Chart data» stays outside <footer>: tools that reduce a page to its main
+         content drop the footer. The wrapper keeps it on the footer's line. -->
+    <div class="foot-wrap">
+      <footer>
+        <div class="foot-line">
+          <ReportBug bind:this={reportBug} version={version} />
+          <span aria-hidden="true">·</span>
+          <a class="foot-link" href={`/${lang}/privacy`}>{tr('footer.privacy')}</a>
+          <span aria-hidden="true">·</span>
+          <About bind:this={about} version={version} onElement={(kind, key) => openInfoFor(kind, kind, key)} onMessage={() => reportBug?.openWith('sugerencia')} />
+        </div>
+      </footer>
       {#if textProfile}
         <ChartText kind="chart" data={textProfile} jsonUrl={shareUrl ? `${shareUrl}.json` : null} {lang} />
       {/if}
-    </footer>
+    </div>
   {/if}
 </main>
 
@@ -2447,12 +2451,15 @@
     z-index: 40;
   }
 
-  /* ── UX-5: "Mostrar más" for signals, profile and cross ───────────── */
+  /* ── UX-5: the toggle for signals, profile and cross ───────────── */
   /* -0.45rem cancels the button's own top padding, so its text sits the
      same distance below the card above as the cards keep between them. */
-  .deep-more {
+  .show-more.deep-more {
     align-self: flex-end;
     margin-top: -0.45rem;
+    /* One line in the narrow desktop column, arrow included. */
+    padding-left: 0;
+    white-space: nowrap;
   }
   @media (max-width: 679px) {
     .deep-more {
@@ -2687,7 +2694,7 @@
     margin-top: 0.2rem;
   }
 
-  footer {
+  .foot-wrap {
     margin-top: 4rem;
     /* Anchors the «Chart data» toggle (ChartText) on the footer line. */
     position: relative;
