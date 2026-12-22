@@ -14,6 +14,7 @@ const COPY = {
   es: {
     summary: 'Datos de la carta',
     summaryComp: 'Datos de la compuesta',
+    computed: 'Datos ya calculados, no recalcular.',
     json: 'Los mismos datos en JSON:',
     copy: 'Copiar texto',
     copied: 'Copiado',
@@ -40,11 +41,21 @@ const COPY = {
     centers: 'Centros',
     hanging: 'Puertas colgantes',
     both: 'las dos',
-    none: 'ninguno'
+    none: 'ninguno',
+    shift: 'Si la hora varía ±1 h (cambios acumulados)',
+    noShift: 'sin cambios',
+    crossShort: 'cruz',
+    centersDefined: ['se define centro', 'se definen centros'],
+    centersOpened: ['se abre centro', 'se abren centros'],
+    channelsGained: ['se forma canal', 'se forman canales'],
+    channelsLost: ['se pierde canal', 'se pierden canales'],
+    gatesGained: ['entra puerta', 'entran puertas'],
+    gatesLost: ['sale puerta', 'salen puertas']
   },
   en: {
     summary: 'Chart data',
     summaryComp: 'Composite data',
+    computed: 'Already calculated, do not recalculate.',
     json: 'The same data as JSON:',
     copy: 'Copy text',
     copied: 'Copied',
@@ -71,7 +82,16 @@ const COPY = {
     centers: 'Centres',
     hanging: 'Hanging Gates',
     both: 'both',
-    none: 'none'
+    none: 'none',
+    shift: 'If the time shifts ±1 h (changes add up)',
+    noShift: 'no changes',
+    crossShort: 'cross',
+    centersDefined: ['defines centre', 'defines centres'],
+    centersOpened: ['opens centre', 'opens centres'],
+    channelsGained: ['gains channel', 'gains channels'],
+    channelsLost: ['loses channel', 'loses channels'],
+    gatesGained: ['gains gate', 'gains gates'],
+    gatesLost: ['loses gate', 'loses gates']
   }
 };
 
@@ -87,6 +107,33 @@ const PLANETS = {
 /** @typedef {{ title?: string, rows: Row[] }} Section */
 
 const list = (xs, C) => (xs?.length ? xs.join(', ') : C.none);
+
+/** The ±1 h changes in one line, as short as it reads: each minute and what it brings. */
+function shiftLine(changes, C) {
+  if (!changes.length) return C.noShift;
+  const step = (c) => {
+    const parts = [];
+    const move = (x) => `${x.fromLabel ?? x.from}→${x.toLabel ?? x.to}`;
+    for (const f of ['type', 'strategy', 'authority', 'profile']) {
+      if (c[f]) parts.push(`${C[f].toLowerCase()} ${move(c[f])}`);
+    }
+    // Its labels already say «Definición …».
+    if (c.definition) parts.push(move(c.definition));
+    if (c.cross) parts.push(`${C.crossShort}→${c.cross.to.name} (${c.cross.to.gates.join('/')})`);
+    const items = (f, text) => {
+      if (c[f]) parts.push(`${C[f][c[f].length > 1 ? 1 : 0]} ${c[f].map(text).join(' + ')}`);
+    };
+    items('centersDefined', (x) => x.label);
+    items('centersOpened', (x) => x.label);
+    items('channelsGained', (x) => x.gates.join('-'));
+    items('channelsLost', (x) => x.gates.join('-'));
+    items('gatesGained', String);
+    items('gatesLost', String);
+    const sign = c.minutes < 0 ? '−' : '+';
+    return `${c.time} (${sign}${Math.abs(c.minutes)} min) ${parts.join(', ')}`;
+  };
+  return changes.map(step).join('; ');
+}
 
 /** One person's rows, from a profile JSON. */
 function personRows(p, C, withName) {
@@ -120,6 +167,7 @@ function personRows(p, C, withName) {
   rows.push([C.gates, list(p.activeGates, C)]);
   rows.push([C.personality, acts('personality')]);
   rows.push([C.design, acts('design')]);
+  if (p.timeShift) rows.push([C.shift, shiftLine(p.timeShift.changes, C)]);
   return rows;
 }
 
@@ -162,7 +210,7 @@ export function compositeTextSections(k) {
 /** Plain text of the sections (what the copy button puts on the clipboard). */
 export function sectionsToText(heading, sections, jsonUrl, lang) {
   const C = textCopy(lang);
-  const out = [heading];
+  const out = [heading, C.computed];
   for (const s of sections) {
     out.push('');
     if (s.title) out.push(s.title);
@@ -178,7 +226,9 @@ const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt
  * The block as static HTML, for the Worker to put in a shared link's page
  * before any JS runs. Visible and readable (not hidden): readers that run the
  * page's JS drop hidden elements. Inline styles, because the app's CSS may not
- * be loaded yet. The page removes it once it renders its own copy.
+ * be loaded yet. Plain <main> content under a heading, not a <details>: tools
+ * that reduce a page to its main text may drop folding blocks (2026-12-22).
+ * The page removes it once it renders its own copy.
  * @param {'chart' | 'composite'} kind @param {any} data  profile or composite JSON
  * @param {string} jsonUrl
  */
@@ -189,17 +239,18 @@ export function textBlockHtml(kind, data, jsonUrl) {
   const body = sections
     .map(
       (s) =>
-        (s.title ? `<h3 style="margin:1rem 0 .4rem;font-size:.85rem;font-weight:500">${escHtml(s.title)}</h3>` : '') +
+        (s.title ? `<h2 style="margin:1rem 0 .4rem;font-size:.85rem;font-weight:500">${escHtml(s.title)}</h2>` : '') +
         `<dl style="margin:0">` +
         s.rows.map(([l, v]) => `<dt style="color:#a0a0a8;margin-top:.35rem">${escHtml(l)}</dt><dd style="margin:0;white-space:pre-line">${escHtml(v)}</dd>`).join('') +
         `</dl>`
     )
     .join('');
   return (
-    `<details id="hd-share-fallback" open style="max-width:720px;margin:1.5rem auto;padding:0 1rem;font:14px/1.5 system-ui,sans-serif;color:#e8e8ea">` +
-    `<summary style="cursor:pointer;color:#a0a0a8">${escHtml(kind === 'chart' ? C.summary : C.summaryComp)}</summary>` +
+    `<main id="hd-share-fallback" style="max-width:720px;margin:1.5rem auto;padding:0 1rem;font:14px/1.5 system-ui,sans-serif;color:#e8e8ea">` +
+    `<h1 style="margin:0 0 .4rem;font-size:1rem;font-weight:500;color:#a0a0a8">${escHtml(kind === 'chart' ? C.summary : C.summaryComp)}</h1>` +
+    `<p style="margin:0 0 .4rem">${escHtml(C.computed)}</p>` +
     body +
     `<p>${C.json} <a href="${u}" style="color:#d4a657">${escHtml(jsonUrl)}</a></p>` +
-    `</details>`
+    `</main>`
   );
 }

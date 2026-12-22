@@ -312,9 +312,14 @@ async function handleRequest({ event, resolve }) {
     if (data && wantsJsonOnly(event.request)) return jsonResponse(data.profile);
 
     // Everyone else → the page with chart-specific OG, plus the embedded fallback.
-    const meta = isChart
+    const og = isChart
       ? chartMeta(url, lang, OG, (data?.profile.birth?.name ?? url.searchParams.get('n') ?? '').trim())
       : chartMeta(url, lang, OG_COMPOSITE, (data?.profile.name ?? '').trim());
+    // The `.json` twin, declared where tools look for it. The layout removes the
+    // tag once the app navigates away (it describes this link only).
+    const meta = data
+      ? `${og}\n    <link id="hd-json-alt" rel="alternate" type="application/json" href="${esc(data.jsonUrl)}" />`
+      : og;
     const fallback = data ? textBlockHtml(isChart ? 'chart' : 'composite', data.profile, data.jsonUrl) : '';
     const page = await resolve(event, {
       transformPageChunk: ({ html }) =>
