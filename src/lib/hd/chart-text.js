@@ -14,7 +14,7 @@ const COPY = {
   es: {
     summary: 'Datos de la carta',
     summaryComp: 'Datos de la compuesta',
-    computed: 'Datos ya calculados, no recalcular.',
+    computed: 'Datos ya calculados, no es necesario recalcular.',
     json: 'Los mismos datos en JSON:',
     copy: 'Copiar texto',
     copied: 'Copiado',
@@ -55,7 +55,7 @@ const COPY = {
   en: {
     summary: 'Chart data',
     summaryComp: 'Composite data',
-    computed: 'Already calculated, do not recalculate.',
+    computed: 'Already calculated, no need to recalculate.',
     json: 'The same data as JSON:',
     copy: 'Copy text',
     copied: 'Copied',
