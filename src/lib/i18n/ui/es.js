@@ -318,6 +318,7 @@ export default {
     noneM: 'Ninguno',
     noneF: 'Ninguna',
     showMore: 'Mostrar más',
+    showDeep: 'Mostrar perfil, señales, cruz',
     showLess: 'Mostrar menos',
     // Activation columns + tooltips
     colPersonality: 'Pers.',

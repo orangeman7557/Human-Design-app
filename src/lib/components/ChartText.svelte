@@ -32,6 +32,7 @@
 <details class="text-data">
   <summary>{heading}</summary>
   <div class="td-body">
+  <p class="td-note">{C.computed}</p>
   {#each sections as s}
     {#if s.title}<h3>{s.title}</h3>{/if}
     <dl>
@@ -49,7 +50,7 @@
 
 <style>
   /* Deliberately quiet (author, 2026-12-19): just «Chart data» and the
-     arrow, right-aligned on the footer's own line (the footer is
+     arrow, right-aligned on the footer's own line (the page's .foot-wrap is
      position: relative); the panel only shows when opened, below it. */
   .text-data {
     text-align: left;
@@ -106,6 +107,7 @@
     dl { grid-template-columns: 1fr; gap: 0.1rem; }
     dd { margin-bottom: 0.5rem; }
   }
+  .td-note { margin: 0; padding: 0 1rem 0.5rem; }
   .td-json { margin: 0; padding: 0.5rem 1rem 0.25rem; color: var(--text-muted); overflow-wrap: anywhere; }
   .td-json a { color: var(--accent); }
   .td-copy {
