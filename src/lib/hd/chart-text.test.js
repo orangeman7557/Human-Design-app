@@ -44,6 +44,7 @@ describe('chart as text', () => {
     const html = textBlockHtml('chart', p, 'https://hdchart.app/es/i/x.json');
     expect(html).toContain('id="hd-share-fallback"');
     expect(html).not.toContain('<b>');
+    expect(html).toMatch(/>Perfil: <\/dt><dd[^>]*>1\/3</);
     expect(html).not.toMatch(/aria-hidden|clip-path|display:\s*none|<details|<footer/);
     expect(html).toMatch(/^<main .*<h1[^>]*>Datos de la carta<\/h1><p[^>]*>Datos ya calculados, no recalcular\.<\/p>/);
     expect(html).toContain('href="https://hdchart.app/es/i/x.json"');

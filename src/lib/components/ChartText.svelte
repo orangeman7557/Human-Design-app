@@ -37,7 +37,7 @@
     {#if s.title}<h3>{s.title}</h3>{/if}
     <dl>
       {#each s.rows as [label, value]}
-        <dt>{label}</dt><dd>{value}</dd>
+        <dt>{`${label}: `}</dt><dd>{value}</dd>
       {/each}
     </dl>
   {/each}

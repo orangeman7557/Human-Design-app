@@ -241,7 +241,7 @@ export function textBlockHtml(kind, data, jsonUrl) {
       (s) =>
         (s.title ? `<h2 style="margin:1rem 0 .4rem;font-size:.85rem;font-weight:500">${escHtml(s.title)}</h2>` : '') +
         `<dl style="margin:0">` +
-        s.rows.map(([l, v]) => `<dt style="color:#a0a0a8;margin-top:.35rem">${escHtml(l)}</dt><dd style="margin:0;white-space:pre-line">${escHtml(v)}</dd>`).join('') +
+        s.rows.map(([l, v]) => `<dt style="color:#a0a0a8;margin-top:.35rem">${escHtml(l)}: </dt><dd style="margin:0;white-space:pre-line">${escHtml(v)}</dd>`).join('') +
         `</dl>`
     )
     .join('');
